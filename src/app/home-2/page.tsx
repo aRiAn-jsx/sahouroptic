@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
-import { AtelierExperience } from "@/components/home2/AtelierExperience";
+import { OpticShowcase } from "@/components/showcase/OpticShowcase";
 
 export const metadata: Metadata = {
-  title: "خانه ۲ — آتلیهٔ نگاه",
-  description: "تجربهٔ یک نگاه متفاوت؛ کشف جزئیات عینک، از نخستین خط فریم تا انتخاب شخصی شما در عینک ساهور.",
+  title: "آتلیهٔ نگاه",
+  description: "کشف جزئیات فریم عینک، آشنایی با گالری ساهور و رزرو وقت مشاوره و بینایی‌سنجی.",
 };
 
 export default function HomeTwo() {
-  return <AtelierExperience />;
+  return <OpticShowcase variant="atelier" />;
 }

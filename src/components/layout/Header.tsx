@@ -13,7 +13,7 @@ import styles from "./Header.module.css";
 
 export const NAV = [
   { href: "/", label: "خانه" },
-  { href: "/home-2", label: "خانه ۲" },
+  { href: "/home-2", label: "آتلیهٔ نگاه" },
   { href: "/services", label: "خدمات" },
   { href: "/gallery", label: "گالری" },
   { href: "/shop", label: "فروشگاه" },
@@ -24,7 +24,7 @@ export const NAV = [
 
 export function Header() {
   const pathname = usePathname();
-  const isHomepage = pathname === "/";
+  const isShowcase = pathname === "/" || pathname === "/home-2";
   const [scrolled, setScrolled] = useState(false);
   // the menu belongs to the page it was opened on, so navigating closes it
   const [menuAt, setMenuAt] = useState<string | null>(null);
@@ -49,7 +49,7 @@ export function Header() {
     const onKey = (event: KeyboardEvent) => {
       if (event.key === "Escape") setMenuAt(null);
     };
-    const desktop = window.matchMedia(`(min-width: ${isHomepage ? 1200 : 1024}px)`);
+    const desktop = window.matchMedia(`(min-width: ${isShowcase ? 1200 : 1024}px)`);
     const onResize = (event: MediaQueryListEvent) => {
       if (event.matches) setMenuAt(null);
     };
@@ -60,7 +60,7 @@ export function Header() {
       window.removeEventListener("keydown", onKey);
       desktop.removeEventListener("change", onResize);
     };
-  }, [menu, isHomepage]);
+  }, [menu, isShowcase]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -76,27 +76,24 @@ export function Header() {
   const count = hydrated ? cartCount(cart) : 0;
   const wishCount = hydrated ? wishlist.length : 0;
 
-  // The atelier has its own dark navigation; retain the existing shell elsewhere.
-  if (pathname === "/home-2") return null;
-
   return (
     <>
       <header
-        className={isHomepage ? styles.homeHeader : "fixed inset-x-0 top-0 z-50 px-3 pt-3 sm:px-5"}
+        className={isShowcase ? styles.homeHeader : "fixed inset-x-0 top-0 z-50 px-3 pt-3 sm:px-5"}
         data-scrolled={scrolled || menu || undefined}
       >
         <div
-          className={isHomepage ? styles.homeInner : `mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 rounded-2xl px-4 transition-all duration-500 ${
+          className={isShowcase ? styles.homeInner : `mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 rounded-2xl px-4 transition-all duration-500 ${
             scrolled || menu ? "glass shadow-2xl shadow-black/40" : "bg-transparent"
           }`}
         >
-          {isHomepage ? (
+          {isShowcase ? (
             <Link href="/" className={styles.brand} aria-label="عینک ساهور — صفحه اصلی">
               <LogoMark className={styles.logoMark} />
             </Link>
           ) : <Logo />}
 
-          <nav aria-label="ناوبری اصلی" className={isHomepage ? styles.homeNav : "hidden items-center gap-1 lg:flex"}>
+          <nav aria-label="ناوبری اصلی" className={isShowcase ? styles.homeNav : "hidden items-center gap-1 lg:flex"}>
             {NAV.map((n) => {
               const active = n.href === "/" ? pathname === "/" : pathname.startsWith(n.href);
               return (
@@ -104,11 +101,11 @@ export function Header() {
                   key={n.href}
                   href={n.href}
                   aria-current={active ? "page" : undefined}
-                  className={isHomepage ? styles.navLink : `relative rounded-full px-3.5 py-2 text-sm transition-colors ${
+                  className={isShowcase ? styles.navLink : `relative rounded-full px-3.5 py-2 text-sm transition-colors ${
                     active ? "text-fg" : "text-mute hover:text-fg"
                   }`}
                 >
-                  {active && !isHomepage && (
+                  {active && !isShowcase && (
                     <motion.span
                       layoutId="nav-pill"
                       className="absolute inset-0 rounded-full bg-fg/[0.07]"
@@ -118,7 +115,7 @@ export function Header() {
                   <span className="relative flex items-center gap-1.5">
                     {n.label}
                     {n.badge && (
-                      <span className={isHomepage ? styles.navBadge : "prism-bg rounded px-1 text-[9px] font-black text-canvas"}>{n.badge}</span>
+                      <span className={isShowcase ? styles.navBadge : "prism-bg rounded px-1 text-[9px] font-black text-canvas"}>{n.badge}</span>
                     )}
                   </span>
                 </Link>
@@ -126,7 +123,7 @@ export function Header() {
             })}
           </nav>
 
-          <div className={`flex items-center gap-1 ${isHomepage ? styles.homeActions : ""}`}>
+          <div className={`flex items-center gap-1 ${isShowcase ? styles.homeActions : ""}`}>
             <IconBtn label="جستجو" onClick={() => setSearch(true)}>
               <Search className="size-[18px]" />
             </IconBtn>
@@ -140,7 +137,7 @@ export function Header() {
             </IconBtn>
             <Link
               href="/booking"
-              className={isHomepage ? styles.booking : "mr-1 hidden items-center gap-2 rounded-full bg-fg px-4 py-2 text-sm font-bold text-canvas transition hover:scale-[1.03] md:flex"}
+              className={isShowcase ? styles.booking : "mr-1 hidden items-center gap-2 rounded-full bg-fg px-4 py-2 text-sm font-bold text-canvas transition hover:scale-[1.03] md:flex"}
             >
               <CalendarHeart className="size-4" />
               رزرو نوبت
@@ -148,7 +145,7 @@ export function Header() {
             <IconBtn
               label={menu ? "بستن منو" : "منو"}
               onClick={() => setMenuAt(menu ? null : pathname)}
-              className={isHomepage ? styles.menuToggle : "lg:hidden"}
+              className={isShowcase ? styles.menuToggle : "lg:hidden"}
               expanded={menu}
               controls="site-mobile-navigation"
             >
@@ -166,7 +163,7 @@ export function Header() {
             animate={{ clipPath: "circle(150% at 92% 4%)" }}
             exit={{ clipPath: "circle(0% at 92% 4%)" }}
             transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-            className={isHomepage ? styles.homeMenu : "fixed inset-0 z-40 flex flex-col justify-center bg-canvas-2 px-8 pt-24 lg:hidden"}
+            className={isShowcase ? styles.homeMenu : "fixed inset-0 z-40 flex flex-col justify-center bg-canvas-2 px-8 pt-24 lg:hidden"}
           >
             <nav aria-label="ناوبری موبایل" className="flex flex-col gap-2">
               {NAV.map((n, i) => (

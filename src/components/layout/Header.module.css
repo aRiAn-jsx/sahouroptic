@@ -1,9 +1,13 @@
-﻿.homeHeader {
+.homeHeader {
   position: fixed;
   z-index: 50;
   inset: 0 0 auto;
-  color: var(--color-fg);
-  background: transparent;
+  --header-ink: #1d211f;
+  --header-line: #1d211f30;
+  color: var(--header-ink);
+  background: #f6f3ecf2;
+  border-bottom: 1px solid var(--header-line);
+  backdrop-filter: blur(16px);
 }
 
 .homeInner {
@@ -38,7 +42,7 @@
 .navLink {
   position: relative;
   padding-block: 10px;
-  color: var(--color-mute);
+  color: #45524a;
   font-size: 13px;
   font-weight: 500;
   white-space: nowrap;
@@ -47,7 +51,7 @@
 
 .navLink:hover,
 .navLink[aria-current="page"] {
-  color: var(--color-fg);
+  color: var(--header-ink);
 }
 
 .navLink[aria-current="page"]::after {
@@ -62,7 +66,7 @@
 }
 
 .navBadge {
-  color: var(--brand-mint);
+  color: #29513e;
   font-family: Arial, Helvetica, sans-serif;
   font-size: 8px;
   font-weight: 700;
@@ -79,7 +83,7 @@
 
 .homeActions > button,
 .homeActions > a:not(.booking) {
-  color: var(--color-fg);
+  color: var(--header-ink);
 }
 
 .homeActions > button:hover,
@@ -92,10 +96,11 @@
   align-items: center;
   gap: 8px;
   margin-inline-start: 10px;
-  border: 1px solid var(--color-line);
+  border: 1px solid var(--header-line);
   border-radius: 8px;
   padding: 10px 15px;
-  color: var(--color-fg);
+  color: var(--header-ink);
+  background: #fff8;
   font-size: 11px;
   font-weight: 600;
   white-space: nowrap;
@@ -103,9 +108,9 @@
 }
 
 .booking:hover {
-  color: var(--color-canvas);
-  background: var(--color-fg);
-  border-color: var(--color-fg);
+  color: var(--header-ink);
+  background: var(--brand-mint);
+  border-color: var(--brand-mint);
 }
 
 .menuToggle {
