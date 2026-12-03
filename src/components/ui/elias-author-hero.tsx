@@ -14,7 +14,7 @@
  */
 
 import { createContext, Fragment, useCallback, useContext, useEffect, useId, useRef, useState, useSyncExternalStore } from 'react'
-import type { PointerEvent as ReactPointerEvent, SVGProps } from 'react'
+import type { PointerEvent as ReactPointerEvent, ReactNode, SVGProps } from 'react'
 import { animate, AnimatePresence, domAnimation, LazyMotion, m, useMotionTemplate, useMotionValue, useSpring, useTransform } from 'motion/react'
 import type { MotionStyle, Transition } from 'motion/react'
 import { ArrowRightIcon, ArrowUpRightIcon } from 'lucide-react'
@@ -122,7 +122,7 @@ type Overrides< T > = { [K in keyof T]?: T[K] extends object ? Partial< T[K] > :
 
 export interface EliasProps {
   /** Wordmark in the navbar and where it links. Default: empty */
-  brand?: { name: string; href: string }
+  brand?: { name: string; href: string; mark?: ReactNode }
   /** Navbar links: the first group sits left of the wordmark, the second to its right. Default: none */
   navLinks?: { left: EliasNavItem[]; right: EliasNavItem[] }
   /** The navbar's call-to-action button. Default: not shown */
@@ -188,7 +188,7 @@ const MEDIA = {
 }
 
 interface EliasContextValue {
-  BRAND: { name: string; href: string }
+  BRAND: NonNullable<EliasProps['brand']>
   NAV_LINKS: { left: EliasNavItem[]; right: EliasNavItem[] }
   NAV_CTA: { label: string; href: string } | undefined
   NAV_STATUS: { label: string; detail: string }
@@ -858,6 +858,7 @@ const HeroNavbar = () => {
       <nav aria-label='Main' className='ea-nav'>
         <a
           href={BRAND.href}
+          aria-label={BRAND.name}
           className='ea-nav-logo font-ea-display text-ea-accent overflow-y-clip leading-none font-black tracking-[-0.045em] uppercase'
         >
           <m.span
@@ -866,7 +867,7 @@ const HeroNavbar = () => {
             animate={started ? { transform: 'translateY(0%)' } : undefined}
             transition={reveal(reduceMotion, MOTION.delays.nav, 0.9)}
           >
-            {BRAND.name}
+            {BRAND.mark ?? BRAND.name}
           </m.span>
         </a>
 

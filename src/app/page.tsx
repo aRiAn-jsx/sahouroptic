@@ -1,3 +1,4 @@
+import { LogoMark } from "@/components/layout/Logo";
 import Elias, { type EliasBook } from "@/components/ui/elias-author-hero";
 import { SITE } from "@/lib/format";
 import "./editorial-fonts.css";
@@ -22,7 +23,7 @@ const guides: EliasBook[] = [
 export default function Home() {
   return (
     <Elias
-      brand={{ name: "Sahour Optic", href: "/" }}
+      brand={{ name: "عینک ساهور — صفحهٔ اصلی", href: "/", mark: <LogoMark className="h-auto w-24 md:w-28" /> }}
       name={{ first: "Sahour", last: "Optic" }}
       navLinks={{
         left: [{ label: "خانه", href: "/", active: true }, { label: "فروشگاه", href: "/shop" }],
