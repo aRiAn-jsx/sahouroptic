@@ -26,7 +26,7 @@ export default function Home() {
       brand={{ name: "عینک ساهور — صفحهٔ اصلی", href: "/", mark: <LogoMark className="h-auto w-24 md:w-28" /> }}
       name={{ first: "Sahour", last: "Optic" }}
       navLinks={{
-        left: [{ label: "خانه", href: "/", active: true }, { label: "فروشگاه", href: "/shop" }],
+        left: [{ label: "خانه دو", href: "/home-2" }, { label: "فروشگاه", href: "/shop" }],
         right: [{ label: "خدمات", href: "/services" }, { label: "معرفی متخصص", href: "/about" }],
       }}
       navCta={{ label: "رزرو مشاوره", href: "/booking" }}

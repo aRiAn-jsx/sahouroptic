@@ -12,6 +12,7 @@ import { SearchOverlay } from "./SearchOverlay";
 
 export const NAV = [
   { href: "/", label: "خانه" },
+  { href: "/home-2", label: "خانه دو" },
   { href: "/services", label: "خدمات" },
   { href: "/gallery", label: "گالری" },
   { href: "/shop", label: "فروشگاه" },
@@ -73,7 +74,7 @@ export function Header() {
   const count = hydrated ? cartCount(cart) : 0;
   const wishCount = hydrated ? wishlist.length : 0;
 
-  if (pathname === "/") return null;
+  if (pathname === "/" || pathname === "/home-2") return null;
 
   return (
     <>
