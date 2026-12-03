@@ -1,0 +1,493 @@
+"use client";
+
+import dynamic from "next/dynamic";
+import { useEffect, useMemo, useState } from "react";
+import { AnimatePresence, motion } from "motion/react";
+import {
+  Camera,
+  Check,
+  ChevronLeft,
+  ChevronRight,
+  Eye,
+  FoldVertical,
+  Link2,
+  Pause,
+  Play,
+  ShoppingBag,
+} from "lucide-react";
+import {
+  configPrice,
+  DEFAULT_CONFIG,
+  FINISHES,
+  FRAME_COLORS,
+  LENSES,
+  METAL_COLORS,
+  SHAPE_PRICE,
+  encodeConfig as encode,
+  type FrameFinish,
+  type GlassesConfig,
+  type LensId,
+} from "@/lib/options";
+import { lensOutline, SHAPE_META, SHAPES, type FrameShape } from "@/lib/shapes";
+import { faNum, toman } from "@/lib/format";
+import { useShop } from "@/lib/store";
+import type { ViewAngle } from "../three/ViewerScene";
+
+const ViewerScene = dynamic(() => import("../three/ViewerScene"), {
+  ssr: false,
+  loading: () => (
+    <div className="grid h-full place-items-center">
+      <div className="size-14 animate-spin rounded-full border-2 border-fg/10 border-t-iris" />
+    </div>
+  ),
+});
+
+const FACES = [
+  { id: "round", fa: "گرد" },
+  { id: "oval", fa: "بیضی" },
+  { id: "square", fa: "مربعی" },
+  { id: "heart", fa: "قلبی" },
+  { id: "diamond", fa: "الماسی" },
+];
+
+const STEPS = ["فرم فریم", "جنس و رنگ", "عدسی", "خلاصه"];
+
+function ShapeIcon({ shape }: { shape: FrameShape }) {
+  const pts = lensOutline(shape);
+  const d = (dx: number, m: boolean) =>
+    pts.map(([x, y], i) => `${i ? "L" : "M"}${(m ? -(x + dx) : x + dx).toFixed(2)} ${(-y).toFixed(2)}`).join(" ") + "Z";
+  return (
+    <svg viewBox="-1.55 -0.75 3.1 1.5" className="h-10 w-full">
+      <path d={d(0.78, false)} fill="none" stroke="currentColor" strokeWidth="0.07" />
+      <path d={d(0.78, true)} fill="none" stroke="currentColor" strokeWidth="0.07" />
+      <path d="M-0.2 -0.12 Q0 -0.24 0.2 -0.12" fill="none" stroke="currentColor" strokeWidth="0.07" />
+    </svg>
+  );
+}
+
+export function Configurator({ initial }: { initial?: GlassesConfig | null }) {
+  const [config, setConfig] = useState<GlassesConfig>(initial ?? DEFAULT_CONFIG);
+  const [step, setStep] = useState(0);
+  const [face, setFace] = useState<string | null>(null);
+  const [angle, setAngle] = useState<ViewAngle>("free");
+  const [spin, setSpin] = useState(true);
+  const [fold, setFold] = useState(false);
+  const [toast, setToast] = useState<string | null>(null);
+  const add = useShop((s) => s.add);
+
+  useEffect(() => {
+    const url = `${window.location.pathname}?${encode(config)}`;
+    window.history.replaceState(null, "", url);
+  }, [config]);
+
+  useEffect(() => {
+    if (!toast) return;
+    const t = setTimeout(() => setToast(null), 2400);
+    return () => clearTimeout(t);
+  }, [toast]);
+
+  const price = configPrice(config);
+  const metal = config.finish === "metal";
+  const palette = metal ? METAL_COLORS : FRAME_COLORS;
+  const set = (patch: Partial<GlassesConfig>) => setConfig((c) => ({ ...c, ...patch }));
+
+  const recommended = useMemo(
+    () => (face ? SHAPES.filter((s) => SHAPE_META[s].faces.includes(face)) : []),
+    [face],
+  );
+
+  const setFinish = (f: FrameFinish) => {
+    if (f === "metal" && !metal) set({ finish: f, frameColor: METAL_COLORS[0].hex, templeColor: METAL_COLORS[0].hex });
+    else if (f !== "metal" && metal) set({ finish: f, frameColor: FRAME_COLORS[0].hex, templeColor: FRAME_COLORS[0].hex });
+    else if (f === "tortoise") set({ finish: f, frameColor: "#8a5a2a", templeColor: "#8a5a2a" });
+    else set({ finish: f });
+  };
+
+  const name = `عینک سفارشی ${SHAPE_META[config.shape].fa} — ${FINISHES[config.finish].fa}`;
+  const colorName =
+    [...FRAME_COLORS, ...METAL_COLORS].find((c) => c.hex === config.frameColor)?.fa ?? "سفارشی";
+
+  const addToCart = () => {
+    add({
+      key: `custom-${encode(config)}`,
+      name,
+      price,
+      config,
+      note: `${colorName} · عدسی ${LENSES[config.lens].fa}`,
+    });
+  };
+
+  const snapshot = () => {
+    const canvas = document.querySelector<HTMLCanvasElement>("#config-stage canvas");
+    if (!canvas) return;
+    const a = document.createElement("a");
+    a.download = "sahour-custom-glasses.png";
+    a.href = canvas.toDataURL("image/png");
+    a.click();
+  };
+
+  const share = async () => {
+    try {
+      await navigator.clipboard.writeText(window.location.href);
+      setToast("لینک طرح شما کپی شد");
+    } catch {
+      setToast("کپی لینک ممکن نشد");
+    }
+  };
+
+  return (
+    <div className="relative grid min-h-svh pt-20 lg:h-svh lg:grid-cols-[1fr_440px] lg:overflow-hidden">
+      {/* ---------------- stage ---------------- */}
+      <div id="config-stage" className="relative h-[52svh] lg:h-auto">
+        <div className="absolute inset-0">
+          <ViewerScene config={config} angle={angle} spin={spin && angle === "free"} fold={fold ? 1 : 0} background="#eef0e6" />
+        </div>
+        <div className="pointer-events-none absolute inset-x-0 top-4 flex justify-center">
+          <div className="font-latin text-[10px] text-canvas/75">DRAG TO ROTATE · 360°</div>
+        </div>
+        <div className="absolute bottom-4 left-1/2 flex -translate-x-1/2 gap-1 rounded-full glass p-1">
+          {(
+            [
+              ["front", "جلو"],
+              ["side", "کنار"],
+              ["top", "بالا"],
+              ["free", "آزاد"],
+            ] as [ViewAngle, string][]
+          ).map(([a, l]) => (
+            <button
+              key={a}
+              onClick={() => setAngle(a)}
+              className={`rounded-full px-3.5 py-1.5 text-xs transition ${angle === a ? "bg-fg font-bold text-canvas" : "text-mute hover:text-fg"}`}
+            >
+              {l}
+            </button>
+          ))}
+        </div>
+        <div className="absolute left-4 top-4 flex flex-col gap-2">
+          <StageBtn label={spin ? "توقف چرخش" : "چرخش خودکار"} onClick={() => setSpin((s) => !s)}>
+            {spin ? <Pause className="size-4" /> : <Play className="size-4" />}
+          </StageBtn>
+          <StageBtn label={fold ? "باز کردن دسته‌ها" : "تا کردن دسته‌ها"} onClick={() => setFold((f) => !f)} active={fold}>
+            <FoldVertical className="size-4" />
+          </StageBtn>
+          <StageBtn label="ذخیره تصویر" onClick={snapshot}>
+            <Camera className="size-4" />
+          </StageBtn>
+          <StageBtn label="کپی لینک طرح" onClick={share}>
+            <Link2 className="size-4" />
+          </StageBtn>
+        </div>
+        <div className="pointer-events-none absolute right-6 top-4 hidden lg:block">
+          <p className="font-latin text-[10px] text-canvas/75">SAHOUR STUDIO</p>
+          <h1 className="mt-1 text-2xl font-black text-canvas">طراح سه‌بعدی عینک</h1>
+        </div>
+        <AnimatePresence>
+          {toast && (
+            <motion.div
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0 }}
+              className="absolute bottom-20 left-1/2 -translate-x-1/2 rounded-full bg-fg px-4 py-2 text-sm font-bold text-canvas"
+            >
+              {toast}
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
+
+      {/* ---------------- panel ---------------- */}
+      <aside className="flex flex-col border-line bg-canvas-2/90 lg:border-r">
+        <div className="flex gap-1 border-b border-line p-3">
+          {STEPS.map((s, i) => (
+            <button
+              key={s}
+              onClick={() => setStep(i)}
+              className={`relative flex-1 rounded-xl px-1 py-2.5 text-xs transition ${step === i ? "text-fg" : "text-mute hover:text-fg"}`}
+            >
+              {step === i && <motion.span layoutId="cfg-step" className="absolute inset-0 rounded-xl bg-fg/[0.07]" />}
+              <span className="relative block font-latin text-[9px] opacity-60">0{i + 1}</span>
+              <span className="relative font-bold">{s}</span>
+            </button>
+          ))}
+        </div>
+
+        <div className="flex-1 overflow-y-auto p-5">
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={step}
+              initial={{ opacity: 0, x: -20 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: 20 }}
+              transition={{ duration: 0.25 }}
+            >
+              {step === 0 && (
+                <div className="space-y-6">
+                  <div>
+                    <p className="mb-3 text-sm font-bold">فرم صورت شما <span className="font-normal text-mute">(اختیاری)</span></p>
+                    <div className="flex flex-wrap gap-2">
+                      {FACES.map((f) => (
+                        <button
+                          key={f.id}
+                          onClick={() => setFace(face === f.id ? null : f.id)}
+                          className={`rounded-full border px-3.5 py-1.5 text-xs transition ${face === f.id ? "border-iris bg-iris/15 text-fg" : "border-line text-mute hover:text-fg"}`}
+                        >
+                          {f.fa}
+                        </button>
+                      ))}
+                    </div>
+                    {face && <p className="mt-3 text-xs text-iris">فرم‌های پیشنهادی برای صورت {FACES.find((f) => f.id === face)?.fa} با ✦ مشخص شده‌اند.</p>}
+                  </div>
+                  <div className="grid grid-cols-2 gap-3">
+                    {SHAPES.map((s) => {
+                      const active = config.shape === s;
+                      const rec = recommended.includes(s);
+                      return (
+                        <button
+                          key={s}
+                          onClick={() => set({ shape: s })}
+                          className={`relative rounded-2xl border p-4 text-right transition ${active ? "border-fg bg-fg/[0.06]" : "border-line hover:border-fg/20"}`}
+                        >
+                          {rec && <span className="absolute left-3 top-3 text-iris">✦</span>}
+                          <div className={active ? "text-fg" : "text-mute"}>
+                            <ShapeIcon shape={s} />
+                          </div>
+                          <p className="mt-3 font-bold">{SHAPE_META[s].fa}</p>
+                          <p className="text-xs text-mute">از {toman(SHAPE_PRICE[s])}</p>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+
+              {step === 1 && (
+                <div className="space-y-7">
+                  <div>
+                    <p className="mb-3 text-sm font-bold">جنس فریم</p>
+                    <div className="space-y-2">
+                      {(Object.keys(FINISHES) as FrameFinish[]).map((f) => (
+                        <OptionRow
+                          key={f}
+                          active={config.finish === f}
+                          onClick={() => setFinish(f)}
+                          title={FINISHES[f].fa}
+                          desc={FINISHES[f].desc}
+                          price={FINISHES[f].price}
+                        />
+                      ))}
+                    </div>
+                  </div>
+                  {config.finish !== "tortoise" && (
+                    <div>
+                      <p className="mb-3 text-sm font-bold">
+                        رنگ فریم <span className="font-normal text-mute">— {colorName}</span>
+                      </p>
+                      <Swatches
+                        list={palette}
+                        value={config.frameColor}
+                        onChange={(hex) =>
+                          set(
+                            metal || config.templeColor === config.frameColor
+                              ? { frameColor: hex, templeColor: hex }
+                              : { frameColor: hex },
+                          )
+                        }
+                      />
+                    </div>
+                  )}
+                  {!metal && config.finish !== "tortoise" && (
+                    <div>
+                      <p className="mb-3 text-sm font-bold">رنگ دسته‌ها <span className="font-normal text-mute">— دوتُن کن!</span></p>
+                      <Swatches list={FRAME_COLORS} value={config.templeColor} onChange={(hex) => set({ templeColor: hex })} />
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {step === 2 && (
+                <div className="space-y-6">
+                  {[
+                    { t: "عدسی طبی", sun: false },
+                    { t: "عدسی آفتابی", sun: true },
+                  ].map((g) => (
+                    <div key={g.t}>
+                      <p className="mb-3 text-sm font-bold">{g.t}</p>
+                      <div className="space-y-2">
+                        {(Object.keys(LENSES) as LensId[])
+                          .filter((l) => LENSES[l].sun === g.sun)
+                          .map((l) => (
+                            <OptionRow
+                              key={l}
+                              active={config.lens === l}
+                              onClick={() => set({ lens: l })}
+                              title={LENSES[l].fa}
+                              desc={LENSES[l].desc}
+                              price={LENSES[l].price}
+                              dot={l === "gradient" ? "linear-gradient(#2d2a33,#2d2a3300)" : LENSES[l].color}
+                            />
+                          ))}
+                      </div>
+                    </div>
+                  ))}
+                  <p className="rounded-2xl border border-line p-4 text-xs leading-6 text-mute">
+                    <Eye className="mb-1 inline size-4 text-sky" /> نمره‌ی چشم را بعد از ثبت سفارش ارسال کنید یا در مطب{" "}
+                    <b className="text-fg">رایگان</b> معاینه شوید. همه‌ی عدسی‌ها UV400 هستند.
+                  </p>
+                </div>
+              )}
+
+              {step === 3 && (
+                <div className="space-y-5">
+                  <h2 className="text-xl font-black">{name}</h2>
+                  <dl className="divide-y divide-line rounded-2xl border border-line text-sm">
+                    <SummaryRow k={`فرم ${SHAPE_META[config.shape].fa}`} v={SHAPE_PRICE[config.shape]} />
+                    <SummaryRow k={`${FINISHES[config.finish].fa} · ${colorName}`} v={FINISHES[config.finish].price} />
+                    <SummaryRow k={`عدسی ${LENSES[config.lens].fa}`} v={LENSES[config.lens].price} />
+                    <SummaryRow k="قاب سخت + دستمال میکروفایبر" v={0} />
+                    <SummaryRow k="ارسال به سراسر ایران" v={0} />
+                  </dl>
+                  <ul className="space-y-2 text-sm text-mute">
+                    {["ساخت دست در ۷ تا ۱۰ روز کاری", "تنظیم رایگان فریم روی صورت", "۷ روز ضمانت بازگشت"].map((t) => (
+                      <li key={t} className="flex items-center gap-2"><Check className="size-4 text-mint" /> {t}</li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+            </motion.div>
+          </AnimatePresence>
+        </div>
+
+        {/* footer */}
+        <div className="border-t border-line p-4">
+          <div className="mb-3 flex items-center justify-between">
+            <span className="text-sm text-mute">قیمت نهایی</span>
+            <motion.span key={price} initial={{ y: -8, opacity: 0 }} animate={{ y: 0, opacity: 1 }} className="text-xl font-black">
+              {toman(price)}
+            </motion.span>
+          </div>
+          <div className="flex gap-2">
+            <button
+              onClick={() => setStep((s) => Math.max(0, s - 1))}
+              disabled={step === 0}
+              className="grid size-13 place-items-center rounded-2xl border border-line disabled:opacity-30"
+              aria-label="مرحله قبل"
+            >
+              <ChevronRight className="size-5" />
+            </button>
+            {step < 3 ? (
+              <button
+                onClick={() => setStep((s) => s + 1)}
+                className="flex flex-1 items-center justify-center gap-2 rounded-2xl bg-fg py-3.5 font-black text-canvas"
+              >
+                مرحله‌ی بعد: {STEPS[step + 1]}
+                <ChevronLeft className="size-5" />
+              </button>
+            ) : (
+              <button
+                onClick={addToCart}
+                className="prism-bg flex flex-1 items-center justify-center gap-2 rounded-2xl py-3.5 font-black text-canvas"
+              >
+                <ShoppingBag className="size-5" />
+                افزودن به سبد خرید
+              </button>
+            )}
+          </div>
+          <p className="mt-3 text-center text-[11px] text-mute">مرحله‌ی {faNum(step + 1)} از {faNum(STEPS.length)}</p>
+        </div>
+      </aside>
+    </div>
+  );
+}
+
+function StageBtn({
+  children,
+  label,
+  onClick,
+  active,
+}: {
+  children: React.ReactNode;
+  label: string;
+  onClick: () => void;
+  active?: boolean;
+}) {
+  return (
+    <button
+      onClick={onClick}
+      title={label}
+      aria-label={label}
+      className={`group relative grid size-10 place-items-center rounded-full glass transition hover:bg-fg/10 ${active ? "text-iris" : "text-fg"}`}
+    >
+      {children}
+      <span className="pointer-events-none absolute left-12 whitespace-nowrap rounded-lg bg-fg px-2 py-1 text-[11px] font-bold text-canvas opacity-0 transition group-hover:opacity-100">
+        {label}
+      </span>
+    </button>
+  );
+}
+
+function OptionRow({
+  active,
+  onClick,
+  title,
+  desc,
+  price,
+  dot,
+}: {
+  active: boolean;
+  onClick: () => void;
+  title: string;
+  desc: string;
+  price: number;
+  dot?: string;
+}) {
+  return (
+    <button
+      onClick={onClick}
+      className={`flex w-full items-center gap-3 rounded-2xl border p-3.5 text-right transition ${active ? "border-fg bg-fg/[0.06]" : "border-line hover:border-fg/20"}`}
+    >
+      {dot && <span className="size-7 shrink-0 rounded-full border border-fg/20" style={{ background: dot }} />}
+      <span className="flex-1">
+        <span className="block text-sm font-bold">{title}</span>
+        <span className="block text-xs text-mute">{desc}</span>
+      </span>
+      <span className="text-xs text-mute">{price ? `+${toman(price)}` : "پایه"}</span>
+      <span className={`grid size-5 place-items-center rounded-full border ${active ? "border-fg bg-fg text-canvas" : "border-line"}`}>
+        {active && <Check className="size-3" />}
+      </span>
+    </button>
+  );
+}
+
+function Swatches({
+  list,
+  value,
+  onChange,
+}: {
+  list: { id: string; fa: string; hex: string }[];
+  value: string;
+  onChange: (hex: string) => void;
+}) {
+  return (
+    <div className="flex flex-wrap gap-2.5">
+      {list.map((c) => (
+        <button
+          key={c.id}
+          onClick={() => onChange(c.hex)}
+          title={c.fa}
+          aria-label={c.fa}
+          className={`size-10 rounded-full border-2 transition hover:scale-110 ${value === c.hex ? "border-fg ring-4 ring-fg/10" : "border-transparent"}`}
+          style={{ background: `radial-gradient(circle at 35% 30%, #ffffff55, transparent 45%), ${c.hex}` }}
+        />
+      ))}
+    </div>
+  );
+}
+
+function SummaryRow({ k, v }: { k: string; v: number }) {
+  return (
+    <div className="flex justify-between p-3.5">
+      <dt className="text-mute">{k}</dt>
+      <dd>{v ? toman(v) : <span className="text-mint">رایگان</span>}</dd>
+    </div>
+  );
+}
