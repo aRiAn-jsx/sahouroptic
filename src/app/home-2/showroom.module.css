@@ -1,8 +1,9 @@
 .page {
   --ivory: #f6f3ec;
   --ink: #202722;
-  --glass: linear-gradient(145deg, #ffffffb5, #f2f2e970 50%, #dee4d8ad);
-  --rim: inset 1px 1px 1px #fff, inset -1px -1px 2px #a4aea33b, 0 5px 16px #514e3d0c;
+  --glass: linear-gradient(142deg, #fffdf5dc 4%, #eff6ef7a 42%, #c3d9cd70 100%);
+  --jade-glass: radial-gradient(ellipse at 24% 0%, #f0fff5e0, transparent 64%), linear-gradient(145deg, #cce4d5d9, #9cc9b0ab 48%, #79af9bc9);
+  --rim: inset 0 1px 2px #fff, inset 0 -2px 5px #34645227, 0 6px 20px #304d3822;
   display: flex;
   flex-direction: column;
   min-height: 100svh;
@@ -17,7 +18,7 @@
 .header nav, .rail, .bag { background: var(--glass); box-shadow: var(--rim); border: 1px solid #c2c9bb88; border-radius: 30px; backdrop-filter: blur(10px); }
 .header nav { display: flex; align-items: center; padding: 2px 5px; }
 .header nav a { padding: 11px 17px; font-size: .86rem; border-radius: 24px; }
-.header nav a:hover { background: #6eb08c27; }
+.header nav a:hover { background: #b4d4c15c; }
 .bag { display: grid; place-items:center; width:44px; height:44px; cursor:pointer; }
 .stage { flex: 1; min-height: clamp(380px,61svh,800px); position: relative; isolation: isolate; }
 .wordmark { position: absolute; top: 43%; left: 50%; transform: translate(-50%,-50%); width:max-content; margin:0; color:#e3dfd5; text-shadow: 1px 2px 1px #ffffffe6,-1px -2px 2px #aaab9d; font: 800 clamp(56px,10.6vw,188px)/1 Arial,sans-serif; letter-spacing:-.075em; text-transform: uppercase; white-space:nowrap; }
@@ -27,7 +28,7 @@
 .rail { position:absolute; left:0; top:50%; transform:translateY(-50%); display:grid; gap:5px; padding:6px; }
 .rail button { display:grid; place-items:center; width:clamp(58px,6.3vw,94px); height:clamp(44px,7vh,65px); padding:8px; border:1px solid transparent; border-radius:22px; cursor:pointer; }
 .rail img { width:100%; height:100%; object-fit:contain; }
-.rail button[aria-pressed="true"] { background: linear-gradient(140deg,#b2ceba99,#d5e4d570); border-color:#81a78d; box-shadow:inset 2px 2px 5px #526c5433,inset -2px -2px 4px #fff9; }
+.rail button[aria-pressed="true"] { background: var(--jade-glass); border-color:#8cae9a; box-shadow:var(--rim); }
 .details { direction:ltr; border-top:1px solid #303c3024; padding:24px 0 32px; }
 .model { text-align:left; margin-left:clamp(12px,2vw,38px); }
 .model p { color:#50594f; font-size:.82rem; }
@@ -36,7 +37,7 @@
 .model a { display:inline-flex; align-items:center; gap:7px; min-height:44px; font-size:.85rem; }
 .purchase { direction:ltr; display:flex; align-items:center; gap:16px; }
 .purchase strong { font-size:.98rem; }
-.purchase button { direction:rtl; cursor:pointer; display:inline-flex; align-items:center; gap:10px; border:1px solid #6d987b; border-radius:28px; min-height:48px; padding:11px 21px; color:#14251a; background: linear-gradient(135deg,#b5d6bc,#81b796); box-shadow: var(--rim); font-weight:750; }
+.purchase button { direction:rtl; cursor:pointer; display:inline-flex; align-items:center; gap:10px; border:1px solid #80a48f; border-radius:28px; min-height:48px; padding:11px 21px; color:#14251a; background: var(--jade-glass); box-shadow: var(--rim); backdrop-filter: blur(16px) saturate(1.25); font-weight:750; }
 .purchase button:disabled { opacity:.6; cursor:default; }
 .page :is(a,button):focus-visible { outline:2px solid #38644b; outline-offset:3px; }
 @keyframes reveal { from {opacity:0; translate:0 8px;} to {opacity:1; translate:0 0;} }
@@ -57,7 +58,7 @@
 @media(prefers-reduced-motion:reduce) { .photo { animation:none; } }
 
 .header nav a[aria-current="page"] {
-  background: linear-gradient(155deg, #dae4d8, #f1f3ea);
+  background: var(--jade-glass);
   box-shadow: inset 1px 2px 3px #737f6d36, inset -1px -1px 2px #fff;
 }
 .stage {
@@ -91,7 +92,57 @@
 .measure bdi { font: 500 .8rem monospace; }
 .measure::after { content:""; width:36px; height:6px; border-bottom:1px solid #8d988a; background:repeating-linear-gradient(to right,#8d988a 0 1px,transparent 1px 7px); }
 .rail button:hover { background-color:#6eb08c20; }
-.purchase button:not(:disabled):hover { background:linear-gradient(135deg,#c5dfca,#90c09f); }
+.purchase button:not(:disabled):hover {
+  box-shadow: var(--rim), 0 0 18px #8dc5a66b;
+}
+
+.header nav a, .bag, .rail button, .purchase button {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  transition: box-shadow 220ms ease, background-color 220ms ease;
+}
+
+/* A fixed highlight follows the rim. A narrower reflection travels across the glass on interaction. */
+.header nav a::before, .bag::before, .rail button::before, .purchase button::before {
+  content: "";
+  position: absolute;
+  inset: 1px;
+  z-index: -1;
+  pointer-events: none;
+  border-radius: inherit;
+  background: linear-gradient(162deg, #fffdf5a8, transparent 40%, transparent 65%, #e9fff381);
+}
+
+.header nav a::after, .bag::after, .rail button::after, .purchase button::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(112deg, transparent 28%, #cff5e092 43%, #fffdf4e0 50%, #e9f8ff70 58%, transparent 71%);
+  transform: translateX(-110%);
+}
+
+.header nav a:is(:hover, :focus-visible)::after,
+.bag:is(:hover, :focus-visible)::after,
+.rail button:is(:hover, :focus-visible, [aria-pressed="true"])::after,
+.purchase button:enabled:is(:hover, :focus-visible)::after {
+  animation: refraction 780ms cubic-bezier(.22, .7, .32, 1) both;
+}
+
+@keyframes refraction {
+  to { transform: translateX(110%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .header nav a:is(:hover, :focus-visible)::after,
+  .bag:is(:hover, :focus-visible)::after,
+  .rail button:is(:hover, :focus-visible, [aria-pressed="true"])::after,
+  .purchase button:enabled:is(:hover, :focus-visible)::after {
+    animation: none;
+  }
+}
 @media(max-width:650px) {
   .stage::before { width:55vw; left:57%; }
   .header nav a { padding-inline:8px; }
