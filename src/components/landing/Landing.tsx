@@ -5,6 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpLeft } from "lucide-react";
 import { useShop } from "@/lib/store";
+import { LandingMerchandising } from "./LandingMerchandising";
 import { LandingHeader } from "./LandingHeader";
 import { MotionHero } from "./MotionHero";
 import { ProductShowcase } from "./ProductShowcase";
@@ -35,6 +36,7 @@ export function Landing({ products }: { products: ShowroomProduct[] }) {
       <LandingHeader />
       <MotionHero products={products} active={active} onSelect={setActive} onOpen={() => dialog.current?.showModal()} onAdd={addToCart} />
       <TopTenFullScreenSheet dialog={dialog} products={products} active={active} onPreview={preview} onAdd={addToCart} />
+      <LandingMerchandising products={products} onAdd={addToCart} />
       <section id="lookbook" className={styles.lookbook} aria-labelledby="materials-title">
         <div className={styles.lookImage}>
           <Image src="/images/stone-frame-parts.webp" fill sizes="(max-width: 760px) 100vw, 55vw" alt="جزئیات عدسی، فریم و دسته‌های عینک" />

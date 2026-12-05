@@ -29,6 +29,7 @@ export function getShowroomProducts() {
       lens: product.look ? LENSES[product.look.lens].fa : undefined,
       description: product.description,
       price: product.price,
+      oldPrice: product.oldPrice,
       inStock: product.inStock,
     };
   });

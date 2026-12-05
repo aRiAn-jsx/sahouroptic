@@ -1,6 +1,6 @@
 import type { GlassesConfig } from "./options";
 
-export type CategoryId = "sunglasses" | "optical" | "kids" | "blue-control" | "skincare" | "accessories";
+export type CategoryId = "sunglasses" | "optical" | "night" | "kids" | "blue-control" | "skincare" | "accessories";
 export type SkinType = "dry" | "oily" | "combination" | "sensitive" | "normal";
 
 export const SKIN_TYPES: Record<SkinType, string> = {
@@ -40,6 +40,7 @@ export const CATEGORIES: Record<
 > = {
   optical: { fa: "عینک طبی", en: "Optical", blurb: "فریم‌های زنانه و مردانه با عدسی دقیق", accent: "#859163" },
   sunglasses: { fa: "عینک آفتابی", en: "Sunglasses", blurb: "UV400 و پلاریزه، برای آفتاب بی‌رحم", accent: "#b8a26a" },
+  night: { fa: "عینک شب", en: "Night Eyewear", blurb: "عینک و عدسی برای شرایط کم‌نور", accent: "#807d74" },
   "blue-control": { fa: "بلوکنترل", en: "Blue Control", blurb: "محافظ چشم در برابر نور نمایشگر", accent: "#8a9a8f" },
   kids: { fa: "عینک کودک", en: "Kids", blurb: "TR انعطاف‌پذیر، فنردار و نشکن", accent: "#a7b97e" },
   skincare: { fa: "ضد آفتاب و مراقبت پوست", en: "Skincare", blurb: "ضد آفتاب بلوکنترل، متناسب با نوع پوست", accent: "#c9b48a" },

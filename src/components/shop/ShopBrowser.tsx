@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useMemo, useState } from "react";
 import { motion } from "motion/react";
 import { SlidersHorizontal, X } from "lucide-react";
@@ -26,6 +27,7 @@ export function ShopBrowser({ initialCat }: { initialCat?: CategoryId }) {
   const [inStock, setInStock] = useState(false);
   const [sort, setSort] = useState<keyof typeof SORTS>("popular");
   const [panel, setPanel] = useState(false);
+  const nightUnavailable = cat === "night" && !PRODUCTS.some((product) => product.category === "night");
 
   const list = useMemo(() => {
     const out = PRODUCTS.filter(
@@ -164,8 +166,17 @@ export function ShopBrowser({ initialCat }: { initialCat?: CategoryId }) {
           {list.length === 0 ? (
             <div className="grid h-80 place-items-center rounded-3xl border border-dashed border-line text-center text-mute">
               <div>
-                <p>محصولی با این فیلترها پیدا نشد.</p>
-                <button onClick={reset} className="mt-4 text-fg underline underline-offset-4">پاک کردن فیلترها</button>
+                {nightUnavailable ? (
+                  <>
+                    <p>فعلاً مدلی برای عینک شب ثبت نشده است.</p>
+                    <Link href="/booking" className="mt-4 inline-block text-fg underline underline-offset-4">مشاورهٔ انتخاب عدسی</Link>
+                  </>
+                ) : (
+                  <>
+                    <p>محصولی با این فیلترها پیدا نشد.</p>
+                    <button onClick={reset} className="mt-4 text-fg underline underline-offset-4">پاک کردن فیلترها</button>
+                  </>
+                )}
               </div>
             </div>
           ) : (
