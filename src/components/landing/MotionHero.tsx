@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, type CSSProperties, type PointerEvent } from "react";
+import { useRef, useState, type PointerEvent } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpLeft, ChevronLeft, ChevronRight, Minus, Plus } from "lucide-react";
@@ -37,7 +37,7 @@ export function MotionHero({ products, active, onSelect, onOpen, onAdd }: {
   }
 
   return (
-    <section className={styles.hero} id="collection-hero" aria-labelledby="landing-title" style={{ "--sahour-hero-tone": product.tone } as CSSProperties}>
+    <section className={styles.hero} id="collection-hero" aria-labelledby="landing-title">
       <LeftGlassRail products={products} active={active} onSelect={onSelect} onOpen={onOpen} />
       <div
         className={styles.visual}
