@@ -491,26 +491,6 @@
 }
 .displayMask { inset-block-start: 14%; }
 .frameMotion { width: 74%; justify-self: center; }
-.neighbor {
-  position: absolute;
-  z-index: 2;
-  top: 52%;
-  width: 19%;
-  min-height: 44px;
-  aspect-ratio: 1.75;
-  transform: translateY(-50%);
-  opacity: .56;
-  cursor: pointer;
-  transition: opacity 250ms var(--ease), scale 250ms var(--ease);
-}
-.neighbor[data-side="previous"] { left: 0; }
-.neighbor[data-side="next"] { right: 0; }
-.neighbor:hover, .neighbor:focus-visible { opacity: 1; scale: 1.07; }
-.neighbor img {
-  object-fit: contain;
-  filter: drop-shadow(0 7px 4px #332d2428);
-  animation: detail-in 450ms var(--ease) both;
-}
 .counter { flex-direction: column; align-items: start; gap: 9px; }
 .quantity {
   display: inline-flex;
@@ -532,11 +512,6 @@
   .counter { gap: 5px; }
   .counter strong { font-size: clamp(46px, 9vw, 76px); }
 }
-@media (prefers-reduced-motion: reduce) {
-  .neighbor { transition: none; }
-  .neighbor img { animation: none; }
-}
-
 @supports (animation-timeline: scroll()) {
   @media (prefers-reduced-motion: no-preference) {
     .frameMotion {
@@ -547,3 +522,106 @@
   }
 }
 @keyframes scroll-depth { to { translate: 0 24px; } }
+
+/* Center the frame and product information on the same axis. */
+.header {
+  background: transparent;
+  color: #fff;
+  text-shadow: 0 1px 3px #33322fbf, 0 0 7px #33322f80;
+  transition: background-color 260ms var(--ease), color 260ms var(--ease);
+}
+.headerActions svg { filter: none; }
+.header[data-past-hero="true"] {
+  background: #fff;
+  color: #1b1b19;
+  text-shadow: none;
+  box-shadow: 0 1px 0 #33322f12;
+}
+
+.hero {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(390px, 57svh) auto;
+  padding-inline: max(82px, var(--gutter));
+}
+.visual { min-width: 0; }
+.displayMask { inset: 8% 0 auto; text-align: center; }
+.displayMask h1 {
+  padding-inline: .07em;
+  font: 400 min(15cqi, 177px)/1 Georgia, serif;
+  letter-spacing: -.078em;
+  text-transform: none;
+}
+.displayMask h1 span {
+  display: inline-block;
+  margin-left: .025em;
+  color: #504e45;
+  font-style: italic;
+}
+.frameMotion { width: min(78%, 870px); margin-top: 13%; }
+.counter { left: 0; bottom: 3%; }
+.heroInfo {
+  align-items: center;
+  justify-content: center;
+  gap: 13px;
+  padding: 0 0 12px;
+  text-align: center;
+}
+.heroCopy {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  backdrop-filter: none;
+}
+.modelChange { animation: none; }
+.modelChange > * {
+  animation: text-rise 610ms var(--ease) both;
+}
+.modelChange > :nth-child(2) { animation-delay: 60ms; }
+.modelChange > :nth-child(3) { animation-delay: 125ms; }
+.modelChange > :nth-child(4) { animation-delay: 180ms; }
+.heroPrice { display: inline-block; }
+.heroCopy h2 { font-size: clamp(1.24rem, 2.3vw, 2rem); }
+.specs, .heroActions { justify-content: center; }
+.heroActions { margin-top: 14px; }
+.arrows { justify-content: center; }
+
+.headerActions .cartTrigger,
+.buy,
+.cardActions button:last-child,
+.collection,
+.arrows button,
+.sheetHeading button {
+  border-color: transparent;
+  background: #807d74;
+  color: #11110f;
+  transition: background-color 200ms ease, scale 200ms ease;
+}
+.headerActions .cartTrigger:hover,
+.buy:enabled:hover,
+.cardActions button:last-child:enabled:hover,
+.collection:hover,
+.arrows button:hover,
+.sheetHeading button:hover { background: #6eb08c; }
+.collection { color: #11110f; }
+
+@keyframes text-rise {
+  from { opacity: 0; transform: translateY(13px); clip-path: inset(0 0 100%); }
+  to { opacity: 1; transform: translateY(0); clip-path: inset(0); }
+}
+
+@media (max-width: 900px) {
+  .hero {
+    grid-template-rows: minmax(235px, 44svh) auto auto;
+    padding-inline: var(--gutter);
+  }
+  .displayMask { inset-block-start: 9%; }
+  .frameMotion { width: min(92%, 660px); margin-top: 14%; }
+  .counter { bottom: 7%; }
+  .heroInfo { padding-top: 9px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .modelChange > * { animation: none; }
+  .header { transition: none; }
+}

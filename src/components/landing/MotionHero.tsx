@@ -19,7 +19,6 @@ export function MotionHero({ products, active, onSelect, onOpen, onAdd }: {
   const product = products[active];
   const [order, setOrder] = useState({ slug: product.slug, quantity: 1 });
   const quantity = order.slug === product.slug ? order.quantity : 1;
-  const neighbors = [-1, 1].map((offset) => products[(active + offset + products.length) % products.length]);
 
   function changeQuantity(delta: number) {
     setOrder({ slug: product.slug, quantity: Math.min(99, Math.max(1, quantity + delta)) });
@@ -43,7 +42,7 @@ export function MotionHero({ products, active, onSelect, onOpen, onAdd }: {
       <div
         className={styles.visual}
         onPointerDown={(event) => {
-          if (!event.isPrimary || event.button !== 0 || (event.target instanceof Element && event.target.closest("button"))) return;
+          if (!event.isPrimary || event.button !== 0) return;
           pointerStart.current = { x: event.clientX, y: event.clientY };
           event.currentTarget.setPointerCapture(event.pointerId);
         }}
@@ -62,20 +61,8 @@ export function MotionHero({ products, active, onSelect, onOpen, onAdd }: {
         }}
       >
         <div className={styles.displayMask}>
-          <h1 id="landing-title" dir="ltr" lang="en">SAHOUR<span> OPTIC</span></h1>
+          <h1 id="landing-title" dir="ltr" lang="en">Sahour <span>Optic</span></h1>
         </div>
-        {neighbors.map((neighbor, side) => (
-          <button
-            key={side}
-            type="button"
-            className={styles.neighbor}
-            data-side={side === 0 ? "previous" : "next"}
-            aria-label={`نمایش ${neighbor.name}`}
-            onClick={() => step(side === 0 ? -1 : 1)}
-          >
-            <Image key={neighbor.slug} src={neighbor.image} alt="" fill unoptimized sizes="16vw" draggable={false} />
-          </button>
-        ))}
         <div className={styles.frameMotion}>
           <div className={styles.heroImage} key={product.slug}>
             <Image src={product.image} alt={product.name} fill unoptimized sizes="(max-width: 760px) 100vw, 68vw" loading="eager" draggable={false} />

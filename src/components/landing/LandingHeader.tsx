@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Search, ShoppingBag } from "lucide-react";
 import { LogoMark } from "@/components/layout/Logo";
 import { SearchOverlay } from "@/components/layout/SearchOverlay";
@@ -11,13 +11,37 @@ import styles from "./landing.module.css";
 
 export function LandingHeader() {
   const [searchOpen, setSearchOpen] = useState(false);
+  const [pastHero, setPastHero] = useState(false);
+  const header = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    const hero = document.getElementById("collection-hero");
+    if (!hero) return;
+
+    function update() {
+      if (hero && header.current) {
+        setPastHero(hero.getBoundingClientRect().bottom <= header.current.getBoundingClientRect().bottom);
+      }
+    }
+
+    update();
+    window.addEventListener("scroll", update, { passive: true });
+    const observer = new ResizeObserver(update);
+    observer.observe(hero);
+    if (header.current) observer.observe(header.current);
+    return () => {
+      window.removeEventListener("scroll", update);
+      observer.disconnect();
+    };
+  }, []);
+
   const hydrated = useHydrated();
   const quantity = useShop((state) => cartCount(state.cart));
   const setCartOpen = useShop((state) => state.setCartOpen);
 
   return (
     <>
-      <header className={styles.header}>
+      <header ref={header} className={styles.header} data-past-hero={pastHero}>
         <Link href="/" aria-label="عینک ساهور، خانه"><LogoMark className={styles.logo} /></Link>
         <nav aria-label="منوی اصلی">
           <Link href="/shop">فروشگاه</Link>
