@@ -1,9 +1,9 @@
 "use client";
 
-import { useRef, type CSSProperties, type PointerEvent } from "react";
+import { useRef, useState, type CSSProperties, type PointerEvent } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowUpLeft, ChevronLeft, ChevronRight, Plus } from "lucide-react";
+import { ArrowUpLeft, ChevronLeft, ChevronRight, Minus, Plus } from "lucide-react";
 import { toman } from "@/lib/format";
 import { LeftGlassRail } from "./LeftGlassRail";
 import { modelNumber, type ShowroomProduct } from "./productsData";
@@ -14,9 +14,16 @@ export function MotionHero({ products, active, onSelect, onOpen, onAdd }: {
   active: number;
   onSelect: (index: number) => void;
   onOpen: () => void;
-  onAdd: (product: ShowroomProduct) => void;
+  onAdd: (product: ShowroomProduct, quantity: number) => void;
 }) {
   const product = products[active];
+  const [order, setOrder] = useState({ slug: product.slug, quantity: 1 });
+  const quantity = order.slug === product.slug ? order.quantity : 1;
+  const neighbors = [-1, 1].map((offset) => products[(active + offset + products.length) % products.length]);
+
+  function changeQuantity(delta: number) {
+    setOrder({ slug: product.slug, quantity: Math.min(99, Math.max(1, quantity + delta)) });
+  }
   const pointerStart = useRef<{ x: number; y: number } | null>(null);
 
   function step(direction: number) {
@@ -36,7 +43,7 @@ export function MotionHero({ products, active, onSelect, onOpen, onAdd }: {
       <div
         className={styles.visual}
         onPointerDown={(event) => {
-          if (!event.isPrimary || event.button !== 0) return;
+          if (!event.isPrimary || event.button !== 0 || (event.target instanceof Element && event.target.closest("button"))) return;
           pointerStart.current = { x: event.clientX, y: event.clientY };
           event.currentTarget.setPointerCapture(event.pointerId);
         }}
@@ -57,6 +64,18 @@ export function MotionHero({ products, active, onSelect, onOpen, onAdd }: {
         <div className={styles.displayMask}>
           <h1 id="landing-title" dir="ltr" lang="en">SAHOUR<span> OPTIC</span></h1>
         </div>
+        {neighbors.map((neighbor, side) => (
+          <button
+            key={side}
+            type="button"
+            className={styles.neighbor}
+            data-side={side === 0 ? "previous" : "next"}
+            aria-label={`نمایش ${neighbor.name}`}
+            onClick={() => step(side === 0 ? -1 : 1)}
+          >
+            <Image key={neighbor.slug} src={neighbor.image} alt="" fill unoptimized sizes="16vw" draggable={false} />
+          </button>
+        ))}
         <div className={styles.frameMotion}>
           <div className={styles.heroImage} key={product.slug}>
             <Image src={product.image} alt={product.name} fill unoptimized sizes="(max-width: 760px) 100vw, 68vw" loading="eager" draggable={false} />
@@ -69,11 +88,16 @@ export function MotionHero({ products, active, onSelect, onOpen, onAdd }: {
           <div className={styles.modelChange} key={product.slug}>
             <p className={styles.kicker}>{product.category}</p>
             <h2>{product.name}</h2>
-            <p className={styles.specs}>{product.material} · {product.shape} <bdi>{product.size} mm</bdi></p>
+            <p className={styles.specs}>{product.material} · {product.shape}{product.lens && ` · ${product.lens}`} <bdi>{product.size} mm</bdi></p>
             <strong className={styles.heroPrice}>{toman(product.price)}</strong>
           </div>
           <div className={styles.heroActions}>
-            <button type="button" className={styles.buy} disabled={!product.inStock} onClick={() => onAdd(product)}>
+            <div className={styles.quantity} role="group" aria-label="تعداد فریم" dir="ltr">
+              <button type="button" aria-label="کاهش تعداد" onClick={() => changeQuantity(-1)} disabled={quantity === 1 || !product.inStock}><Minus size={15} /></button>
+              <output aria-live="polite">{quantity.toLocaleString("fa-IR")}</output>
+              <button type="button" aria-label="افزایش تعداد" onClick={() => changeQuantity(1)} disabled={quantity === 99 || !product.inStock}><Plus size={15} /></button>
+            </div>
+            <button type="button" className={styles.buy} disabled={!product.inStock} onClick={() => onAdd(product, quantity)}>
               <Plus size={20} /> {product.inStock ? "افزودن به سبد خرید" : "ناموجود"}
             </button>
             <details className={styles.quickDetails} key={product.slug}>

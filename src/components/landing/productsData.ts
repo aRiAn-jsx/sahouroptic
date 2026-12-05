@@ -1,3 +1,4 @@
+import { LENSES } from "@/lib/options";
 import { CATEGORIES, getProduct } from "@/lib/products";
 
 const selection = [
@@ -25,6 +26,7 @@ export function getShowroomProducts() {
       category: CATEGORIES[product.category].fa,
       material: product.material,
       size: product.size,
+      lens: product.look ? LENSES[product.look.lens].fa : undefined,
       description: product.description,
       price: product.price,
       inStock: product.inStock,

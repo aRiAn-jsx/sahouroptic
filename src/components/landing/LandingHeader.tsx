@@ -26,7 +26,7 @@ export function LandingHeader() {
         </nav>
         <div className={styles.headerActions}>
           <button type="button" aria-label="جستجو" onClick={() => setSearchOpen(true)}><Search size={20} /></button>
-          <button type="button" aria-label="سبد خرید" onClick={() => setCartOpen(true)}>
+          <button type="button" className={styles.cartTrigger} aria-label="سبد خرید" onClick={() => setCartOpen(true)}>
             <ShoppingBag size={20} />
             {hydrated && quantity > 0 && <span className={styles.badge}>{faNum(quantity)}</span>}
           </button>

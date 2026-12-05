@@ -16,7 +16,9 @@ export function TopTenFullScreenSheet({ dialog, products, active, onPreview, onA
   const swipeStart = useRef<number | null>(null);
 
   return (
-    <dialog ref={dialog} id="top-ten-sheet" data-collection className={styles.sheet} aria-labelledby="collection-title">
+    <dialog ref={dialog} id="top-ten-sheet" data-collection className={styles.sheet} aria-labelledby="collection-title" onClick={(event) => {
+      if (event.target === event.currentTarget) dialog.current?.close();
+    }}>
       <div className={styles.sheetContent}>
         <div
           className={styles.sheetHeading}

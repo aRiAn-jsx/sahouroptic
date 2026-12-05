@@ -17,10 +17,10 @@ export function Landing({ products }: { products: ShowroomProduct[] }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const add = useShop((state) => state.add);
 
-  function addToCart(product: ShowroomProduct) {
+  function addToCart(product: ShowroomProduct, quantity = 1) {
     if (!product.inStock) return;
     dialog.current?.close();
-    add({ key: product.slug, slug: product.slug, name: product.name, price: product.price });
+    add({ key: product.slug, slug: product.slug, name: product.name, price: product.price }, quantity);
   }
 
   function preview(index: number) {
