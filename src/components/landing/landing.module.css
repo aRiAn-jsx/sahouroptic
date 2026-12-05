@@ -571,6 +571,7 @@
   align-items: flex-start;
   justify-content: center;
   gap: 13px;
+  margin-top: -28px;
   padding: 0 0 12px;
   text-align: right;
 }
@@ -625,13 +626,13 @@
 
 @media (max-width: 900px) {
   .hero {
-    grid-template-rows: minmax(235px, 44svh) auto auto;
+    grid-template-rows: minmax(235px, calc(44svh - 16px)) auto auto;
     padding-inline: var(--gutter);
   }
   .displayMask { inset-block-start: 9%; }
   .frameMotion { width: min(92%, 660px); margin-top: 14%; }
   .counter { bottom: 7%; }
-  .heroInfo { padding-top: 9px; }
+  .heroInfo { margin-top: 0; padding-top: 3px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .modelChange > * { animation: none; }
