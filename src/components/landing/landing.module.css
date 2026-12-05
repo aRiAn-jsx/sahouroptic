@@ -1,13 +1,8 @@
-@property --sahour-hero-tone {
-  syntax: "<color>";
-  inherits: true;
-  initial-value: #c7c4b9;
-}
-
 .landing,
 .footer {
   --mint: #6eb08c;
   --stone: #c7c4b9;
+  --hero-upper: #73B28E;
   --taupe: #807d74;
   --paper: #faf9f6;
   --soft: #f2f0eb;
@@ -94,17 +89,8 @@
   padding: 0 var(--gutter) 30px max(90px, var(--gutter));
   direction: ltr;
   scroll-margin-top: 80px;
-  transition: --sahour-hero-tone 700ms var(--ease);
 }
 
-.hero::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background: radial-gradient(ellipse at 38% 39%, var(--sahour-hero-tone), transparent 73%);
-  opacity: .58;
-}
 
 .visual {
   position: relative;
@@ -467,14 +453,9 @@
   .frameMotion { transform: none; }
 }
 
-/* Let the blank header sit directly on the stone of the hero. */
-.landing { background: linear-gradient(var(--stone) 80px, var(--paper) 80px); }
-.hero { background: linear-gradient(to bottom, var(--stone) 0 52%, #fff 52%, var(--paper) 100%); }
-.hero::before {
-  background: radial-gradient(ellipse at 47% 42%, var(--sahour-hero-tone), transparent 72%);
-  clip-path: inset(0 0 48%);
-  opacity: .43;
-}
+/* The transparent header shares the upper hero color. */
+.landing { background: linear-gradient(var(--hero-upper) 80px, var(--paper) 80px); }
+.hero { background: linear-gradient(to bottom, var(--hero-upper) 0 52%, #fff 52%, var(--paper) 100%); }
 .quickShop { background: var(--paper); }
 .headerActions .cartTrigger {
   border-radius: 3px;
@@ -506,9 +487,8 @@
 .sheetContent { width: calc(100% - 16px); min-height: calc(100dvh - 12px); margin-top: 12px; background: var(--paper); }
 
 @media (max-width: 900px) {
-  .landing { background: linear-gradient(var(--stone) 65px, var(--paper) 65px); }
-  .hero { background: linear-gradient(to bottom, var(--stone) 0 min(26svh, 260px), #fff min(26svh, 260px), var(--paper) 100%); }
-  .hero::before { clip-path: inset(0 0 calc(100% - min(26svh, 260px))); }
+  .landing { background: linear-gradient(var(--hero-upper) 65px, var(--paper) 65px); }
+  .hero { background: linear-gradient(to bottom, var(--hero-upper) 0 min(26svh, 260px), #fff min(26svh, 260px), var(--paper) 100%); }
   .counter { gap: 5px; }
   .counter strong { font-size: clamp(46px, 9vw, 76px); }
 }
