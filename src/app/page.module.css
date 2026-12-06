@@ -1,0 +1,6 @@
+@media (min-width: 1024px) and (min-aspect-ratio: 5/4) {
+  .hero :global(.ea-portrait) {
+    /* Keep the blazer clear of the introduction as the portrait follows the pointer. */
+    left: max(var(--ea-portrait-left), calc(250 * var(--ea-u) + 24px));
+  }
+}
