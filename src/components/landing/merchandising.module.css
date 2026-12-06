@@ -102,7 +102,7 @@
   isolation: isolate;
   width: 100%;
   min-width: 0;
-  padding: clamp(24px, 3.6vw, 52px) clamp(14px, 2.8vw, 44px) 0;
+  padding: clamp(14px, 1.8vw, 28px) clamp(14px, 2.8vw, 44px) 0;
 }
 
 .offerFrame::before {
@@ -116,51 +116,38 @@
   content: "";
 }
 
-.offerHeading {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px 24px;
-  margin-bottom: clamp(18px, 2.5vw, 32px);
+.offerBanner {
+  display: block;
+  width: clamp(218px, 24vw, 336px);
+  max-width: 100%;
+  height: auto;
+  margin-inline-start: auto;
+  margin-block-end: clamp(10px, 1.5vw, 20px);
 }
 
-.offerHeadingCopy {
-  display: flex;
-  align-items: center;
-  gap: clamp(9px, 1.3vw, 16px);
-}
-
-.offerFlame {
+.offerActions {
   display: grid;
-  width: clamp(40px, 4vw, 56px);
-  aspect-ratio: 1;
-  flex: none;
-  place-items: center;
-  border: 1px solid #fff9;
-  border-radius: 15px;
-  background: linear-gradient(145deg, #fff8ea, #f1bd90);
-  box-shadow: inset 0 1px 1px #fff, 0 5px 14px #a85b3124;
-  color: #9c3d21;
+  justify-items: center;
+  gap: 10px;
 }
 
 .offerAllLink {
   display: inline-flex;
+  min-height: 44px;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
   padding: 9px 16px;
   border-radius: 999px;
-  border: 1px solid rgba(27, 27, 25, 0.14);
-  background: rgba(255, 255, 255, 0.68);
-  backdrop-filter: blur(8px);
-  color: #1b1b19;
+  border: 1px solid #345a442e;
+  background: #eaf2eb;
+  color: #264c37;
   font-size: 0.83rem;
   font-weight: 750;
   transition: background-color 180ms var(--ease), transform 180ms var(--ease);
 }
 
 .offerAllLink:hover {
-  background: #ffffff;
+  background: #dceade;
   transform: translateY(-1px);
 }
 

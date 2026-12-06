@@ -10,9 +10,9 @@ export const metadata: Metadata = {
 };
 
 async function ShopFromParams({ searchParams }: Pick<PageProps<"/shop">, "searchParams">) {
-  const { cat } = await searchParams;
+  const { cat, sale } = await searchParams;
   const initial = typeof cat === "string" && cat in CATEGORIES ? (cat as CategoryId) : undefined;
-  return <ShopBrowser key={initial ?? "all"} initialCat={initial} />;
+  return <ShopBrowser key={initial ?? "all"} initialCat={initial} discountedOnly={sale === "1"} />;
 }
 
 export default function ShopPage({ searchParams }: PageProps<"/shop">) {

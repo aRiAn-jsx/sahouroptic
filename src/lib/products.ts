@@ -429,6 +429,12 @@ export const PRODUCTS: Product[] = [
   },
 ];
 
+export type AvailableOffer = Product & { oldPrice: number };
+
+export function isAvailableOffer(product: Product): product is AvailableOffer {
+  return product.inStock && product.oldPrice !== undefined && product.oldPrice > product.price;
+}
+
 export function getProduct(slug: string) {
   return PRODUCTS.find((p) => p.slug === slug);
 }

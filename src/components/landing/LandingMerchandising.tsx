@@ -1,8 +1,8 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowUpLeft, Flame, Glasses, MoonStar, MoreHorizontal, Sun } from "lucide-react";
+import { ArrowUpLeft, Glasses, MoonStar, MoreHorizontal, Sun, Tag } from "lucide-react";
 import { faNum, toman } from "@/lib/format";
-import { CATEGORIES, PRODUCTS, type Product } from "@/lib/products";
+import { CATEGORIES, PRODUCTS, isAvailableOffer, type AvailableOffer } from "@/lib/products";
 import type { ShowroomProduct } from "./productsData";
 import styles from "./merchandising.module.css";
 
@@ -15,16 +15,10 @@ const categories = [
 // Temporary art direction for the homepage offer cards.
 const offerPlaceholder = "/assets/aistudio/Elegant_silver-gunmetal_round_eyeglasses-1_96096adb.png";
 
-type Offer = Product & { oldPrice: number };
-
-function isOffer(product: Product): product is Offer {
-  return product.inStock && product.oldPrice !== undefined && product.oldPrice > product.price;
-}
-
 function OfferCard({ product, showroom, onAdd }: {
-  product: Offer;
+  product: AvailableOffer;
   showroom?: ShowroomProduct;
-  onAdd: (product: Offer) => void;
+  onAdd: (product: AvailableOffer) => void;
 }) {
   const discount = Math.floor((1 - product.price / product.oldPrice) * 100);
   const href = `/shop/${product.slug}`;
@@ -78,10 +72,10 @@ function OfferCard({ product, showroom, onAdd }: {
 
 export function LandingMerchandising({ products, onAdd }: {
   products: ShowroomProduct[];
-  onAdd: (product: Offer) => void;
+  onAdd: (product: AvailableOffer) => void;
 }) {
   const showroomBySlug = new Map(products.map((product) => [product.slug, product]));
-  const offers = PRODUCTS.filter(isOffer)
+  const offers = PRODUCTS.filter(isAvailableOffer)
     .sort((a, b) => Number(showroomBySlug.has(b.slug)) - Number(showroomBySlug.has(a.slug)))
     .slice(0, 6);
 
@@ -116,27 +110,33 @@ export function LandingMerchandising({ products, onAdd }: {
       {offers.length > 0 && (
         <section className={styles.offers} aria-labelledby="offers-title">
           <div className={styles.offerFrame}>
-            <div className={styles.offerHeading}>
-              <div className={styles.offerHeadingCopy}>
-                <span className={styles.offerFlame}><Flame size={24} strokeWidth={1.8} aria-hidden="true" /></span>
-                <h2 id="offers-title">تخفیف‌های ویژه</h2>
-              </div>
-              <Link href="/shop" className={styles.offerAllLink}>
-                همه‌ی تخفیف‌ها <ArrowUpLeft size={16} aria-hidden="true" />
-              </Link>
-            </div>
+            <h2 id="offers-title" className="sr-only">تخفیف‌های ویژه</h2>
+            <Image
+              className={styles.offerBanner}
+              src="/images/landing/special-offers.webp"
+              alt=""
+              width={960}
+              height={480}
+              sizes="(max-width: 900px) 218px, (max-width: 1400px) 24vw, 336px"
+            />
             <div className={styles.offerGrid}>
               {offers.map((offer) => (
                 <OfferCard key={offer.slug} product={offer} showroom={showroomBySlug.get(offer.slug)} onAdd={onAdd} />
               ))}
             </div>
           </div>
-          <Link href="/shop" className={styles.more}>
-            <span>محصولات بیشتر</span>
-            <span className={styles.moreIcon} aria-hidden="true">
-              <ArrowUpLeft size={16} />
-            </span>
-          </Link>
+          <div className={styles.offerActions}>
+            <Link href="/shop" className={styles.more}>
+              <span>محصولات بیشتر</span>
+              <span className={styles.moreIcon} aria-hidden="true">
+                <ArrowUpLeft size={16} />
+              </span>
+            </Link>
+            <Link href="/shop?sale=1" className={styles.offerAllLink}>
+              <Tag size={16} aria-hidden="true" />
+              همهٔ تخفیف‌ها
+            </Link>
+          </div>
         </section>
       )}
     </div>

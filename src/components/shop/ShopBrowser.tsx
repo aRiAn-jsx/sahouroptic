@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import { motion } from "motion/react";
 import { SlidersHorizontal, X } from "lucide-react";
-import { BRANDS, CATEGORIES, GENDER_FA, PRODUCTS, SKIN_TYPES, type CategoryId, type Gender, type SkinType } from "@/lib/products";
+import { BRANDS, CATEGORIES, GENDER_FA, PRODUCTS, SKIN_TYPES, isAvailableOffer, type CategoryId, type Gender, type SkinType } from "@/lib/products";
 import { SHAPE_META, type FrameShape } from "@/lib/shapes";
 import { faNum } from "@/lib/format";
 import { ProductCard } from "./ProductCard";
@@ -17,7 +17,10 @@ const SORTS = {
   rating: "بیشترین امتیاز",
 };
 
-export function ShopBrowser({ initialCat }: { initialCat?: CategoryId }) {
+export function ShopBrowser({ initialCat, discountedOnly = false }: {
+  initialCat?: CategoryId;
+  discountedOnly?: boolean;
+}) {
   const [cat, setCat] = useState<CategoryId | "all">(initialCat ?? "all");
   const [genders, setGenders] = useState<Gender[]>([]);
   const [shapes, setShapes] = useState<FrameShape[]>([]);
@@ -33,6 +36,7 @@ export function ShopBrowser({ initialCat }: { initialCat?: CategoryId }) {
     const out = PRODUCTS.filter(
       (p) =>
         (cat === "all" || p.category === cat) &&
+        (!discountedOnly || isAvailableOffer(p)) &&
         (!genders.length || genders.includes(p.gender)) &&
         (!shapes.length || (p.look && shapes.includes(p.look.shape))) &&
         (!brands.length || brands.includes(p.brand)) &&
@@ -47,7 +51,7 @@ export function ShopBrowser({ initialCat }: { initialCat?: CategoryId }) {
     if (sort === "new") s.sort((a, b) => Number(!!b.isNew) - Number(!!a.isNew));
     if (sort === "popular") s.sort((a, b) => Number(!!b.bestSeller) - Number(!!a.bestSeller));
     return s;
-  }, [cat, genders, shapes, brands, skins, maxPrice, inStock, sort]);
+  }, [cat, discountedOnly, genders, shapes, brands, skins, maxPrice, inStock, sort]);
 
   const toggle = <T,>(arr: T[], v: T, set: (a: T[]) => void) =>
     set(arr.includes(v) ? arr.filter((x) => x !== v) : [...arr, v]);
@@ -122,6 +126,12 @@ export function ShopBrowser({ initialCat }: { initialCat?: CategoryId }) {
 
   return (
     <div className="mx-auto max-w-7xl px-5">
+      {discountedOnly && (
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+          <h2 className="font-bold">محصولات تخفیف‌دار</h2>
+          <Link href="/shop" className="text-sm text-iris underline underline-offset-4">مشاهدهٔ همهٔ محصولات</Link>
+        </div>
+      )}
       {/* category rail */}
       <div className="-mx-5 mb-8 flex gap-2 overflow-x-auto px-5 pb-2">
         {(["all", ...Object.keys(CATEGORIES)] as (CategoryId | "all")[]).map((c) => (
@@ -143,7 +153,7 @@ export function ShopBrowser({ initialCat }: { initialCat?: CategoryId }) {
 
         <div>
           <div className="mb-6 flex items-center justify-between gap-4">
-            <p className="text-sm text-mute">{faNum(list.length)} محصول</p>
+            <p className="text-sm text-mute">{faNum(list.length)} محصول{discountedOnly ? " تخفیف‌دار" : ""}</p>
             <div className="flex items-center gap-2">
               <button onClick={() => setPanel(true)} className="flex items-center gap-2 rounded-full border border-line px-4 py-2 text-sm lg:hidden">
                 <SlidersHorizontal className="size-4" /> فیلترها
