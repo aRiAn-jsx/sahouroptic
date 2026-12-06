@@ -28,7 +28,7 @@ export function Header() {
   // the menu belongs to the page it was opened on, so navigating closes it
   const [menuAt, setMenuAt] = useState<string | null>(null);
   const menu = menuAt === pathname;
-  const lightNav = !menu && (pathname === "/shop" || pathname === "/booking" || pathname === "/booking/manage" || pathname === "/about");
+  const lightNav = !menu && ["/shop", "/booking", "/booking/manage", "/about", "/contact", "/gallery"].includes(pathname);
   const [search, setSearch] = useState(false);
   const hydrated = useHydrated();
   const cart = useShop((s) => s.cart);

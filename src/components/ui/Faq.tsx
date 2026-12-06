@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { AnimatePresence, motion } from "motion/react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { Plus } from "lucide-react";
 
 export const FAQ_ITEMS = [
@@ -15,6 +15,7 @@ export const FAQ_ITEMS = [
 
 export function Faq({ items = FAQ_ITEMS }: { items?: { q: string; a: string }[] }) {
   const [open, setOpen] = useState<number | null>(0);
+  const reducedMotion = useReducedMotion();
   return (
     <div className="divide-y divide-line rounded-3xl border border-line bg-panel">
       {items.map((it, i) => (
@@ -25,7 +26,7 @@ export function Faq({ items = FAQ_ITEMS }: { items?: { q: string; a: string }[] 
             aria-expanded={open === i}
           >
             <span className="font-bold">{it.q}</span>
-            <Plus className={`size-5 shrink-0 text-mute transition-transform duration-300 ${open === i ? "rotate-45 text-fg" : ""}`} />
+            <Plus aria-hidden="true" className={`size-5 shrink-0 text-mute transition-transform duration-300 motion-reduce:transition-none ${open === i ? "rotate-45 text-fg" : ""}`} />
           </button>
           <AnimatePresence initial={false}>
             {open === i && (
@@ -33,7 +34,7 @@ export function Faq({ items = FAQ_ITEMS }: { items?: { q: string; a: string }[] 
                 initial={{ height: 0, opacity: 0 }}
                 animate={{ height: "auto", opacity: 1 }}
                 exit={{ height: 0, opacity: 0 }}
-                transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+                transition={{ duration: reducedMotion ? 0 : 0.35, ease: [0.22, 1, 0.36, 1] }}
                 className="overflow-hidden"
               >
                 <p className="px-6 pb-6 leading-8 text-mute">{it.a}</p>

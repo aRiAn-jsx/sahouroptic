@@ -1,0 +1,28 @@
+.reflection {
+  position: absolute;
+  z-index: 1;
+  inset: -50%;
+  background: linear-gradient(113deg, transparent 40%, #ffffff12 45%, #ffffff76 49%, #ffffff28 51%, transparent 57%);
+  pointer-events: none;
+  opacity: 0;
+  transform: translateX(46%);
+  transition: transform 750ms cubic-bezier(.22, 1, .36, 1), opacity 380ms ease;
+}
+
+:is(a, button):is(:hover, :focus-visible) .reflection {
+  transform: translateX(-24%);
+  opacity: .8;
+}
+
+.entrance { animation: reflected-light 1350ms 200ms cubic-bezier(.2, .65, .28, 1) both; }
+
+@keyframes reflected-light {
+  0% { opacity: 0; transform: translateX(45%); }
+  24% { opacity: .83; }
+  100% { opacity: 0; transform: translateX(-43%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reflection { animation: none; transition: none; opacity: .34; transform: translateX(-15%); }
+  :is(a, button):is(:hover, :focus-visible) .reflection { transform: translateX(-15%); }
+}
