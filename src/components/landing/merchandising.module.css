@@ -90,10 +90,11 @@
 }
 
 .offers {
+  --offer-columns: 1;
+  --offer-gap: clamp(9px, 1vw, 16px);
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  justify-items: center;
-  gap: clamp(12px, 1.6vw, 22px);
+  grid-template-columns: repeat(calc(var(--offer-columns) + 1), minmax(0, 1fr));
+  gap: var(--offer-gap);
   min-width: 0;
   padding: clamp(14px, 1.8vw, 28px) clamp(14px, 2.8vw, 44px) clamp(18px, 2.5vw, 36px);
   border-radius: 28px;
@@ -102,25 +103,30 @@
   box-shadow: 0 28px 54px -25px #25272052, 0 8px 20px -11px #25272026, 0 1px 3px #2527200a;
 }
 
-.offerHeader {
+.offerPromo {
   display: flex;
-  width: 100%;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 12px;
+  min-width: 0;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(12px, 1.6vw, 22px);
+  padding-bottom: 46px;
+}
+
+.offerLane {
+  min-width: 0;
+  grid-column: span var(--offer-columns);
 }
 
 .offerBanner {
   display: block;
-  min-width: 0;
-  width: clamp(218px, 24vw, 336px);
+  width: 100%;
   height: auto;
-  object-fit: contain;
 }
 
 .offerArrows {
   display: flex;
-  flex: none;
+  justify-content: flex-end;
   gap: 8px;
 }
 
@@ -147,18 +153,15 @@
 }
 
 .offerGrid {
-  --offer-columns: 2;
-  --offer-gap: clamp(9px, 1vw, 16px);
   display: grid;
   width: 100%;
   min-width: 0;
   grid-auto-flow: column;
-  grid-auto-columns: max(148px, calc((100% - (var(--offer-columns) - 1) * var(--offer-gap)) / var(--offer-columns)));
+  grid-auto-columns: calc((100% - (var(--offer-columns) - 1) * var(--offer-gap)) / var(--offer-columns));
   gap: var(--offer-gap);
   overflow-x: auto;
-  padding: 4px 3px 16px;
+  padding: 4px 0 16px;
   scroll-behavior: smooth;
-  scroll-padding-inline: 3px;
   scroll-snap-type: x mandatory;
   scrollbar-color: #807d74 #eeeae0;
   scrollbar-width: thin;
@@ -299,6 +302,7 @@
   position: relative;
   justify-self: end;
   width: 108px;
+  max-width: 100%;
   height: 40px;
   border-radius: .45em;
   background: #222;
@@ -383,6 +387,7 @@
 
 .more {
   display: inline-flex;
+  max-width: 100%;
   min-height: 46px;
   align-items: center;
   gap: 12px;
@@ -393,6 +398,7 @@
   color: var(--ink);
   font-size: 0.86rem;
   font-weight: 800;
+  white-space: nowrap;
   box-shadow: 0 8px 20px rgba(27, 27, 25, 0.06);
   transition: background-color 200ms var(--ease), color 200ms var(--ease), transform 200ms var(--ease);
 }
@@ -401,6 +407,7 @@
   display: grid;
   width: 32px;
   height: 32px;
+  flex: none;
   place-items: center;
   border-radius: 50%;
   background: #141413;
@@ -433,11 +440,29 @@
 }
 
 @media (min-width: 600px) {
-  .offerGrid { --offer-columns: 3; }
+  .offers { --offer-columns: 2; }
 }
 
-@media (min-width: 960px) {
-  .offerGrid { --offer-columns: 4; }
+@media (min-width: 760px) {
+  .offers { --offer-columns: 3; }
+}
+
+@media (min-width: 980px) {
+  .offers { --offer-columns: 4; }
+}
+
+@media (min-width: 1180px) {
+  .offers { --offer-columns: 5; }
+}
+
+@media (max-width: 440px) {
+  .more {
+    gap: 5px;
+    padding-inline: 8px 5px;
+    font-size: .76rem;
+  }
+  .moreIcon { width: 26px; height: 26px; }
+  .offerPrices strong { font-size: .83rem; }
 }
 
 @media (prefers-reduced-motion: reduce) {
