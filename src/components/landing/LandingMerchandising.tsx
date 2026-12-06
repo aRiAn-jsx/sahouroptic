@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowUpLeft, Glasses, MoonStar, MoreHorizontal, Sparkles, Sun } from "lucide-react";
+import { ArrowUpLeft, Flame, Glasses, MoonStar, MoreHorizontal, ShoppingBag, Sun } from "lucide-react";
 import { faNum, toman } from "@/lib/format";
 import { CATEGORIES } from "@/lib/products";
 import type { ShowroomProduct } from "./productsData";
@@ -20,53 +20,39 @@ function isOffer(product: ShowroomProduct): product is Offer {
 
 function OfferCard({ product, onAdd }: { product: Offer; onAdd: (product: ShowroomProduct) => void }) {
   const discount = Math.floor((1 - product.price / product.oldPrice) * 100);
-  const photo = product.cardImage ?? product.image;
+  const href = `/shop/${product.slug}`;
 
   return (
     <article className={styles.offerCard}>
-      <Link
-        href={`/shop/${product.slug}`}
-        className={`${styles.offerPhoto} ${product.cardImage ? styles.photoCover : ""}`}
-        aria-label={product.name}
-      >
+      <Link href={href} className={styles.offerPhoto} aria-label={`مشاهدهٔ ${product.name}`}>
+        <span className={`${styles.offerArtwork} ${product.cardImage ? styles.photoCover : ""}`}>
+          <Image
+            src={product.cardImage ?? product.image}
+            alt=""
+            fill
+            sizes="(max-width: 820px) min(80vw, 340px), 30vw"
+          />
+        </span>
         <span className={styles.discount}>{faNum(discount)}٪ تخفیف</span>
-        <span className={styles.cardMark} aria-hidden="true">
-          <Sparkles size={15} strokeWidth={2} />
-        </span>
-        <Image src={photo} alt={product.name} fill sizes="(max-width: 680px) 76vw, 29vw" unoptimized />
-        <span className={styles.photoDots} aria-hidden="true">
-          <i className={styles.dotActive} />
-          <i />
-          <i />
-          <i />
-        </span>
       </Link>
       <div className={styles.offerBody}>
-        <h3><Link href={`/shop/${product.slug}`}>{product.name}</Link></h3>
-        <p className={styles.offerSub}>{product.material} · {product.shape}</p>
-        <p className={styles.offerDesc}>{product.description}</p>
+        <h3><Link href={href}>{product.name}</Link></h3>
+        <p className={styles.offerSub}>{product.material}{product.lens && ` · ${product.lens}`}</p>
         <div className={styles.offerPurchase}>
-          <div className={styles.pricePill}>
-            <strong>{toman(product.price)}</strong>
+          <div className={styles.offerPrices}>
+            <span className="sr-only">قیمت پیش از تخفیف</span>
             <del>{toman(product.oldPrice)}</del>
+            <span className="sr-only">قیمت پس از تخفیف</span>
+            <strong>{toman(product.price)}</strong>
           </div>
-          {/* From Uiverse.io by JaydipPrajapati1910 - https://uiverse.io/JaydipPrajapati1910/quick-stingray-2
-              MIT License, Copyright (c) JaydipPrajapati1910 (Jaydip Prajapati) */}
           <button
             type="button"
-            data-tooltip={toman(product.price)}
-            className={styles.uiverseBuyBtn}
-            aria-label={`افزودن ${product.name} به سبد خرید`}
+            className={styles.offerBuy}
+            aria-label={`افزودن به سبد خرید، ${product.name}`}
             onClick={() => onAdd(product)}
           >
-            <span className={styles.uiverseBuyWrapper}>
-              <span className={styles.uiverseBuyText}>خرید</span>
-              <span className={styles.uiverseBuyIcon} aria-hidden="true">
-                <svg viewBox="0 0 16 16" fill="currentColor" height="16" width="16" xmlns="http://www.w3.org/2000/svg">
-                  <path d="M0 2.5A.5.5 0 0 1 .5 2H2a.5.5 0 0 1 .485.379L2.89 4H14.5a.5.5 0 0 1 .485.621l-1.5 6A.5.5 0 0 1 13 11H4a.5.5 0 0 1-.485-.379L1.61 3H.5a.5.5 0 0 1-.5-.5zM3.14 5l1.25 5h8.22l1.25-5H3.14zM5 13a1 1 0 1 0 0 2 1 1 0 0 0 0-2zm-2 1a2 2 0 1 1 4 0 2 2 0 0 1-4 0zm9-1a1 1 0 1 0 0 2 1 1 0 0 0 0-2zm-2 1a2 2 0 1 1 4 0 2 2 0 0 1-4 0z" />
-                </svg>
-              </span>
-            </span>
+            <ShoppingBag size={16} aria-hidden="true" />
+            افزودن به سبد
           </button>
         </div>
       </div>
@@ -112,9 +98,9 @@ export function LandingMerchandising({ products, onAdd }: {
         <section className={styles.offers} aria-labelledby="offers-title">
           <div className={styles.offerFrame}>
             <div className={styles.offerHeading}>
-              <div>
+              <div className={styles.offerHeadingCopy}>
+                <span className={styles.offerFlame}><Flame size={24} strokeWidth={1.8} aria-hidden="true" /></span>
                 <h2 id="offers-title">تخفیف‌های ویژه</h2>
-                <p>فریم‌های منتخب با شرایط ویژه‌ی خرید آنلاین</p>
               </div>
               <Link href="/shop" className={styles.offerAllLink}>
                 همه‌ی تخفیف‌ها <ArrowUpLeft size={16} aria-hidden="true" />
