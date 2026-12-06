@@ -55,6 +55,12 @@ export function LandingHeader() {
             {hydrated && quantity > 0 && <span className={styles.badge}>{faNum(quantity)}</span>}
           </button>
         </div>
+        <span className={styles.headerNotch} aria-hidden="true">
+          <svg viewBox="0 0 168 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M0 0C36 0 54 6 73 24C79 30 89 30 95 24C114 6 132 0 168 0H0Z" fill="#faf9f6" />
+            <path d="M0 0.75C36 0.75 54 6.75 73 24.5C79 30.5 89 30.5 95 24.5C114 6.75 132 0.75 168 0.75" stroke="rgba(51, 50, 47, 0.14)" strokeWidth="1.5" />
+          </svg>
+        </span>
       </header>
       <div className="text-fg">
         <SearchOverlay open={searchOpen} onClose={() => setSearchOpen(false)} />

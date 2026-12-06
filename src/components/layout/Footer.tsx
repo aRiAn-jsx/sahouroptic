@@ -1,10 +1,30 @@
+"use client";
+
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { Clock, MapPin, MessageCircle, Phone, Send } from "lucide-react";
 import { Logo } from "./Logo";
 import { SITE } from "@/lib/format";
 import { CATEGORIES, type CategoryId } from "@/lib/products";
+import landingStyles from "@/components/landing/landing.module.css";
 
 export function Footer() {
+  const pathname = usePathname();
+  if (pathname === "/") {
+    return (
+      <footer className={landingStyles.footer}>
+        <div><Logo /><p>{SITE.address}</p></div>
+        <nav aria-label="دسترسی‌های پایین صفحه">
+          <Link href="/shop">فروشگاه</Link>
+          <Link href="/home-2">ویترین فریم‌ها</Link>
+          <Link href="/booking">رزرو مشاوره</Link>
+          <Link href="/contact">تماس</Link>
+        </nav>
+        <a href={SITE.phoneHref} dir="ltr">{SITE.phone}</a>
+      </footer>
+    );
+  }
+
   return (
     <footer className="relative mt-24 overflow-hidden border-t border-line bg-canvas/60">
       <div
