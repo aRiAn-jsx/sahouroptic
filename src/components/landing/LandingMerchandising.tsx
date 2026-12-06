@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { ArrowUpLeft, ChevronLeft, ChevronRight, Glasses, MoonStar, MoreHorizontal, Sun } from "lucide-react";
+import { ArrowUpLeft, ChevronLeft, ChevronRight, Glasses, Grid2X2, MoonStar, MoreHorizontal, Sun } from "lucide-react";
 import { faNum, toman } from "@/lib/format";
 import { CATEGORIES, PRODUCTS, isAvailableOffer, type AvailableOffer } from "@/lib/products";
 import type { ShowroomProduct } from "./productsData";
@@ -171,7 +171,8 @@ export function LandingMerchandising({ products, onAdd }: {
             <Link href="/shop?sale=1" className={styles.more}>
               <span>محصولات بیشتر</span>
               <span className={styles.moreIcon} aria-hidden="true">
-                <ArrowUpLeft size={16} />
+                <Grid2X2 className={styles.moreIconGrid} size={16} strokeWidth={1.85} />
+                <ArrowUpLeft className={styles.moreIconArrow} size={18} strokeWidth={2.2} />
               </span>
             </Link>
           </div>
