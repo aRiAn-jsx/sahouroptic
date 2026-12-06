@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowUpLeft, Flame, Glasses, MoonStar, MoreHorizontal, ShoppingBag, Sun } from "lucide-react";
+import { ArrowUpLeft, Flame, Glasses, MoonStar, MoreHorizontal, Sun } from "lucide-react";
 import { faNum, toman } from "@/lib/format";
 import { CATEGORIES } from "@/lib/products";
 import type { ShowroomProduct } from "./productsData";
@@ -45,14 +45,23 @@ function OfferCard({ product, onAdd }: { product: Offer; onAdd: (product: Showro
             <span className="sr-only">قیمت پس از تخفیف</span>
             <strong>{toman(product.price)}</strong>
           </div>
+          {/* From Uiverse.io by JaydipPrajapati1910 - https://uiverse.io/JaydipPrajapati1910/quick-stingray-2
+              MIT License, Copyright (c) JaydipPrajapati1910 (Jaydip Prajapati) */}
           <button
             type="button"
+            data-tooltip={toman(product.price)}
             className={styles.offerBuy}
             aria-label={`افزودن به سبد خرید، ${product.name}`}
             onClick={() => onAdd(product)}
           >
-            <ShoppingBag size={16} aria-hidden="true" />
-            افزودن به سبد
+            <span className={styles.offerBuyContent}>
+              <span className={styles.offerBuyLabel}>افزودن به سبد</span>
+              <span className={styles.offerBuyIcon} aria-hidden="true">
+                <svg viewBox="0 0 16 16" fill="currentColor" height="16" width="16" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M0 2.5A.5.5 0 0 1 .5 2H2a.5.5 0 0 1 .485.379L2.89 4H14.5a.5.5 0 0 1 .485.621l-1.5 6A.5.5 0 0 1 13 11H4a.5.5 0 0 1-.485-.379L1.61 3H.5a.5.5 0 0 1-.5-.5zM3.14 5l1.25 5h8.22l1.25-5H3.14zM5 13a1 1 0 1 0 0 2 1 1 0 0 0 0-2zm-2 1a2 2 0 1 1 4 0 2 2 0 0 1-4 0zm9-1a1 1 0 1 0 0 2 1 1 0 0 0 0-2zm-2 1a2 2 0 1 1 4 0 2 2 0 0 1-4 0z" />
+                </svg>
+              </span>
+            </span>
           </button>
         </div>
       </div>
