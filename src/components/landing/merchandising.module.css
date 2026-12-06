@@ -92,15 +92,29 @@
 .offers {
   --offer-columns: 1;
   --offer-gap: clamp(9px, 1vw, 16px);
+  --offer-overhang: clamp(36px, 4vw, 56px);
+  --offer-arrow-size: 44px;
+  --offer-track-bottom: 16px;
+  --offer-panel-bottom: clamp(18px, 2.5vw, 36px);
+  position: relative;
+  isolation: isolate;
   display: grid;
   grid-template-columns: repeat(calc(var(--offer-columns) + 1), minmax(0, 1fr));
   gap: var(--offer-gap);
   min-width: 0;
-  padding: clamp(14px, 1.8vw, 28px) clamp(14px, 2.8vw, 44px) clamp(18px, 2.5vw, 36px);
+  padding: clamp(14px, 1.8vw, 28px) clamp(14px, 2.8vw, 44px) var(--offer-panel-bottom);
+}
+
+.offers::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 calc(var(--offer-panel-bottom) + var(--offer-arrow-size) + var(--offer-track-bottom) + var(--offer-overhang));
   border-radius: 28px;
   border: 1px solid #23251f14;
   background: #fff;
   box-shadow: 0 28px 54px -25px #25272052, 0 8px 20px -11px #25272026, 0 1px 3px #2527200a;
+  content: "";
+  pointer-events: none;
 }
 
 .offerPromo {
@@ -132,8 +146,8 @@
 
 .offerArrows button {
   display: grid;
-  width: 44px;
-  height: 44px;
+  width: var(--offer-arrow-size);
+  height: var(--offer-arrow-size);
   place-items: center;
   border: 1px solid #345a442e;
   border-radius: 50%;
@@ -160,7 +174,7 @@
   grid-auto-columns: calc((100% - (var(--offer-columns) - 1) * var(--offer-gap)) / var(--offer-columns));
   gap: var(--offer-gap);
   overflow-x: auto;
-  padding: 4px 0 16px;
+  padding: 4px 0 var(--offer-track-bottom);
   scroll-behavior: smooth;
   scroll-snap-type: x mandatory;
   scrollbar-color: #807d74 #eeeae0;
