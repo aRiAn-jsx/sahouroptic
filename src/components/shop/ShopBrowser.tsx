@@ -7,6 +7,7 @@ import { Search, SlidersHorizontal, X } from "lucide-react";
 import { BRANDS, CATEGORIES, GENDER_FA, PRODUCTS, SKIN_TYPES, isAvailableOffer, type CategoryId, type Gender, type SkinType } from "@/lib/products";
 import { SHAPE_META, type FrameShape } from "@/lib/shapes";
 import { faNum } from "@/lib/format";
+import { getShowroomProducts } from "@/components/landing/productsData";
 import { ProductCard } from "./ProductCard";
 import styles from "./shop.module.css";
 
@@ -17,6 +18,17 @@ const SORTS = {
   expensive: "گران‌ترین",
   rating: "بیشترین امتیاز",
 };
+
+const catalogPhotos = new Map(
+  getShowroomProducts()
+    // The showroom's Rossi preview has a different lens tint from this catalog item.
+    .filter((product) => product.slug !== "rossi-tortoise-round-sun")
+    .map((product) => [product.slug, {
+      src: product.cardImage ?? product.image,
+      fit: product.cardImage ? "cover" as const : "contain" as const,
+      sizes: "(max-width: 680px) 44vw, (max-width: 1023px) 30vw, 350px",
+    }]),
+);
 
 function normalizeSearch(value: string) {
   return value.toLowerCase().replace(/ي/g, "ی").replace(/ك/g, "ک").replace(/[\s‌]+/g, " ").trim();
@@ -195,7 +207,7 @@ export function ShopBrowser({ initialCat, discountedOnly = false }: {
                   animate={{ opacity: 1, y: 0 }}
                   transition={reducedMotion ? { duration: 0 } : { duration: 0.25, delay: Math.min(index, 5) * 0.028 }}
                 >
-                  <ProductCard product={product} />
+                  <ProductCard product={product} photo={catalogPhotos.get(product.slug)} />
                 </motion.div>
               ))}
             </div>

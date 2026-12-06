@@ -1,68 +1,107 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
-import { Heart, ShoppingBag } from "lucide-react";
-import { CATEGORIES, SKIN_TYPES, type Product } from "@/lib/products";
+import { Heart } from "lucide-react";
+import { LENSES } from "@/lib/options";
+import { SKIN_TYPES, type Product } from "@/lib/products";
 import { faNum, toman } from "@/lib/format";
 import { useHydrated, useShop } from "@/lib/store";
 import { ProductThumb } from "./ProductThumb";
-import styles from "./shop.module.css";
+import styles from "./product-card.module.css";
 
-export function ProductCard({ product }: { product: Product }) {
-  const hydrated = useHydrated();
-  const wished = useShop((state) => state.wishlist.includes(product.slug));
-  const toggleWish = useShop((state) => state.toggleWish);
+type ProductPhoto = { src: string; sizes: string; fit?: "cover" | "contain" };
+
+export function ProductCard({ product, photo, onAdd, showWishlist = true }: {
+  product: Product;
+  photo?: ProductPhoto;
+  onAdd?: () => void;
+  showWishlist?: boolean;
+}) {
   const add = useShop((state) => state.add);
   const href = `/shop/${product.slug}`;
-  const discount = product.oldPrice ? Math.round((1 - product.price / product.oldPrice) * 100) : 0;
+  const previousPrice = product.oldPrice;
+  const discount = previousPrice && previousPrice > product.price
+    ? Math.floor(((previousPrice - product.price) / previousPrice) * 100)
+    : 0;
+  const spec = product.look
+    ? LENSES[product.look.lens].fa
+    : product.skinTypes?.map((type) => SKIN_TYPES[type]).join("، ") ?? product.size;
+
+  function addProduct() {
+    if (onAdd) {
+      onAdd();
+      return;
+    }
+    const { slug, name, price } = product;
+    add({ key: slug, slug, name, price });
+  }
 
   return (
-    <article className={styles.productCard}>
-      <Link href={href} aria-label={`مشاهدهٔ ${product.name}`} className={styles.productImage}>
-        <div className={styles.productArtwork} aria-hidden="true">
-          <ProductThumb product={product} />
+    <article className={styles.offerCard}>
+      <Link href={href} className={styles.offerPhoto} aria-label={`مشاهدهٔ ${product.name}`}>
+        <div className={`${styles.offerArtwork} ${photo?.fit === "contain" ? styles.containPhoto : ""}`}>
+          {photo
+            ? <Image src={photo.src} alt="" fill sizes={photo.sizes} />
+            : <div className={styles.illustration} aria-hidden="true"><ProductThumb product={product} /></div>}
         </div>
-        <div className={styles.badges}>
-          {!product.inStock && <span>ناموجود</span>}
-          {discount > 0 && <span data-sale>{faNum(discount)}٪ تخفیف</span>}
-          {product.isNew && <span>جدید</span>}
-        </div>
-        {product.look && <span className={styles.frameView}>نمای سه‌بعدی</span>}
+        {!product.inStock
+          ? <span className={styles.stockBadge}>ناموجود</span>
+          : discount > 0 && <span className={styles.discount}>{faNum(discount)}٪ تخفیف</span>}
       </Link>
-      <button
-        type="button"
-        onClick={() => toggleWish(product.slug)}
-        aria-label={`علاقه‌مندی: ${product.name}`}
-        aria-pressed={hydrated && wished}
-        className={styles.wish}
-      >
-        <Heart size={18} aria-hidden="true" />
-      </button>
-      <div className={styles.productBody}>
-        <div className={styles.productMeta}>
-          <span>{CATEGORIES[product.category].fa}</span>
-          <bdi>{product.brand}</bdi>
-        </div>
+      {showWishlist && <WishlistButton product={product} />}
+      <div className={styles.offerBody}>
         <h3><Link href={href}>{product.name}</Link></h3>
-        <p className={styles.productSpec}>
-          {product.skinTypes ? product.skinTypes.map((type) => SKIN_TYPES[type]).join("، ") : product.material}
-        </p>
-        <div className={styles.productPurchase}>
-          <div>
-            {product.oldPrice && discount > 0 && <del>{toman(product.oldPrice)}</del>}
+        <p className={styles.offerSub}>{product.material} · <bdi>{spec}</bdi></p>
+        <div className={styles.offerPurchase}>
+          <div className={styles.offerPrices}>
+            {previousPrice && previousPrice > product.price && (
+              <>
+                <span className="sr-only">قیمت پیش از تخفیف</span>
+                <del>{toman(previousPrice)}</del>
+                <span className="sr-only">قیمت پس از تخفیف</span>
+              </>
+            )}
             <strong>{toman(product.price)}</strong>
           </div>
+          {/* Adapted from Uiverse.io by JaydipPrajapati1910 (MIT) */}
           <button
             type="button"
+            data-tooltip={toman(product.price)}
+            className={styles.offerBuy}
+            aria-label={product.inStock ? `افزودن به سبد خرید، ${product.name}` : `ناموجود، ${product.name}`}
             disabled={!product.inStock}
-            onClick={() => add({ key: product.slug, slug: product.slug, name: product.name, price: product.price })}
-            aria-label={`افزودن به سبد، ${product.name}`}
-            className={styles.addProduct}
+            onClick={addProduct}
           >
-            <ShoppingBag size={17} aria-hidden="true" />
+            <span className={styles.offerBuyContent}>
+              <span className={styles.offerBuyLabel}>{product.inStock ? "افزودن به سبد" : "ناموجود"}</span>
+              <span className={styles.offerBuyIcon} aria-hidden="true">
+                <svg viewBox="0 0 16 16" fill="currentColor">
+                  <path d="M0 2.5A.5.5 0 0 1 .5 2H2a.5.5 0 0 1 .485.379L2.89 4H14.5a.5.5 0 0 1 .485.621l-1.5 6A.5.5 0 0 1 13 11H4a.5.5 0 0 1-.485-.379L1.61 3H.5A.5.5 0 0 1 0 2.5zM3.14 5l1.25 5h8.22l1.25-5H3.14zM5 13a1 1 0 1 0 0 2 1 1 0 0 0 0-2zm-2 1a2 2 0 1 1 4 0 2 2 0 0 1-4 0zm9-1a1 1 0 1 0 0 2 1 1 0 0 0 0-2zm-2 1a2 2 0 1 1 4 0 2 2 0 0 1-4 0z" />
+                </svg>
+              </span>
+            </span>
           </button>
         </div>
       </div>
     </article>
+  );
+}
+
+function WishlistButton({ product }: { product: Product }) {
+  const hydrated = useHydrated();
+  const wished = useShop((state) => state.wishlist.includes(product.slug));
+  const toggleWish = useShop((state) => state.toggleWish);
+
+  return (
+    <button
+      type="button"
+      onClick={() => toggleWish(product.slug)}
+      aria-label={`علاقه‌مندی: ${product.name}`}
+      aria-pressed={hydrated && wished}
+      className={styles.wish}
+    >
+      <Heart size={17} aria-hidden="true" />
+    </button>
   );
 }

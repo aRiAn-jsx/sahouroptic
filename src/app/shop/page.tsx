@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { ArrowDown, ArrowUpLeft } from "lucide-react";
 import { ShopBrowser } from "@/components/shop/ShopBrowser";
+import shop from "@/components/shop/shop.module.css";
 import styles from "@/components/ui/interior.module.css";
 import { CATEGORIES, type CategoryId } from "@/lib/products";
 
@@ -22,8 +23,8 @@ export default function ShopPage({ searchParams }: PageProps<"/shop">) {
   return (
     <div className={styles.page}>
       <div className={styles.shell}>
-        <section className={styles.splitHero} aria-labelledby="shop-title">
-          <div className={styles.heroCopy}>
+        <section className={shop.hero} aria-labelledby="shop-title">
+          <div className={`${styles.heroCopy} ${shop.heroCopy}`}>
             <p className={styles.context}>فروشگاه عینک ساهور</p>
             <h1 id="shop-title" className={styles.heroTitle}>فریم مناسب <span>نگاه شما</span></h1>
             <p className={styles.heroLead}>مدل‌های طبی، آفتابی و بلوکنترل را بر اساس فرم، برند و قیمت مقایسه کنید.</p>
@@ -32,8 +33,8 @@ export default function ShopPage({ searchParams }: PageProps<"/shop">) {
               <Link href="/shop?sale=1#shop-products" className={styles.secondary}>تخفیف‌ها <ArrowUpLeft size={16} aria-hidden="true" /></Link>
             </div>
           </div>
-          <div className={styles.heroArt}>
-            <Image src="/images/editorial/shop-banner.webp" alt="دو فریم طبی روی سنگ در نور استودیو" fill sizes="(max-width: 720px) 92vw, 690px" preload />
+          <div className={`${styles.heroArt} ${shop.heroArt}`}>
+            <Image src="/images/editorial/shop-banner.webp" alt="دو فریم طبی روی سنگ در نور استودیو" fill sizes="(max-width: 720px) 92vw, 880px" preload />
           </div>
         </section>
         <Suspense fallback={<div className={styles.placeholder} role="status" aria-label="در حال بارگذاری فروشگاه" />}>
