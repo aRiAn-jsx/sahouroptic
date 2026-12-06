@@ -16,7 +16,7 @@ export function Footer() {
         <div><Logo /><p>{SITE.address}</p></div>
         <nav aria-label="دسترسی‌های پایین صفحه">
           <Link href="/shop">فروشگاه</Link>
-          <Link href="/home-2">ویترین فریم‌ها</Link>
+          <Link href="/home-2">خانه دو</Link>
           <Link href="/booking">رزرو مشاوره</Link>
           <Link href="/contact">تماس</Link>
         </nav>

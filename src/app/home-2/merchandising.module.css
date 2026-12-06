@@ -1,0 +1,326 @@
+.merchandising {
+  --shop-ink: #232820;
+  --shop-muted: #565c51;
+  --shop-paper: #faf9f6;
+  --shop-ease: cubic-bezier(.22, 1, .36, 1);
+  display: grid;
+  gap: clamp(58px, 8vw, 116px);
+  padding: clamp(52px, 7vw, 100px) 0 clamp(56px, 7vw, 104px);
+  background: var(--shop-paper);
+  color: var(--shop-ink);
+  color-scheme: light;
+}
+
+.categories,
+.offers {
+  width: min(91%, 1240px);
+  min-width: 0;
+  margin-inline: auto;
+}
+
+.merchandising h2 {
+  margin: 0;
+  font-size: clamp(1.7rem, 3.3vw, 3.25rem);
+  font-weight: 850;
+  line-height: 1.24;
+}
+
+.categories h2 { text-align: center; }
+
+.categoryList {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(12px, 4vw, 56px);
+  max-width: 1050px;
+  margin: clamp(25px, 4vw, 51px) auto 0;
+  padding: 0;
+  list-style: none;
+}
+
+.category {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  text-align: center;
+  border-radius: 22px;
+}
+
+.categoryVisual {
+  position: relative;
+  display: grid;
+  width: 100%;
+  aspect-ratio: 1.08;
+  overflow: hidden;
+  place-items: center;
+  isolation: isolate;
+  border: 1px solid #fff9;
+  border-radius: var(--blob);
+  background: radial-gradient(ellipse at 30% 20%, #ffffff80, transparent 70%), var(--category-tone);
+  color: #414b48;
+  box-shadow: inset 0 0 20px #ffffff38, 0 9px 22px #322b1c0c;
+  transition: border-radius 550ms var(--shop-ease);
+}
+
+.category[data-category="optical"] {
+  --blob: 46% 54% 60% 40% / 59% 46% 54% 41%;
+  --category-tone: #e0e6d9;
+  --tilt: -11deg;
+}
+
+.category[data-category="sunglasses"] {
+  --blob: 52% 48% 39% 61% / 46% 56% 44% 54%;
+  --category-tone: #e6dacb;
+  --tilt: 10deg;
+}
+
+.category[data-category="night"] {
+  --blob: 62% 38% 50% 50% / 49% 59% 41% 51%;
+  --category-tone: #dce3e3;
+  --tilt: -13deg;
+}
+
+.category[data-category="blue-control"] {
+  --blob: 39% 61% 58% 42% / 53% 44% 56% 47%;
+  --category-tone: #e3deea;
+  --tilt: 9deg;
+}
+
+.categoryVisual img {
+  padding: 14%;
+  object-fit: contain;
+  filter: drop-shadow(0 10px 6px #302b2138);
+}
+
+.categoryVisual > svg { width: 28%; height: auto; }
+.categoryVisual :is(img, svg) {
+  transform: rotate(var(--tilt));
+  transition: transform 550ms var(--shop-ease);
+}
+
+.category:hover .categoryVisual,
+.category:focus-visible .categoryVisual { border-radius: 50%; }
+.category:hover .categoryVisual :is(img, svg),
+.category:focus-visible .categoryVisual :is(img, svg) { transform: rotate(0) scale(1.09); }
+
+.categoryLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: clamp(.95rem, 2vw, 1.28rem);
+  font-weight: 800;
+}
+
+.categoryLabel svg { width: .9em; height: .9em; flex: none; }
+.categoryAvailability { margin-top: -9px; color: var(--shop-muted); font-size: .73rem; }
+
+.offers { display: grid; justify-items: center; gap: clamp(20px, 3vw, 34px); }
+
+.offerFrame {
+  --offer-padding: clamp(18px, 3.3vw, 48px);
+  --overhang: 104px;
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  min-width: 0;
+  padding: clamp(28px, 4vw, 58px) var(--offer-padding) 0;
+}
+
+.offerFrame::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 var(--overhang);
+  border: 1px solid #687c6529;
+  border-radius: clamp(24px, 4vw, 52px);
+  background: radial-gradient(ellipse at 92% 0%, #e0e6d8 0%, transparent 65%), #bdc9b8;
+  content: "";
+}
+
+.offerHeading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: clamp(18px, 3vw, 34px);
+}
+
+.offerHeading > svg {
+  width: clamp(24px, 3.3vw, 40px);
+  height: auto;
+  flex: none;
+  color: #4a624e;
+}
+
+.offerGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(10px, 1.75vw, 24px);
+}
+
+.offerCard {
+  --photo-light: #ece9e1;
+  --photo-shade: #b6b9aa;
+  position: relative;
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  padding: clamp(8px, .9vw, 13px);
+  border: 1px solid #e8e7e0;
+  border-radius: clamp(24px, 2.8vw, 38px);
+  background: #fff;
+  box-shadow: 0 16px 38px #242b2315;
+}
+
+.offerCard[data-tone="warm"] { --photo-light: #eee3d2; --photo-shade: #c6aa8e; }
+.offerCard[data-tone="cool"] { --photo-light: #eef0ec; --photo-shade: #a4b7b2; }
+
+.offerPhoto {
+  position: relative;
+  display: block;
+  aspect-ratio: 1.24;
+  overflow: hidden;
+  isolation: isolate;
+  border-radius: clamp(17px, 2vw, 29px);
+  background: radial-gradient(ellipse at 35% 12%, #fff8, transparent 56%),
+    linear-gradient(151deg, var(--photo-light), var(--photo-shade));
+}
+
+.offerPhoto::before {
+  position: absolute;
+  z-index: -1;
+  inset: 69% -8% -42%;
+  border-radius: 50%;
+  background: linear-gradient(180deg, #fff5, #fff0);
+  box-shadow: 0 -7px 25px #33392d11;
+  content: "";
+}
+
+.offerPhoto img {
+  padding: 12% 9% 6%;
+  object-fit: contain;
+  filter: drop-shadow(0 15px 7px #29271f4a);
+  transform: rotate(-8deg);
+  transition: transform 550ms var(--shop-ease);
+}
+
+.offerCard[data-tone="warm"] img { transform: rotate(8deg); }
+.offerCard:focus-within .offerPhoto img,
+.offerCard:hover .offerPhoto img { transform: scale(1.08); }
+
+.discount {
+  position: absolute;
+  z-index: 1;
+  top: 12px;
+  inset-inline-start: 12px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: #284335;
+  color: #fff;
+  font-size: .75rem;
+  font-weight: 750;
+}
+
+.wishlist {
+  position: absolute;
+  z-index: 1;
+  top: clamp(20px, 2vw, 25px);
+  inset-inline-end: clamp(20px, 2vw, 25px);
+  display: grid;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  border: 1px solid #fff;
+  border-radius: 50%;
+  background: #fffc;
+  color: #293d30;
+  cursor: pointer;
+}
+
+.wishlist:hover { background: #fff; }
+.wishlist[aria-pressed="true"] svg { fill: currentColor; }
+
+.offerBody {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding: clamp(11px, 1.55vw, 20px) clamp(6px, 1vw, 14px) 10px;
+}
+
+.offerBody h3 {
+  margin: 0 0 5px;
+  font-size: clamp(.98rem, 1.4vw, 1.21rem);
+  font-weight: 850;
+  line-height: 1.55;
+}
+
+.offerBody h3 a:hover { text-decoration: underline; text-underline-offset: 4px; }
+.offerBody p { margin: 0 0 19px; color: var(--shop-muted); font-size: .83rem; }
+
+.offerPurchase {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: auto;
+}
+
+.prices { display: grid; justify-items: start; gap: 3px; font-variant-numeric: tabular-nums; }
+.prices del { padding-inline: 8px; color: #5e6359; font-size: .75rem; }
+.prices strong {
+  padding: 6px 9px;
+  border-radius: 999px;
+  background: #f0f1eb;
+  font-size: clamp(.78rem, 1.1vw, .98rem);
+  font-weight: 850;
+  white-space: nowrap;
+}
+
+.offerPurchase button,
+.more {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 7px 12px;
+  border-radius: 999px;
+  font-size: .85rem;
+  font-weight: 750;
+  transition: background-color 200ms var(--shop-ease), color 200ms var(--shop-ease);
+}
+
+.offerPurchase button { background: #222820; color: #fff; cursor: pointer; }
+.offerPurchase button:hover { background: #d4e4d7; color: #203327; }
+.offerPurchase button svg { flex: none; }
+.more { gap: 12px; padding-inline: 20px 16px; border: 1px solid #aeb8a9; }
+.more:hover { background: #e4ede3; }
+
+.merchandising :is(a, button):focus-visible {
+  outline: 2px solid #2d6549;
+  outline-offset: 3px;
+}
+
+.offerPhoto:focus-visible { outline-offset: -4px; }
+
+@media (max-width: 760px) {
+  .categoryList { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 410px; gap: 22px 7%; }
+  .offerFrame { --overhang: 108px; }
+  .offerGrid {
+    grid-auto-flow: column;
+    grid-auto-columns: min(74vw, 345px);
+    grid-template-columns: none;
+    gap: 13px;
+    overflow-x: auto;
+    margin-inline: calc(-1 * var(--offer-padding));
+    padding: 3px var(--offer-padding) 23px;
+    scroll-padding-inline: var(--offer-padding);
+    scroll-snap-type: x mandatory;
+    scrollbar-color: #939e90 #e8ebe4;
+    scrollbar-width: thin;
+  }
+  .offerCard { scroll-snap-align: start; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .merchandising *,
+  .merchandising *::before { transition: none; }
+}
