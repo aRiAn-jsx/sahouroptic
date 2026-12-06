@@ -1,0 +1,141 @@
+.page {
+  --color-canvas: #faf9f6;
+  --color-canvas-2: #f2f0eb;
+  --color-panel: #fff;
+  --color-panel-2: #e5e9e1;
+  --color-preview: #efede5;
+  --color-fg: #1b1b19;
+  --color-mute: #555a51;
+  --color-line: #78816f39;
+  --color-iris: #345841;
+  --color-sage: #365942;
+  --color-olive: #6eb08c;
+  --color-ember: #923b25;
+  --stone: #c7c4b9;
+  --horizon: #909c8b;
+  --ease: cubic-bezier(.22, 1, .36, 1);
+  color-scheme: light;
+  background: var(--color-canvas);
+  color: var(--color-fg);
+  padding-block: clamp(96px, 8.6vw, 129px) clamp(60px, 8vw, 120px);
+}
+
+.shell { width: min(92%, 1360px); margin-inline: auto; }
+
+.lightNav {
+  --color-mute: #495246;
+  --color-fg: #20271f;
+  --color-canvas: #fff;
+  background: #faf9f6ed;
+  border: 1px solid #65725f26;
+  box-shadow: 0 10px 36px #313c2b15;
+  backdrop-filter: blur(20px) saturate(125%);
+}
+
+.splitHero {
+  display: grid;
+  grid-template-columns: minmax(0, .92fr) minmax(0, 1.08fr);
+  min-height: clamp(340px, 35vw, 510px);
+  overflow: hidden;
+  isolation: isolate;
+  border: 1px solid #64735d36;
+  border-radius: clamp(22px, 3vw, 44px);
+  background: var(--horizon);
+  box-shadow: 0 21px 52px -27px #2938264d;
+}
+
+.heroCopy {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: clamp(12px, 1.7vw, 24px);
+  padding: clamp(24px, 4.6vw, 72px);
+}
+
+.context { font-size: .81rem; font-weight: 780; color: #28382c; }
+.heroTitle { margin: 0; font-size: clamp(2.15rem, 5.4vw, 5.75rem); font-weight: 880; line-height: 1.13; }
+.heroTitle span { display: block; margin-top: .1em; }
+.heroLead { margin: 0; max-width: 32em; color: #2c382e; font-size: clamp(.93rem, 1.4vw, 1.11rem); line-height: 1.9; }
+.heroLinks { display: flex; align-items: center; flex-wrap: wrap; gap: 9px 16px; }
+
+.primary,
+.secondary {
+  display: inline-flex;
+  min-height: 46px;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 9px 16px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  font-size: .89rem;
+  font-weight: 800;
+  transition: background-color 200ms var(--ease), transform 200ms var(--ease);
+}
+
+.primary { color: #fff; background: #263c2f; }
+.primary:hover { background: #345743; transform: translateY(-2px); }
+.secondary { color: #27352a; border-color: #3d504448; background: #faf9f663; }
+.secondary:hover { background: #faf9f6ed; }
+.primary svg, .secondary svg { flex: none; transition: transform 220ms var(--ease); }
+.primary:is(:hover, :focus-visible) svg { transform: translate(-2px, -2px); }
+
+.heroArt {
+  position: relative;
+  min-height: 230px;
+  min-width: 0;
+  overflow: hidden;
+  background: var(--stone);
+}
+
+.heroArt img {
+  object-fit: cover;
+  object-position: center 61%;
+  animation: uncover 780ms var(--ease) both;
+}
+
+.heroArt::after {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(115deg, #fff7 0%, transparent 45%);
+  opacity: .38;
+  pointer-events: none;
+  content: "";
+}
+
+.heroCopy > * { animation: arrive 480ms var(--ease) both; }
+.heroCopy > :nth-child(2) { animation-delay: 80ms; }
+.heroCopy > :nth-child(3) { animation-delay: 145ms; }
+.heroCopy > :nth-child(4) { animation-delay: 200ms; }
+
+@keyframes arrive {
+  from { opacity: 0; transform: translateY(17px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes uncover {
+  from { clip-path: inset(0 0 0 19%); opacity: .62; transform: scale(1.06); }
+  to { clip-path: inset(0); opacity: 1; transform: scale(1); }
+}
+
+.placeholder { min-height: 52vh; margin-block: 24px; border-radius: 24px; background: #e7e9e0; animation: breathe 1.3s ease-in-out infinite alternate; }
+@keyframes breathe { to { opacity: .6; } }
+
+.page :is(a, button, input, select, summary, textarea):focus-visible {
+  outline: 2px solid #396a4e;
+  outline-offset: 3px;
+}
+
+@media (max-width: 720px) {
+  .splitHero { grid-template-columns: 1fr; }
+  .heroCopy { padding: 25px 21px; }
+  .heroArt { min-height: clamp(230px, 66vw, 380px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .heroArt img, .heroCopy > *, .placeholder { animation: none; }
+  .primary, .secondary, .primary svg, .secondary svg { transition: none; }
+  .primary:hover, .primary:is(:hover,:focus-visible) svg { transform: none; }
+}

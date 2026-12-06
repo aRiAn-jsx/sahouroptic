@@ -1,18 +1,28 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
-import { AnimatePresence, motion } from "motion/react";
-import { Check, CheckCircle2, ChevronLeft, ChevronRight, CreditCard, Lock, MessageSquareText, ShieldCheck } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { Check, CheckCircle2, ChevronLeft, ChevronRight, CreditCard, Eye, Glasses, Lock, MessageSquareText, Monitor, ShieldCheck, Stethoscope, ScanFace } from "lucide-react";
 import { BOOKING, SERVICES, SPECIALIST, type ServiceId } from "@/lib/content";
 import { fmtDate, fmtTime, normalizePhone, serviceTitle, useBookings, type Booking } from "@/lib/bookings";
 import { faNum, toman } from "@/lib/format";
 import { SlotPicker } from "./SlotPicker";
+import styles from "./booking.module.css";
 
 const STEPS = ["خدمت", "زمان", "اطلاعات", "پرداخت"];
+const STEP_TITLES = ["خدمت را انتخاب کنید", "روز و ساعت نوبت", "اطلاعات مراجع", "مرور و ثبت نوبت"];
+const SERVICE_ICONS = { exam: Stethoscope, kids: Eye, lens: ScanFace, frame: Glasses, screen: Monitor };
+const STEP_MOTION = {
+  enter: (direction: number) => ({ opacity: 0, x: -18 * direction, y: 7 }),
+  active: { opacity: 1, x: 0, y: 0 },
+  leave: (direction: number) => ({ opacity: 0, x: 14 * direction, y: -3 }),
+};
 
 export function BookingWizard({ initialService }: { initialService?: ServiceId }) {
   const [step, setStep] = useState(initialService ? 1 : 0);
+  const [direction, setDirection] = useState(1);
+  const reducedMotion = useReducedMotion();
   const [service, setService] = useState<ServiceId>(initialService ?? SERVICES[0].id);
   const [date, setDate] = useState<string | null>(null);
   const [time, setTime] = useState<string | null>(null);
@@ -26,6 +36,11 @@ export function BookingWizard({ initialService }: { initialService?: ServiceId }
   const create = useBookings((s) => s.create);
   const pay = useBookings((s) => s.pay);
 
+  function goToStep(target: number) {
+    setDirection(target >= step ? 1 : -1);
+    setStep(target);
+  }
+
   const next = () => {
     setError("");
     if (step === 1 && (!date || !time)) return setError("روز و ساعت نوبت را انتخاب کنید.");
@@ -33,7 +48,7 @@ export function BookingWizard({ initialService }: { initialService?: ServiceId }
       if (name.trim().length < 3) return setError("نام و نام خانوادگی را کامل وارد کنید.");
       if (!/^09\d{9}$/.test(normalizePhone(phone))) return setError("شماره موبایل باید ۱۱ رقم و با ۰۹ شروع شود.");
     }
-    setStep((s) => s + 1);
+    goToStep(step + 1);
   };
 
   const startPayment = () => {
@@ -51,57 +66,71 @@ export function BookingWizard({ initialService }: { initialService?: ServiceId }
     else {
       setError("پرداخت انجام نشد و نوبت آزاد شد. می‌توانید دوباره تلاش کنید.");
       setTime(null);
-      setStep(1);
+      goToStep(1);
     }
   };
 
   if (result) return <Success booking={result} />;
 
   return (
-    <div className="grid gap-8 lg:grid-cols-[1fr_340px]">
-      <div className="rounded-[2rem] border border-line bg-canvas p-5 shadow-sm sm:p-8">
-        {/* stepper */}
-        <ol className="mb-8 flex items-center gap-2">
-          {STEPS.map((s, i) => (
-            <li key={s} className="flex flex-1 items-center gap-2">
-              <button
-                type="button"
-                disabled={i > step}
-                onClick={() => setStep(i)}
-                className={`grid size-8 shrink-0 place-items-center rounded-full text-sm font-black transition ${
-                  i < step ? "bg-olive text-canvas" : i === step ? "bg-fg text-canvas" : "bg-panel-2 text-mute"
-                }`}
-              >
-                {i < step ? <Check className="size-4" /> : faNum(i + 1)}
-              </button>
-              <span className={`hidden text-sm sm:block ${i === step ? "font-bold" : "text-mute"}`}>{s}</span>
-              {i < STEPS.length - 1 && <span className={`h-px flex-1 ${i < step ? "bg-olive" : "bg-line"}`} />}
-            </li>
-          ))}
-        </ol>
+    <div className={styles.wizard}>
+      <div className={styles.formPanel}>
+        <div className={styles.progress}>
+          <ol className={styles.steps} aria-label="مراحل رزرو">
+            {STEPS.map((label, index) => (
+              <li key={label}>
+                <button
+                  type="button"
+                  disabled={index > step}
+                  aria-current={index === step ? "step" : undefined}
+                  onClick={() => { setError(""); goToStep(index); }}
+                >
+                  <span className={styles.stepNumber}>
+                    {index < step ? <Check size={16} aria-hidden="true" /> : faNum(index + 1)}
+                  </span>
+                  {label}
+                </button>
+              </li>
+            ))}
+          </ol>
+          <div className={styles.progressBar} aria-hidden="true">
+            <motion.span initial={false} animate={{ scaleX: (step + 1) / STEPS.length }} transition={{ duration: reducedMotion ? 0 : 0.32 }} />
+          </div>
+        </div>
 
-        <AnimatePresence mode="wait">
-          <motion.div key={step} initial={{ opacity: 0, x: -16 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 16 }} transition={{ duration: 0.22 }}>
+        <AnimatePresence initial={false} mode="wait" custom={direction}>
+          <motion.div
+            key={step}
+            custom={direction}
+            variants={STEP_MOTION}
+            initial={reducedMotion ? false : "enter"}
+            animate="active"
+            exit={reducedMotion ? undefined : "leave"}
+            transition={{ duration: reducedMotion ? 0 : 0.24, ease: [0.22, 1, 0.36, 1] }}
+          >
+            <h2 className={styles.stageTitle}>{STEP_TITLES[step]}</h2>
             {step === 0 && (
               <div className="grid gap-3 sm:grid-cols-2">
-                {SERVICES.map((s) => (
-                  <button
-                    type="button"
-                    key={s.id}
-                    onClick={() => {
-                      setService(s.id);
-                      setStep(1);
-                    }}
-                    className={`rounded-2xl border p-5 text-right transition ${service === s.id ? "border-olive bg-olive/8" : "border-line hover:border-olive/40"}`}
-                  >
-                    <p className="font-black">{s.title}</p>
-                    <p className="mt-2 text-sm leading-7 text-mute">{s.desc}</p>
-                    <p className="mt-3 flex items-center justify-between text-xs">
-                      <span className="rounded-full bg-olive/12 px-2.5 py-1 font-bold text-iris">ویزیت رایگان</span>
-                      <span className="text-mute">حدود {faNum(s.minutes)} دقیقه</span>
-                    </p>
-                  </button>
-                ))}
+                {SERVICES.map((item) => {
+                  const Icon = SERVICE_ICONS[item.id];
+                  return (
+                    <button
+                      type="button"
+                      key={item.id}
+                      aria-pressed={service === item.id}
+                      className={styles.service}
+                      onClick={() => { setService(item.id); setError(""); goToStep(1); }}
+                    >
+                      <span className={styles.serviceTop}>
+                        <span className={styles.serviceIcon}><Icon size={19} aria-hidden="true" /></span>
+                        <span className="font-black leading-6">{item.title}</span>
+                        <ChevronLeft size={15} aria-hidden="true" />
+                      </span>
+                      <span className="text-sm leading-7 text-mute">{item.desc}</span>
+                      <span className="text-xs font-bold text-iris">حدود {faNum(item.minutes)} دقیقه</span>
+                    </button>
+                  );
+                })}
               </div>
             )}
 
@@ -131,7 +160,7 @@ export function BookingWizard({ initialService }: { initialService?: ServiceId }
                   <textarea value={note} onChange={(e) => setNote(e.target.value)} rows={3} placeholder="مثلاً سابقه‌ی عینک یا مشکل خاص" className="field resize-none font-normal" />
                 </label>
                 <p className="flex items-center gap-2 text-xs text-mute sm:col-span-2">
-                  <MessageSquareText className="size-4 text-olive" /> کد پیگیری و یادآوری نوبت به همین شماره پیامک می‌شود.
+                  <MessageSquareText className="size-4 text-olive" /> پیام‌های آزمایشی این شماره بعد از ثبت نوبت نمایش داده می‌شوند.
                 </p>
               </div>
             )}
@@ -155,11 +184,11 @@ export function BookingWizard({ initialService }: { initialService?: ServiceId }
           </motion.div>
         </AnimatePresence>
 
-        {error && <p className="mt-5 text-sm text-ember">{error}</p>}
+        {error && <p className="mt-5 text-sm text-ember" role="alert">{error}</p>}
 
         {step > 0 && (
           <div className="mt-8 flex gap-3">
-            <button type="button" onClick={() => setStep((s) => s - 1)} className="grid size-13 place-items-center rounded-2xl border border-line" aria-label="مرحله قبل">
+            <button type="button" onClick={() => { setError(""); goToStep(step - 1); }} className="grid size-13 place-items-center rounded-2xl border border-line" aria-label="مرحله قبل">
               <ChevronRight className="size-5" />
             </button>
             {step < 3 ? (
@@ -168,7 +197,7 @@ export function BookingWizard({ initialService }: { initialService?: ServiceId }
               </button>
             ) : (
               <button type="button" onClick={startPayment} className="prism-bg flex flex-1 items-center justify-center gap-2 rounded-2xl py-3.5 font-black shadow-md shadow-olive/25">
-                <CreditCard className="size-5" /> پرداخت {toman(BOOKING.fee)}
+                <CreditCard className="size-5" /> پرداخت آزمایشی {toman(BOOKING.fee)}
               </button>
             )}
           </div>
@@ -176,8 +205,8 @@ export function BookingWizard({ initialService }: { initialService?: ServiceId }
       </div>
 
       {/* summary */}
-      <aside className="h-fit space-y-4 rounded-[2rem] border border-line bg-panel p-7 lg:sticky lg:top-28">
-        <p className="font-latin text-xs text-sage">YOUR VISIT</p>
+      <aside className={`${styles.summary} space-y-4`} aria-label="خلاصهٔ نوبت">
+        <h2 className="text-sm font-bold text-sage">خلاصهٔ نوبت</h2>
         <p className="text-xl font-black">{serviceTitle(service)}</p>
         <p className="text-sm text-mute">{date && time ? `${fmtDate(date)} — ساعت ${fmtTime(time)}` : "زمان هنوز انتخاب نشده"}</p>
         <div className="space-y-2 border-t border-canvas/15 pt-4 text-sm">
@@ -186,13 +215,13 @@ export function BookingWizard({ initialService }: { initialService?: ServiceId }
         </div>
         <ul className="space-y-2 border-t border-line pt-4 text-xs text-mute">
           <li className="flex gap-2"><Check className="size-4 shrink-0 text-sage" /> جابجایی تا {faNum(BOOKING.rescheduleCutoffHours)} ساعت پیش از نوبت، همان روز</li>
-          <li className="flex gap-2"><Check className="size-4 shrink-0 text-sage" /> پیامک ثبت، تأیید و یادآوری</li>
+          <li className="flex gap-2"><Check className="size-4 shrink-0 text-sage" /> نمایش پیام‌های نمونه پس از ثبت</li>
           <li className="flex gap-2"><Check className="size-4 shrink-0 text-sage" /> {SPECIALIST.title}، {SPECIALIST.name}</li>
         </ul>
         <Link href="/booking/manage" className="block pt-2 text-xs text-sage underline underline-offset-4">نوبت دارید؟ پیگیری یا جابجایی</Link>
       </aside>
 
-      <AnimatePresence>{gateway && <MockGateway booking={gateway} onDone={finishPayment} />}</AnimatePresence>
+      {gateway && <MockGateway booking={gateway} onDone={finishPayment} />}
     </div>
   );
 }
@@ -208,9 +237,24 @@ function Row({ k, v }: { k: string; v: React.ReactNode }) {
 
 /** stand-in for the bank redirect; the real gateway is wired in the backend phase */
 function MockGateway({ booking, onDone }: { booking: Booking; onDone: (ok: boolean) => void }) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const reducedMotion = useReducedMotion();
+
+  useEffect(() => {
+    const element = dialog.current;
+    if (!element) return;
+    element.showModal();
+    return () => element.close();
+  }, []);
+
   return (
-    <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-[80] grid place-items-center bg-fg/50 p-5 backdrop-blur-sm">
-      <motion.div initial={{ y: 20, scale: 0.97 }} animate={{ y: 0, scale: 1 }} className="w-full max-w-sm rounded-3xl bg-canvas p-7 shadow-2xl">
+    <dialog
+      ref={dialog}
+      className={styles.gateway}
+      aria-label="درگاه پرداخت آزمایشی"
+      onCancel={(event) => { event.preventDefault(); onDone(false); }}
+    >
+      <motion.div initial={reducedMotion ? false : { opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: reducedMotion ? 0 : 0.23 }} className="rounded-3xl bg-canvas p-7">
         <div className="mb-5 flex items-center justify-between">
           <p className="flex items-center gap-2 font-black"><Lock className="size-4 text-olive" /> درگاه پرداخت</p>
           <span className="rounded-full border border-dashed border-ember/60 px-2 py-0.5 text-[10px] text-ember">آزمایشی</span>
@@ -226,15 +270,16 @@ function MockGateway({ booking, onDone }: { booking: Booking; onDone: (ok: boole
           <button onClick={() => onDone(false)} className="rounded-2xl border border-line py-3.5 font-bold">انصراف</button>
         </div>
       </motion.div>
-    </motion.div>
+    </dialog>
   );
 }
 
 function Success({ booking }: { booking: Booking }) {
+  const reducedMotion = useReducedMotion();
   return (
-    <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} className="mx-auto max-w-2xl rounded-[2rem] border border-line bg-canvas p-8 text-center shadow-sm sm:p-12">
+    <motion.div initial={reducedMotion ? false : { opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} className="mx-auto max-w-2xl rounded-[2rem] border border-line bg-canvas p-8 text-center shadow-sm sm:p-12">
       <CheckCircle2 className="mx-auto size-16 text-olive" strokeWidth={1.3} />
-      <h2 className="mt-5 text-3xl font-black">نوبت شما قطعی شد</h2>
+      <h2 className="mt-5 text-3xl font-black">نوبت آزمایشی ثبت شد</h2>
       <p className="mt-3 text-mute">
         {serviceTitle(booking.service)} — {fmtDate(booking.date)}، ساعت {fmtTime(booking.time)}
       </p>
@@ -243,7 +288,7 @@ function Success({ booking }: { booking: Booking }) {
         <span className="font-latin text-3xl font-black tracking-[0.3em]">{booking.code}</span>
       </div>
       <div className="mt-8 space-y-2 text-right">
-        <p className="flex items-center gap-2 text-sm font-bold"><MessageSquareText className="size-4 text-olive" /> پیامک‌های ارسال‌شده</p>
+        <p className="flex items-center gap-2 text-sm font-bold"><MessageSquareText className="size-4 text-olive" /> نمونهٔ پیامک‌های نوبت</p>
         {booking.sms.map((m, i) => (
           <p key={i} className="rounded-2xl rounded-tr-sm bg-olive/10 p-3 text-sm leading-7">{m.text}</p>
         ))}
@@ -254,7 +299,7 @@ function Success({ booking }: { booking: Booking }) {
         </Link>
         <Link href="/" className="rounded-full border border-line px-6 py-3.5 font-bold">بازگشت به خانه</Link>
       </div>
-      <p className="mt-6 flex items-center justify-center gap-2 text-xs text-mute"><ShieldCheck className="size-4" /> پرداخت: {toman(booking.fee)} · ویزیت: رایگان</p>
+      <p className="mt-6 flex items-center justify-center gap-2 text-xs text-mute"><ShieldCheck className="size-4" /> پرداخت آزمایشی: {toman(booking.fee)} · ویزیت: رایگان</p>
     </motion.div>
   );
 }

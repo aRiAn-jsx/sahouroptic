@@ -9,6 +9,7 @@ import { Logo } from "./Logo";
 import { cartCount, useHydrated, useShop } from "@/lib/store";
 import { faNum } from "@/lib/format";
 import { SearchOverlay } from "./SearchOverlay";
+import interior from "@/components/ui/interior.module.css";
 
 export const NAV = [
   { href: "/", label: "خانه" },
@@ -27,6 +28,7 @@ export function Header() {
   // the menu belongs to the page it was opened on, so navigating closes it
   const [menuAt, setMenuAt] = useState<string | null>(null);
   const menu = menuAt === pathname;
+  const lightNav = !menu && (pathname === "/shop" || pathname === "/booking" || pathname === "/booking/manage" || pathname === "/about");
   const [search, setSearch] = useState(false);
   const hydrated = useHydrated();
   const cart = useShop((s) => s.cart);
@@ -84,7 +86,7 @@ export function Header() {
       >
         <div
           className={`mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 rounded-2xl px-4 transition-all duration-500 ${
-            scrolled || menu ? "glass shadow-2xl shadow-black/40" : "bg-transparent"
+            lightNav ? interior.lightNav : scrolled || menu ? "glass shadow-2xl shadow-black/40" : "bg-transparent"
           }`}
         >
           <Logo />

@@ -1,0 +1,77 @@
+.aboutHero { background: #f2f0eb; }
+.aboutHero h1 { font-size: clamp(2.15rem, 5vw, 5.2rem); }
+.aboutHero h1 span { color: #3b574a; }
+.aboutArt {
+  min-height: clamp(290px, 34vw, 460px);
+  background: radial-gradient(ellipse at 67% 31%, #e5ebde, transparent 57%), #909c8b;
+}
+.aboutArt::before {
+  position: absolute;
+  inset-block-start: 14%;
+  inset-inline-start: 17%;
+  width: 57%;
+  aspect-ratio: 1;
+  border: 1px solid #fff8;
+  border-radius: 50%;
+  box-shadow: 0 0 0 18px #fff2, 0 0 0 40px #fff1;
+  content: "";
+}
+.aboutArt img { object-fit: contain; object-position: center; padding: clamp(15px, 3vw, 42px); filter: drop-shadow(0 17px 15px #243c2a46); }
+
+.approach { margin-block: clamp(44px, 7vw, 112px); }
+.approach h2, .specialist h2, .contact h2 { margin: 0; font-size: clamp(1.55rem, 3.7vw, 3.35rem); font-weight: 840; line-height: 1.26; }
+.journey {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0,1fr));
+  gap: 11px;
+  margin: 20px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.milestone {
+  display: grid;
+  height: 100%;
+  justify-items: start;
+  align-content: start;
+  gap: 12px;
+  padding: clamp(16px, 2.5vw, 32px);
+  border: 1px solid var(--color-line);
+  border-radius: 20px;
+  background: #fff;
+  transition: border-color 220ms ease, background-color 220ms ease;
+}
+.milestone:hover { border-color: #6d8c73; background: #f1f5ee; }
+.milestone svg, .specialistStory > svg { color: #3b574a; }
+.milestone h3, .visit h3 { font-size: clamp(.99rem, 1.7vw, 1.25rem); font-weight: 835; }
+.milestone p, .specialistStory p { color: #515a50; font-size: .9rem; line-height: 1.85; }
+
+.specialist { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, .75fr); gap: 13px; scroll-margin-block-start: 95px; }
+.specialistStory, .visit, .contact { border: 1px solid var(--color-line); border-radius: clamp(19px, 3.3vw, 36px); padding: clamp(18px, 4vw, 52px); }
+.specialistStory { background: #f0eee8; }
+.specialistStory h2 { margin-top: 12px; }
+.specialistStory .specialistRole { margin: 5px 0 17px; color: #345841; font-weight: 800; }
+.credentials { margin-top: 15px; }
+.credentials h3 { font-weight: 825; }
+.credentials ul { padding-inline-start: 16px; list-style: disc; }
+
+.visit { background: #e5ede1; }
+.visit dl { display: grid; gap: 10px; margin-block: 16px; }
+.visit dl > div { display: flex; justify-content: space-between; gap: 8px; border-top: 1px solid #5b6d5a32; padding-top: 10px; font-size: .87rem; }
+.visit dd { font-weight: 810; }
+.pending { display: flex; align-items: center; gap: 6px; margin-bottom: 15px; color: #425545; font-size: .77rem; }
+.pending svg, .contact svg { flex: none; }
+.contact {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 15px 24px;
+  margin-top: clamp(20px, 5vw, 68px);
+  background: #909c8b;
+}
+.contact p { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; margin-top: 8px; font-size: .89rem; }
+
+@media (max-width: 720px) {
+  .journey, .specialist { grid-template-columns: minmax(0,1fr); }
+  .milestone { gap: 8px; }
+}

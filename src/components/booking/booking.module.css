@@ -1,0 +1,109 @@
+.intro {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(234px, .7fr);
+  align-items: center;
+  gap: 24px;
+  overflow: hidden;
+  isolation: isolate;
+  min-height: 280px;
+  padding: clamp(22px, 4vw, 58px);
+  margin-bottom: clamp(21px, 3.1vw, 44px);
+  border: 1px solid #64836a3d;
+  border-radius: clamp(21px, 3vw, 42px);
+  background: radial-gradient(ellipse at 0% 10%, #cfdbc8, transparent 65%), #909c8b;
+}
+
+.intro::before {
+  position: absolute;
+  z-index: -1;
+  width: clamp(250px, 41vw, 620px);
+  aspect-ratio: 1;
+  inset-inline-end: -10%;
+  bottom: -90%;
+  border: 1px solid #ffffffa8;
+  border-radius: 50%;
+  box-shadow: 0 0 0 20px #ffffff14, 0 0 0 46px #ffffff1c, 0 0 0 80px #ffffff12;
+  animation: lens-in 780ms cubic-bezier(.22,1,.36,1) both;
+  content: "";
+}
+
+.introCopy, .visitCard { animation: rise 470ms cubic-bezier(.22,1,.36,1) both; }
+.visitCard { animation-delay: 100ms; }
+.introCopy h1 { margin: 7px 0 10px; color: #1b1b19; font-size: clamp(2.45rem, 6vw, 5.5rem); font-weight: 880; line-height: 1.17; }
+.introCopy p { display: flex; align-items: center; gap: 6px; color: #24352b; font-size: .95rem; line-height: 1.8; }
+.introCopy a { margin-top: 15px; }
+.visitCard { padding: clamp(17px, 2.4vw, 30px); border: 1px solid #ffffffad; border-radius: 22px; background: #faf9f6dc; backdrop-filter: blur(16px); }
+.visitCard > svg { color: #365942; }
+.visitCard dl { display: grid; gap: 10px; margin-top: 14px; }
+.visitCard dl > div { display: flex; justify-content: space-between; gap: 9px; font-size: .89rem; }
+.visitCard dd { font-weight: 840; }
+.visitCard p { margin: 12px 0 0; padding-top: 11px; border-top: 1px solid #64735d38; color: #455348; font-size: .79rem; }
+@keyframes lens-in { from { opacity: 0; scale: .84; } }
+@keyframes rise { from { opacity: 0; transform: translateY(15px); } }
+
+.wizard { display: grid; gap: clamp(13px, 2vw, 27px); grid-template-columns: minmax(0, 1fr) minmax(240px, 285px); }
+.formPanel, .summary { min-width: 0; border: 1px solid var(--color-line); border-radius: clamp(19px, 2.2vw, 30px); background: #fff; padding: clamp(14px, 3.2vw, 38px); }
+.formPanel { box-shadow: 0 18px 42px -32px #29382644; }
+.summary { position: sticky; top: 94px; align-self: start; padding: clamp(17px, 2vw, 26px); background: #e7ede3; }
+
+.progress { margin-bottom: clamp(18px, 3vw, 33px); }
+.steps { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 5px; margin: 0; padding: 0 0 8px; list-style: none; }
+.steps button { display: flex; align-items: center; gap: 6px; width: 100%; min-height: 44px; color: var(--color-mute); font-size: .78rem; white-space: nowrap; text-align: start; }
+.steps button:enabled { cursor: pointer; }
+.steps button[aria-current="step"] { color: #274633; font-weight: 850; }
+.stepNumber { display: grid; width: 30px; height: 30px; place-items: center; flex: none; border-radius: 50%; background: #e7ede3; color: #30503a; font-weight: 820; }
+.steps button[aria-current="step"] .stepNumber { background: #3b574a; color: #fff; }
+.progressBar { height: 3px; overflow: hidden; border-radius: 999px; background: #e0e7dc; }
+.progressBar > span { display: block; width: 100%; height: 100%; transform-origin: right; border-radius: inherit; background: #4c7a5d; }
+.stageTitle { margin: 0 0 14px; font-size: clamp(1.15rem, 2.3vw, 1.65rem); font-weight: 850; }
+
+.service {
+  display: grid;
+  min-width: 0;
+  gap: 9px;
+  padding: 14px;
+  border: 1px solid #65725f37;
+  border-radius: 17px;
+  background: #faf9f6;
+  text-align: start;
+  cursor: pointer;
+  transition: transform 200ms ease, background-color 200ms ease, border-color 200ms ease;
+}
+.service:hover { transform: translateY(-3px); border-color: #577863; background: #eaf1e8; }
+.service[aria-pressed="true"] { border-color: #608775; background: #e9f0e6; }
+.serviceTop { display: flex; gap: 8px; align-items: center; }
+.serviceIcon { display: grid; width: 34px; height: 34px; place-items: center; flex: none; border-radius: 10px; background: #dbe8da; color: #355641; }
+.serviceTop > svg { flex: none; margin-inline-start: auto; color: #456651; transition: transform 180ms ease; }
+.service:hover .serviceTop > svg { transform: translateX(-3px); }
+.visitAddress { display: flex; align-items: center; gap: 7px; margin-block-start: 21px; color: var(--color-mute); font-size: .82rem; }
+.visitAddress a:hover { text-decoration: underline; }
+
+.gateway {
+  position: fixed;
+  inset: 0;
+  width: min(calc(100% - 32px), 390px);
+  max-height: calc(100dvh - 32px);
+  margin: auto;
+  padding: 0;
+  border: 0;
+  border-radius: 24px;
+  background: transparent;
+  color: var(--color-fg);
+}
+.gateway::backdrop { background: #1b1b19a3; backdrop-filter: blur(7px); }
+
+@media (max-width: 880px) {
+  .wizard { grid-template-columns: minmax(0,1fr); }
+  .summary { position: static; }
+}
+
+@media (max-width: 620px) {
+  .intro { grid-template-columns: 1fr; }
+  .steps button { flex-direction: column; align-items: center; gap: 4px; font-size: .75rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .intro::before, .introCopy, .visitCard { animation: none; }
+  .service:hover, .service:hover .serviceTop > svg { transform: none; }
+}

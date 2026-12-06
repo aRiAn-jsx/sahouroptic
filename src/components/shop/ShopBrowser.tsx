@@ -1,13 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState } from "react";
-import { motion } from "motion/react";
-import { SlidersHorizontal, X } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { motion, useReducedMotion } from "motion/react";
+import { Search, SlidersHorizontal, X } from "lucide-react";
 import { BRANDS, CATEGORIES, GENDER_FA, PRODUCTS, SKIN_TYPES, isAvailableOffer, type CategoryId, type Gender, type SkinType } from "@/lib/products";
 import { SHAPE_META, type FrameShape } from "@/lib/shapes";
 import { faNum } from "@/lib/format";
 import { ProductCard } from "./ProductCard";
+import styles from "./shop.module.css";
 
 const SORTS = {
   popular: "محبوب‌ترین",
@@ -16,6 +17,10 @@ const SORTS = {
   expensive: "گران‌ترین",
   rating: "بیشترین امتیاز",
 };
+
+function normalizeSearch(value: string) {
+  return value.toLowerCase().replace(/ي/g, "ی").replace(/ك/g, "ک").replace(/[\s‌]+/g, " ").trim();
+}
 
 export function ShopBrowser({ initialCat, discountedOnly = false }: {
   initialCat?: CategoryId;
@@ -29,14 +34,27 @@ export function ShopBrowser({ initialCat, discountedOnly = false }: {
   const [maxPrice, setMaxPrice] = useState(15_000_000);
   const [inStock, setInStock] = useState(false);
   const [sort, setSort] = useState<keyof typeof SORTS>("popular");
-  const [panel, setPanel] = useState(false);
+  const [query, setQuery] = useState("");
+  const dialog = useRef<HTMLDialogElement>(null);
+  const reducedMotion = useReducedMotion();
+
+  useEffect(() => {
+    const desktop = window.matchMedia("(min-width: 1024px)");
+    const closeOnDesktop = (event: MediaQueryListEvent) => {
+      if (event.matches) dialog.current?.close();
+    };
+    desktop.addEventListener("change", closeOnDesktop);
+    return () => desktop.removeEventListener("change", closeOnDesktop);
+  }, []);
   const nightUnavailable = cat === "night" && !PRODUCTS.some((product) => product.category === "night");
 
   const list = useMemo(() => {
+    const terms = normalizeSearch(query).split(" ").filter(Boolean);
     const out = PRODUCTS.filter(
       (p) =>
         (cat === "all" || p.category === cat) &&
         (!discountedOnly || isAvailableOffer(p)) &&
+        terms.every((term) => normalizeSearch(`${p.name} ${p.brand} ${p.material} ${CATEGORIES[p.category].fa}`).includes(term)) &&
         (!genders.length || genders.includes(p.gender)) &&
         (!shapes.length || (p.look && shapes.includes(p.look.shape))) &&
         (!brands.length || brands.includes(p.brand)) &&
@@ -51,7 +69,7 @@ export function ShopBrowser({ initialCat, discountedOnly = false }: {
     if (sort === "new") s.sort((a, b) => Number(!!b.isNew) - Number(!!a.isNew));
     if (sort === "popular") s.sort((a, b) => Number(!!b.bestSeller) - Number(!!a.bestSeller));
     return s;
-  }, [cat, discountedOnly, genders, shapes, brands, skins, maxPrice, inStock, sort]);
+  }, [cat, discountedOnly, genders, shapes, brands, skins, maxPrice, inStock, sort, query]);
 
   const toggle = <T,>(arr: T[], v: T, set: (a: T[]) => void) =>
     set(arr.includes(v) ? arr.filter((x) => x !== v) : [...arr, v]);
@@ -63,11 +81,12 @@ export function ShopBrowser({ initialCat, discountedOnly = false }: {
     setSkins([]);
     setMaxPrice(15_000_000);
     setInStock(false);
+    setQuery("");
   };
 
   const filters = (
-    <div className="space-y-8">
-      <FilterGroup title="جنسیت">
+    <div className={styles.filters}>
+      <FilterGroup title="جنسیت" startOpen>
         {(Object.keys(GENDER_FA) as Gender[]).map((g) => (
           <Chip key={g} active={genders.includes(g)} onClick={() => toggle(genders, g, setGenders)}>
             {GENDER_FA[g]}
@@ -99,11 +118,11 @@ export function ShopBrowser({ initialCat, discountedOnly = false }: {
           </Chip>
         ))}
       </FilterGroup>
-      <div>
-        <p className="mb-3 flex justify-between text-sm font-bold">
+      <div className={styles.filterGroup}>
+        <label>
           حداکثر قیمت
-          <span className="font-normal text-mute">{faNum((maxPrice / 1_000_000).toFixed(1))} میلیون</span>
-        </p>
+          <span>{faNum((maxPrice / 1_000_000).toFixed(1))} میلیون</span>
+        </label>
         <input
           type="range"
           min={100_000}
@@ -111,130 +130,106 @@ export function ShopBrowser({ initialCat, discountedOnly = false }: {
           step={250_000}
           value={maxPrice}
           onChange={(e) => setMaxPrice(Number(e.target.value))}
-          className="w-full accent-[#859163]"
+          aria-label="حداکثر قیمت"
         />
       </div>
-      <label className="flex cursor-pointer items-center justify-between text-sm font-bold">
+      <label className={styles.filterStock}>
         فقط کالاهای موجود
         <input type="checkbox" checked={inStock} onChange={(e) => setInStock(e.target.checked)} className="size-4 accent-[#859163]" />
       </label>
-      <button onClick={reset} className="text-sm text-mute underline underline-offset-4 hover:text-fg">
-        پاک کردن فیلترها
-      </button>
     </div>
   );
 
   return (
-    <div className="mx-auto max-w-7xl px-5">
+    <section id="shop-products" className={styles.catalog} aria-labelledby="catalog-title">
+      <div className={styles.toolbar}>
+        <div>
+          <h2 id="catalog-title">{discountedOnly ? "محصولات تخفیف‌دار" : "ویترین ساهور"}</h2>
+          <p aria-live="polite">{faNum(list.length)} محصول{discountedOnly ? " تخفیف‌دار" : ""}</p>
+        </div>
+        <div className={styles.toolbarActions}>
+          <div className={styles.search} role="search">
+            <Search size={17} aria-hidden="true" />
+            <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="نام مدل یا برند" type="search" aria-label="جستجوی محصولات" />
+          </div>
+          <button type="button" onClick={() => dialog.current?.showModal()} className={`${styles.control} ${styles.mobileFilters}`}>
+            <SlidersHorizontal size={16} aria-hidden="true" /> فیلترها
+          </button>
+          <select value={sort} onChange={(e) => setSort(e.target.value as keyof typeof SORTS)} className={styles.control} aria-label="مرتب‌سازی">
+            {Object.entries(SORTS).map(([id, label]) => <option key={id} value={id}>{label}</option>)}
+          </select>
+        </div>
+      </div>
       {discountedOnly && (
-        <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-          <h2 className="font-bold">محصولات تخفیف‌دار</h2>
-          <Link href="/shop" className="text-sm text-iris underline underline-offset-4">مشاهدهٔ همهٔ محصولات</Link>
+        <div className={styles.offerView}>
+          <span>تخفیف‌های موجود</span>
+          <Link href="/shop#shop-products">مشاهدهٔ همهٔ محصولات</Link>
         </div>
       )}
-      {/* category rail */}
-      <div className="-mx-5 mb-8 flex gap-2 overflow-x-auto px-5 pb-2">
-        {(["all", ...Object.keys(CATEGORIES)] as (CategoryId | "all")[]).map((c) => (
-          <button
-            key={c}
-            onClick={() => setCat(c)}
-            className={`relative shrink-0 rounded-full border px-5 py-2.5 text-sm transition ${cat === c ? "border-transparent text-canvas" : "border-line text-mute hover:text-fg"}`}
-          >
-            {cat === c && <motion.span layoutId="cat-pill" className="absolute inset-0 rounded-full bg-fg" />}
-            <span className="relative font-bold">{c === "all" ? "همه" : CATEGORIES[c].fa}</span>
+      <div className={styles.categories} role="group" aria-label="دسته‌بندی محصولات">
+        {(["all", ...Object.keys(CATEGORIES)] as (CategoryId | "all")[]).map((id) => (
+          <button type="button" key={id} aria-pressed={cat === id} onClick={() => setCat(id)}>
+            {cat === id && <motion.span layoutId={reducedMotion ? undefined : "catalog-category"} className={styles.categoryIndicator} />}
+            <span>{id === "all" ? "همه" : CATEGORIES[id].fa}</span>
           </button>
         ))}
       </div>
-
-      <div className="grid gap-8 lg:grid-cols-[260px_1fr]">
-        <aside className="hidden lg:block">
-          <div className="sticky top-28">{filters}</div>
+      <div className={styles.results}>
+        <aside className={styles.side} aria-label="فیلتر محصولات">
+          <div className={styles.filterHeader}><span>فیلترها</span><button type="button" onClick={reset}>پاک کردن فیلترها</button></div>
+          {filters}
         </aside>
-
         <div>
-          <div className="mb-6 flex items-center justify-between gap-4">
-            <p className="text-sm text-mute">{faNum(list.length)} محصول{discountedOnly ? " تخفیف‌دار" : ""}</p>
-            <div className="flex items-center gap-2">
-              <button onClick={() => setPanel(true)} className="flex items-center gap-2 rounded-full border border-line px-4 py-2 text-sm lg:hidden">
-                <SlidersHorizontal className="size-4" /> فیلترها
-              </button>
-              <select
-                value={sort}
-                onChange={(e) => setSort(e.target.value as keyof typeof SORTS)}
-                className="rounded-full border border-line bg-canvas px-4 py-2 text-sm outline-none"
-                aria-label="مرتب‌سازی"
-              >
-                {Object.entries(SORTS).map(([k, v]) => (
-                  <option key={k} value={k}>
-                    {v}
-                  </option>
-                ))}
-              </select>
-            </div>
-          </div>
-
           {list.length === 0 ? (
-            <div className="grid h-80 place-items-center rounded-3xl border border-dashed border-line text-center text-mute">
-              <div>
-                {nightUnavailable ? (
-                  <>
-                    <p>فعلاً مدلی برای عینک شب ثبت نشده است.</p>
-                    <Link href="/booking" className="mt-4 inline-block text-fg underline underline-offset-4">مشاورهٔ انتخاب عدسی</Link>
-                  </>
-                ) : (
-                  <>
-                    <p>محصولی با این فیلترها پیدا نشد.</p>
-                    <button onClick={reset} className="mt-4 text-fg underline underline-offset-4">پاک کردن فیلترها</button>
-                  </>
-                )}
-              </div>
+            <div className={styles.empty}>
+              <p>{nightUnavailable ? "فعلاً مدلی برای عینک شب ثبت نشده است." : "محصولی با این فیلترها پیدا نشد."}</p>
+              {nightUnavailable ? <Link href="/booking?service=lens">مشاورهٔ انتخاب عدسی</Link> : <button type="button" onClick={reset}>پاک کردن فیلترها</button>}
             </div>
           ) : (
-            <motion.div layout className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
-              {list.map((p) => (
-                <motion.div layout key={p.slug} initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }}>
-                  <ProductCard product={p} />
+            <div className={styles.productList}>
+              {list.map((product, index) => (
+                <motion.div
+                  layout={reducedMotion ? false : "position"}
+                  key={product.slug}
+                  initial={reducedMotion ? false : { opacity: 0, y: 9 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={reducedMotion ? { duration: 0 } : { duration: 0.25, delay: Math.min(index, 5) * 0.028 }}
+                >
+                  <ProductCard product={product} />
                 </motion.div>
               ))}
-            </motion.div>
+            </div>
           )}
         </div>
       </div>
-
-      {panel && (
-        <div className="fixed inset-0 z-[65] bg-black/60 lg:hidden" onClick={() => setPanel(false)}>
-          <div onClick={(e) => e.stopPropagation()} className="absolute inset-x-0 bottom-0 max-h-[85svh] overflow-y-auto rounded-t-3xl border-t border-line bg-canvas-2 p-6">
-            <div className="mb-6 flex items-center justify-between">
-              <p className="text-lg font-black">فیلترها</p>
-              <button onClick={() => setPanel(false)} aria-label="بستن"><X className="size-5" /></button>
-            </div>
-            {filters}
-            <button onClick={() => setPanel(false)} className="mt-8 w-full rounded-2xl bg-fg py-4 font-black text-canvas">
-              نمایش {faNum(list.length)} محصول
-            </button>
-          </div>
+      <dialog ref={dialog} className={styles.mobileDialog} aria-labelledby="shop-filter-title">
+        <div className={styles.filterHeader}>
+          <h2 id="shop-filter-title">فیلتر محصولات</h2>
+          <button type="button" onClick={reset}>پاک کردن فیلترها</button>
+          <button type="button" onClick={() => dialog.current?.close()} aria-label="بستن فیلترها"><X size={20} /></button>
         </div>
-      )}
-    </div>
+        {filters}
+        <button type="button" onClick={() => dialog.current?.close()} className={styles.applyFilters}>
+          نمایش {faNum(list.length)} محصول
+        </button>
+      </dialog>
+    </section>
   );
 }
 
-function FilterGroup({ title, children }: { title: string; children: React.ReactNode }) {
+function FilterGroup({ title, children, startOpen = false }: {
+  title: string;
+  children: React.ReactNode;
+  startOpen?: boolean;
+}) {
   return (
-    <div>
-      <p className="mb-3 text-sm font-bold">{title}</p>
-      <div className="flex flex-wrap gap-2">{children}</div>
-    </div>
+    <details className={styles.filterGroup} open={startOpen}>
+      <summary>{title}</summary>
+      <div className={styles.filterChoices}>{children}</div>
+    </details>
   );
 }
 
 function Chip({ active, onClick, children }: { active: boolean; onClick: () => void; children: React.ReactNode }) {
-  return (
-    <button
-      onClick={onClick}
-      className={`rounded-full border px-3 py-1.5 text-xs transition ${active ? "border-olive bg-olive/12 text-iris" : "border-line text-mute hover:text-fg"}`}
-    >
-      {children}
-    </button>
-  );
+  return <button type="button" onClick={onClick} aria-pressed={active} className={styles.chip}>{children}</button>;
 }
