@@ -207,7 +207,7 @@ export function ShopBrowser({ initialCat, discountedOnly = false }: {
                   animate={{ opacity: 1, y: 0 }}
                   transition={reducedMotion ? { duration: 0 } : { duration: 0.25, delay: Math.min(index, 5) * 0.028 }}
                 >
-                  <ProductCard product={product} photo={catalogPhotos.get(product.slug)} />
+                  <ProductCard product={product} photo={catalogPhotos.get(product.slug)} optical />
                 </motion.div>
               ))}
             </div>

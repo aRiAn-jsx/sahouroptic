@@ -30,7 +30,7 @@ async function ProductPageContent({ params }: Pick<PageProps<"/shop/[slug]">, "p
           <SectionTitle kicker="YOU MAY ALSO LIKE" title="شاید این‌ها را هم بپسندید" />
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
             {related.map((p) => (
-              <ProductCard key={p.slug} product={p} />
+              <ProductCard key={p.slug} product={p} optical />
             ))}
           </div>
         </section>

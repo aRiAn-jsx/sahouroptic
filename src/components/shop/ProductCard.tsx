@@ -7,16 +7,18 @@ import { LENSES } from "@/lib/options";
 import { SKIN_TYPES, type Product } from "@/lib/products";
 import { faNum, toman } from "@/lib/format";
 import { useHydrated, useShop } from "@/lib/store";
+import glass from "@/components/ui/optical-glass.module.css";
 import { ProductThumb } from "./ProductThumb";
 import styles from "./product-card.module.css";
 
 type ProductPhoto = { src: string; sizes: string; fit?: "cover" | "contain" };
 
-export function ProductCard({ product, photo, onAdd, showWishlist = true }: {
+export function ProductCard({ product, photo, onAdd, showWishlist = true, optical = false }: {
   product: Product;
   photo?: ProductPhoto;
   onAdd?: () => void;
   showWishlist?: boolean;
+  optical?: boolean;
 }) {
   const add = useShop((state) => state.add);
   const href = `/shop/${product.slug}`;
@@ -38,7 +40,7 @@ export function ProductCard({ product, photo, onAdd, showWishlist = true }: {
   }
 
   return (
-    <article className={styles.offerCard}>
+    <article className={optical ? `${styles.offerCard} ${styles.opticalCard} ${glass.glass}` : styles.offerCard}>
       <Link href={href} className={styles.offerPhoto} aria-label={`مشاهدهٔ ${product.name}`}>
         <div className={`${styles.offerArtwork} ${photo?.fit === "contain" ? styles.containPhoto : ""}`}>
           {photo

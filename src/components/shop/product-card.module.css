@@ -21,7 +21,7 @@
   box-shadow: var(--product-card-hover-shadow, 0 14px 22px -12px #26382954, 0 2px 6px -4px #26382923);
 }
 
-.offerCard::after {
+.offerCard:not(.opticalCard)::after {
   position: absolute;
   z-index: 1;
   inset: 0;
@@ -256,4 +256,71 @@
 
 @media (prefers-reduced-motion: reduce) {
   .offerCard, .offerPhoto img, .illustration, .offerBuyLabel, .offerBuyIcon, .offerBuy::before, .offerBuy::after, .wish { transition: none; }
+}
+
+.opticalCard {
+  --glass-inset: clamp(6px, .7vw, 10px);
+  --glass-radius: clamp(20px, 1.8vw, 29px);
+  border-color: #fff;
+  border-radius: var(--glass-radius);
+  background: linear-gradient(147deg, #f6f1e9 6%, #faf9f6 51%, #edf1e8 100%);
+  backdrop-filter: none;
+  box-shadow: 0 18px 26px -19px #233a2a80, 0 5px 12px -8px #2c42374d, 0 0 0 1px #344c3514;
+}
+
+.opticalCard:is(:hover, :focus-within) {
+  box-shadow: 0 22px 34px -19px #233a2a91, 0 6px 16px -8px #2c42375c, 0 0 0 1px #344c3526;
+}
+
+.opticalCard .offerPhoto { margin: var(--glass-inset) var(--glass-inset) 0; }
+
+.opticalCard .offerArtwork {
+  border-radius: calc(var(--glass-radius) - var(--glass-inset));
+  background: radial-gradient(ellipse at 34% 11%, #fbf6ef 10%, #ede2d6);
+  mask-image: linear-gradient(to bottom, #000 0% 65%, #000d 80%, #0005 92%, transparent 100%);
+}
+
+.opticalCard .offerArtwork::after {
+  position: absolute;
+  inset: 0;
+  border: 1px solid #ffffffb3;
+  border-radius: inherit;
+  box-shadow: inset 0 1px 5px #fff;
+  content: "";
+  pointer-events: none;
+}
+
+.opticalCard .offerPhoto:focus-visible {
+  border-radius: calc(var(--glass-radius) - var(--glass-inset));
+  outline-offset: -2px;
+}
+
+.opticalCard .discount, .opticalCard .stockBadge {
+  top: 6px;
+  inset-inline-start: 6px;
+  box-shadow: inset 0 1px 0 #ffffff46, 0 3px 8px #30443629;
+}
+
+.opticalCard .discount { background: linear-gradient(145deg, #43624f, #31523f); }
+.opticalCard .wish {
+  inset-block-start: calc(var(--glass-inset) + 6px);
+  inset-inline-end: calc(var(--glass-inset) + 6px);
+  background: linear-gradient(155deg, #fff, #f9fbf5d9);
+  box-shadow: inset 0 1px 0 #fff, 0 4px 8px -4px #30443648;
+}
+
+.opticalCard .wish:is(:hover, [aria-pressed="true"]) { background: #e0eadf; }
+.opticalCard .offerBody { padding: 4px clamp(10px, 1.2vw, 18px) clamp(10px, 1vw, 15px); }
+.opticalCard .offerBuy { height: 42px; box-shadow: inset 0 1px 0 #ffffff30, 0 5px 10px -5px #1226198a; }
+
+@media (min-width: 760px) {
+  .opticalCard .offerPurchase {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    justify-content: space-between;
+    column-gap: 10px;
+  }
+
+  .opticalCard .offerBuy { margin-inline-start: auto; }
 }

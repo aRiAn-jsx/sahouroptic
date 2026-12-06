@@ -7,6 +7,7 @@ import { Check, CheckCircle2, ChevronLeft, ChevronRight, CreditCard, Eye, Glasse
 import { BOOKING, SERVICES, SPECIALIST, type ServiceId } from "@/lib/content";
 import { fmtDate, fmtTime, normalizePhone, serviceTitle, useBookings, type Booking } from "@/lib/bookings";
 import { faNum, toman } from "@/lib/format";
+import glass from "@/components/ui/optical-glass.module.css";
 import { SlotPicker } from "./SlotPicker";
 import styles from "./booking.module.css";
 
@@ -118,7 +119,7 @@ export function BookingWizard({ initialService }: { initialService?: ServiceId }
                       type="button"
                       key={item.id}
                       aria-pressed={service === item.id}
-                      className={styles.service}
+                      className={`${styles.service} ${glass.glass}`}
                       onClick={() => { setService(item.id); setError(""); goToStep(1); }}
                     >
                       <span className={styles.serviceTop}>
@@ -205,7 +206,7 @@ export function BookingWizard({ initialService }: { initialService?: ServiceId }
       </div>
 
       {/* summary */}
-      <aside className={`${styles.summary} space-y-4`} aria-label="خلاصهٔ نوبت">
+      <aside className={`${styles.summary} ${glass.glass} space-y-4`} aria-label="خلاصهٔ نوبت">
         <h2 className="text-sm font-bold text-sage">خلاصهٔ نوبت</h2>
         <p className="text-xl font-black">{serviceTitle(service)}</p>
         <p className="text-sm text-mute">{date && time ? `${fmtDate(date)} — ساعت ${fmtTime(time)}` : "زمان هنوز انتخاب نشده"}</p>
