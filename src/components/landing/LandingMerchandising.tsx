@@ -1,8 +1,9 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpLeft, Flame, Glasses, MoonStar, MoreHorizontal, Sun } from "lucide-react";
+import { ProductThumb } from "@/components/shop/ProductThumb";
 import { faNum, toman } from "@/lib/format";
-import { CATEGORIES } from "@/lib/products";
+import { CATEGORIES, PRODUCTS, type Product } from "@/lib/products";
 import type { ShowroomProduct } from "./productsData";
 import styles from "./merchandising.module.css";
 
@@ -12,32 +13,43 @@ const categories = [
   { id: "night", icon: MoonStar },
 ] as const;
 
-type Offer = ShowroomProduct & { oldPrice: number };
+type Offer = Product & { oldPrice: number };
 
-function isOffer(product: ShowroomProduct): product is Offer {
+function isOffer(product: Product): product is Offer {
   return product.inStock && product.oldPrice !== undefined && product.oldPrice > product.price;
 }
 
-function OfferCard({ product, onAdd }: { product: Offer; onAdd: (product: ShowroomProduct) => void }) {
+function OfferCard({ product, showroom, onAdd }: {
+  product: Offer;
+  showroom?: ShowroomProduct;
+  onAdd: (product: Offer) => void;
+}) {
   const discount = Math.floor((1 - product.price / product.oldPrice) * 100);
   const href = `/shop/${product.slug}`;
+  const photo = showroom?.cardImage ?? showroom?.image;
 
   return (
     <article className={styles.offerCard}>
       <Link href={href} className={styles.offerPhoto} aria-label={`مشاهدهٔ ${product.name}`}>
-        <span className={`${styles.offerArtwork} ${product.cardImage ? styles.photoCover : ""}`}>
-          <Image
-            src={product.cardImage ?? product.image}
-            alt=""
-            fill
-            sizes="(max-width: 820px) min(80vw, 340px), 30vw"
-          />
-        </span>
+        <div className={`${styles.offerArtwork} ${showroom?.cardImage ? styles.photoCover : ""}`}>
+          {photo ? (
+            <Image
+              src={photo}
+              alt=""
+              fill
+              sizes="(max-width: 599px) max(148px, 42vw), (max-width: 899px) 29vw, (max-width: 1079px) 22vw, 16vw"
+            />
+          ) : (
+            <div className={styles.offerIllustration} aria-hidden="true">
+              <ProductThumb product={product} />
+            </div>
+          )}
+        </div>
         <span className={styles.discount}>{faNum(discount)}٪ تخفیف</span>
       </Link>
       <div className={styles.offerBody}>
         <h3><Link href={href}>{product.name}</Link></h3>
-        <p className={styles.offerSub}>{product.material}{product.lens && ` · ${product.lens}`}</p>
+        <p className={styles.offerSub}>{product.material} · <bdi>{showroom?.lens ?? product.size}</bdi></p>
         <div className={styles.offerPurchase}>
           <div className={styles.offerPrices}>
             <span className="sr-only">قیمت پیش از تخفیف</span>
@@ -71,9 +83,12 @@ function OfferCard({ product, onAdd }: { product: Offer; onAdd: (product: Showro
 
 export function LandingMerchandising({ products, onAdd }: {
   products: ShowroomProduct[];
-  onAdd: (product: ShowroomProduct) => void;
+  onAdd: (product: Offer) => void;
 }) {
-  const offers = products.filter(isOffer).slice(0, 3);
+  const showroomBySlug = new Map(products.map((product) => [product.slug, product]));
+  const offers = PRODUCTS.filter(isOffer)
+    .sort((a, b) => Number(showroomBySlug.has(b.slug)) - Number(showroomBySlug.has(a.slug)))
+    .slice(0, 6);
 
   return (
     <div className={styles.merchandising}>
@@ -116,7 +131,9 @@ export function LandingMerchandising({ products, onAdd }: {
               </Link>
             </div>
             <div className={styles.offerGrid}>
-              {offers.map((offer) => <OfferCard key={offer.slug} product={offer} onAdd={onAdd} />)}
+              {offers.map((offer) => (
+                <OfferCard key={offer.slug} product={offer} showroom={showroomBySlug.get(offer.slug)} onAdd={onAdd} />
+              ))}
             </div>
           </div>
           <Link href="/shop" className={styles.more}>
