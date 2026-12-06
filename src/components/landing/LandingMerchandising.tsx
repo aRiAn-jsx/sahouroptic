@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowUpLeft, Glasses, MoonStar, MoreHorizontal, Sun, Tag } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { ArrowUpLeft, ChevronLeft, ChevronRight, Glasses, MoonStar, MoreHorizontal, Sun } from "lucide-react";
 import { faNum, toman } from "@/lib/format";
 import { CATEGORIES, PRODUCTS, isAvailableOffer, type AvailableOffer } from "@/lib/products";
 import type { ShowroomProduct } from "./productsData";
@@ -31,7 +32,7 @@ function OfferCard({ product, showroom, onAdd }: {
             src={offerPlaceholder}
             alt=""
             fill
-            sizes="(max-width: 599px) max(148px, 42vw), (max-width: 899px) 29vw, (max-width: 1079px) 22vw, 16vw"
+            sizes="(max-width: 599px) max(148px, 42vw), (max-width: 959px) 29vw, 22vw"
           />
         </div>
         <span className={styles.discount}>{faNum(discount)}٪ تخفیف</span>
@@ -77,7 +78,40 @@ export function LandingMerchandising({ products, onAdd }: {
   const showroomBySlug = new Map(products.map((product) => [product.slug, product]));
   const offers = PRODUCTS.filter(isAvailableOffer)
     .sort((a, b) => Number(showroomBySlug.has(b.slug)) - Number(showroomBySlug.has(a.slug)))
-    .slice(0, 6);
+    .slice(0, 5);
+  const offerTrack = useRef<HTMLDivElement>(null);
+  const [canGoBack, setCanGoBack] = useState(false);
+  const [canGoForward, setCanGoForward] = useState(offers.length > 1);
+  const offerCount = offers.length;
+
+  useEffect(() => {
+    const track = offerTrack.current;
+    if (!track) return;
+
+    const syncScrollBounds = () => {
+      const offset = -track.scrollLeft;
+      const maxOffset = track.scrollWidth - track.clientWidth;
+      setCanGoBack(offset > 1);
+      setCanGoForward(offset < maxOffset - 1);
+    };
+
+    const resize = new ResizeObserver(syncScrollBounds);
+    resize.observe(track);
+    track.addEventListener("scroll", syncScrollBounds, { passive: true });
+    return () => {
+      resize.disconnect();
+      track.removeEventListener("scroll", syncScrollBounds);
+    };
+  }, [offerCount]);
+
+  function slideOffers(direction: "previous" | "next") {
+    const track = offerTrack.current;
+    const card = track?.firstElementChild;
+    if (!track || !card) return;
+
+    const step = card.getBoundingClientRect().width + parseFloat(getComputedStyle(track).columnGap);
+    track.scrollBy({ left: direction === "next" ? -step : step });
+  }
 
   return (
     <div className={styles.merchandising}>
@@ -109,34 +143,48 @@ export function LandingMerchandising({ products, onAdd }: {
       </section>
       {offers.length > 0 && (
         <section className={styles.offers} aria-labelledby="offers-title">
-          <div className={styles.offerFrame}>
-            <h2 id="offers-title" className="sr-only">تخفیف‌های ویژه</h2>
+          <h2 id="offers-title" className="sr-only">تخفیف‌های ویژه</h2>
+          <div className={styles.offerHeader}>
             <Image
               className={styles.offerBanner}
               src="/images/landing/special-offers.webp"
               alt=""
               width={960}
               height={480}
-              sizes="(max-width: 900px) 218px, (max-width: 1400px) 24vw, 336px"
+              sizes="(max-width: 380px) 45vw, (max-width: 900px) 218px, (max-width: 1400px) 24vw, 336px"
             />
-            <div className={styles.offerGrid}>
-              {offers.map((offer) => (
-                <OfferCard key={offer.slug} product={offer} showroom={showroomBySlug.get(offer.slug)} onAdd={onAdd} />
-              ))}
+            <div className={styles.offerArrows} role="group" aria-label="جابه‌جایی بین کارت‌های تخفیف">
+              <button
+                type="button"
+                aria-label="محصول قبلی"
+                aria-controls="offer-cards"
+                disabled={!canGoBack}
+                onClick={() => slideOffers("previous")}
+              >
+                <ChevronRight size={20} aria-hidden="true" />
+              </button>
+              <button
+                type="button"
+                aria-label="محصول بعدی"
+                aria-controls="offer-cards"
+                disabled={!canGoForward}
+                onClick={() => slideOffers("next")}
+              >
+                <ChevronLeft size={20} aria-hidden="true" />
+              </button>
             </div>
           </div>
-          <div className={styles.offerActions}>
-            <Link href="/shop" className={styles.more}>
-              <span>محصولات بیشتر</span>
-              <span className={styles.moreIcon} aria-hidden="true">
-                <ArrowUpLeft size={16} />
-              </span>
-            </Link>
-            <Link href="/shop?sale=1" className={styles.offerAllLink}>
-              <Tag size={16} aria-hidden="true" />
-              همهٔ تخفیف‌ها
-            </Link>
+          <div ref={offerTrack} id="offer-cards" className={styles.offerGrid} dir="rtl">
+            {offers.map((offer) => (
+              <OfferCard key={offer.slug} product={offer} showroom={showroomBySlug.get(offer.slug)} onAdd={onAdd} />
+            ))}
           </div>
+          <Link href="/shop?sale=1" className={styles.more}>
+            <span>محصولات بیشتر</span>
+            <span className={styles.moreIcon} aria-hidden="true">
+              <ArrowUpLeft size={16} />
+            </span>
+          </Link>
         </section>
       )}
     </div>
