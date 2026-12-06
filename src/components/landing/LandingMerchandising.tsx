@@ -1,7 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpLeft, Flame, Glasses, MoonStar, MoreHorizontal, Sun } from "lucide-react";
-import { ProductThumb } from "@/components/shop/ProductThumb";
 import { faNum, toman } from "@/lib/format";
 import { CATEGORIES, PRODUCTS, type Product } from "@/lib/products";
 import type { ShowroomProduct } from "./productsData";
@@ -12,6 +11,9 @@ const categories = [
   { id: "sunglasses", icon: Sun },
   { id: "night", icon: MoonStar },
 ] as const;
+
+// Temporary art direction for the homepage offer cards.
+const offerPlaceholder = "/assets/aistudio/Elegant_silver-gunmetal_round_eyeglasses-1_96096adb.png";
 
 type Offer = Product & { oldPrice: number };
 
@@ -26,24 +28,17 @@ function OfferCard({ product, showroom, onAdd }: {
 }) {
   const discount = Math.floor((1 - product.price / product.oldPrice) * 100);
   const href = `/shop/${product.slug}`;
-  const photo = showroom?.cardImage ?? showroom?.image;
 
   return (
     <article className={styles.offerCard}>
       <Link href={href} className={styles.offerPhoto} aria-label={`مشاهدهٔ ${product.name}`}>
-        <div className={`${styles.offerArtwork} ${showroom?.cardImage ? styles.photoCover : ""}`}>
-          {photo ? (
-            <Image
-              src={photo}
-              alt=""
-              fill
-              sizes="(max-width: 599px) max(148px, 42vw), (max-width: 899px) 29vw, (max-width: 1079px) 22vw, 16vw"
-            />
-          ) : (
-            <div className={styles.offerIllustration} aria-hidden="true">
-              <ProductThumb product={product} />
-            </div>
-          )}
+        <div className={styles.offerArtwork}>
+          <Image
+            src={offerPlaceholder}
+            alt=""
+            fill
+            sizes="(max-width: 599px) max(148px, 42vw), (max-width: 899px) 29vw, (max-width: 1079px) 22vw, 16vw"
+          />
         </div>
         <span className={styles.discount}>{faNum(discount)}٪ تخفیف</span>
       </Link>
