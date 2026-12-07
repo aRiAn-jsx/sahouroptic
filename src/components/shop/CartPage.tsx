@@ -2,10 +2,14 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { CheckCircle2, Minus, Plus, Trash2, Upload } from "lucide-react";
+import { CheckCircle2, Minus, Plus, ShoppingBag, Trash2, Upload } from "lucide-react";
 import { cartTotal, useHydrated, useShop } from "@/lib/store";
 import { faNum, toman } from "@/lib/format";
+import { InteriorHeading } from "@/components/ui/InteriorHeading";
+import interior from "@/components/ui/interior.module.css";
+import glass from "@/components/ui/optical-glass.module.css";
 import { CartItemThumb } from "./CartDrawer";
+import styles from "./checkout.module.css";
 
 export function CartPage() {
   const hydrated = useHydrated();
@@ -14,100 +18,96 @@ export function CartPage() {
   const [form, setForm] = useState({ name: "", phone: "", city: "مشهد", address: "", postal: "" });
   const [rx, setRx] = useState<string | null>(null);
   const [error, setError] = useState("");
-
-  if (!hydrated) return <div className="min-h-[60svh]" />;
-
-  if (placed)
-    return (
-      <div className="mx-auto flex min-h-[70svh] max-w-xl flex-col items-center justify-center px-5 pt-28 text-center">
-        <CheckCircle2 className="size-16 text-mint" strokeWidth={1.3} />
-        <h1 className="mt-6 text-3xl font-black">درخواست سفارش ثبت شد</h1>
-        <p className="mt-4 leading-8 text-mute">
-          کد پیگیری: <b className="font-latin text-fg">{placed}</b>
-          <br />
-          همکاران ما برای تأیید و هماهنگی پرداخت با شما تماس می‌گیرند.
-        </p>
-        <Link href="/shop" className="mt-8 rounded-full bg-fg px-7 py-3.5 font-black text-canvas">ادامه‌ی خرید</Link>
-      </div>
-    );
-
   const total = cartTotal(cart);
-  const set = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
-    setForm((f) => ({ ...f, [k]: e.target.value }));
+  const set = (key: keyof typeof form) => (event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
+    setForm((fields) => ({ ...fields, [key]: event.target.value }));
 
-  const submit = (e: React.FormEvent) => {
-    e.preventDefault();
-    const phone = form.phone.replace(/[۰-۹]/g, (c) => String("۰۱۲۳۴۵۶۷۸۹".indexOf(c)));
-    if (!form.name || !form.address) return setError("نام و آدرس را کامل کنید.");
+  function submit(event: React.FormEvent) {
+    event.preventDefault();
+    const phone = form.phone.trim().replace(/[۰-۹]/g, (char) => String("۰۱۲۳۴۵۶۷۸۹".indexOf(char)));
+    if (!form.name.trim() || !form.address.trim()) return setError("نام و آدرس را کامل کنید.");
     if (!/^09\d{9}$/.test(phone)) return setError("شماره موبایل معتبر نیست.");
     setError("");
-    // TODO: connect to the order API / payment gateway (Zarinpal, IDPay, …)
+    // The current checkout only simulates order submission in the browser.
     const code = `MO-${Math.floor(100000 + Math.random() * 900000)}`;
     clear();
     setPlaced(code);
-  };
+  }
 
   return (
-    <div className="mx-auto max-w-7xl px-5 pt-32">
-      <h1 className="text-4xl font-black">سبد خرید</h1>
-      {cart.length === 0 ? (
-        <div className="mt-10 grid h-72 place-items-center rounded-3xl border border-dashed border-line text-center text-mute">
-          <div>
-            <p>سبد خرید شما خالی است.</p>
-            <div className="mt-6 flex justify-center gap-3">
-              <Link href="/shop" className="rounded-full bg-fg px-6 py-3 font-black text-canvas">فروشگاه</Link>
-              <Link href="/configurator" className="rounded-full border border-line px-6 py-3 font-bold text-fg">طراحی سه‌بعدی</Link>
-            </div>
+    <div className={interior.page}>
+      <div className={interior.shell}>
+        <InteriorHeading title={placed ? "درخواست آزمایشی ثبت شد" : "سبد خرید"} art={placed ? <CheckCircle2 strokeWidth={1.2} /> : <ShoppingBag strokeWidth={1.2} />}>
+          {placed && <Link href="/shop" className={interior.primary}>ادامهٔ خرید</Link>}
+        </InteriorHeading>
+        {placed ? (
+          <div className={`${interior.empty} ${glass.glass}`} role="status">
+            <div><p>کد پیگیری آزمایشی <strong dir="ltr">{placed}</strong></p><p>در این نسخه اطلاعات و نسخهٔ انتخاب‌شده به فروشگاه ارسال نمی‌شود.</p></div>
           </div>
-        </div>
-      ) : (
-        <div className="mt-10 grid gap-10 lg:grid-cols-[1.4fr_1fr]">
-          <div className="space-y-3">
-            {cart.map((item) => (
-              <div key={item.key} className="flex items-center gap-5 rounded-3xl border border-line bg-panel p-4">
-                <div className="grid h-24 w-32 shrink-0 place-items-center rounded-2xl bg-preview p-3">
-                  <CartItemThumb item={item} />
-                </div>
-                <div className="min-w-0 flex-1">
-                  <p className="font-bold">{item.name}</p>
-                  {item.note && <p className="mt-1 text-xs text-mute">{item.note}</p>}
-                  <p className="mt-2 text-sm text-mute">{toman(item.price)}</p>
-                </div>
-                <div className="flex items-center gap-1 rounded-full border border-line">
-                  <button className="p-2" onClick={() => setQty(item.key, item.qty + 1)} aria-label="افزایش"><Plus className="size-4" /></button>
-                  <span className="w-6 text-center">{faNum(item.qty)}</span>
-                  <button className="p-2" onClick={() => setQty(item.key, item.qty - 1)} aria-label="کاهش"><Minus className="size-4" /></button>
-                </div>
-                <button onClick={() => remove(item.key)} className="p-2 text-mute hover:text-ember" aria-label="حذف"><Trash2 className="size-4" /></button>
+        ) : !hydrated ? (
+          <div className={interior.placeholder} role="status" aria-label="در حال بارگذاری سبد خرید" />
+        ) : cart.length === 0 ? (
+          <div className={`${interior.empty} ${glass.glass}`}>
+            <div>
+              <ShoppingBag size={36} strokeWidth={1.4} aria-hidden="true" />
+              <p>سبد خرید شما خالی است.</p>
+              <div className={interior.heroLinks}>
+                <Link href="/shop" className={interior.primary}>فروشگاه</Link>
+                <Link href="/configurator" className={interior.secondary}>طراحی سه‌بعدی</Link>
               </div>
-            ))}
+            </div>
           </div>
-
-          <form onSubmit={submit} className="h-fit space-y-4 rounded-3xl border border-line bg-panel p-6 lg:sticky lg:top-28" noValidate>
-            <p className="text-lg font-black">اطلاعات ارسال</p>
-            <input value={form.name} onChange={set("name")} placeholder="نام و نام خانوادگی" className="field" />
-            <input value={form.phone} onChange={set("phone")} placeholder="موبایل" dir="ltr" inputMode="tel" className="field text-right" />
-            <div className="grid grid-cols-2 gap-3">
-              <input value={form.city} onChange={set("city")} placeholder="شهر" className="field" />
-              <input value={form.postal} onChange={set("postal")} placeholder="کد پستی" dir="ltr" className="field text-right" />
-            </div>
-            <textarea value={form.address} onChange={set("address")} placeholder="آدرس کامل" rows={3} className="field resize-none" />
-            <label className="flex cursor-pointer items-center gap-3 rounded-2xl border border-dashed border-line p-4 text-sm text-mute transition hover:border-iris">
-              <Upload className="size-5" />
-              <span className="flex-1">{rx ?? "بارگذاری نسخه‌ی چشم (برای عینک طبی)"}</span>
-              <input type="file" accept="image/*,.pdf" className="hidden" onChange={(e) => setRx(e.target.files?.[0]?.name ?? null)} />
-            </label>
-            <div className="space-y-2 border-t border-line pt-4 text-sm">
-              <div className="flex justify-between text-mute"><span>جمع کالاها</span><span>{toman(total)}</span></div>
-              <div className="flex justify-between text-mute"><span>ارسال</span><span>پس از هماهنگی</span></div>
-              <div className="flex justify-between pt-2 text-lg font-black"><span>مبلغ قابل پرداخت</span><span>{toman(total)}</span></div>
-            </div>
-            {error && <p className="text-sm text-ember">{error}</p>}
-            <button type="submit" className="prism-bg w-full rounded-2xl py-4 font-black text-canvas">ثبت درخواست سفارش</button>
-            <p className="text-center text-[11px] text-mute">پرداخت آنلاین فروشگاه به‌زودی فعال می‌شود؛ فعلاً برای هماهنگی پرداخت و ارسال با شما تماس می‌گیریم.</p>
-          </form>
-        </div>
-      )}
+        ) : (
+          <div className={styles.checkout}>
+            <section aria-labelledby="cart-items">
+              <h2 id="cart-items" className={interior.sectionTitle}>کالاهای سبد</h2>
+              <ul className={styles.items}>
+                {cart.map((item) => (
+                  <li key={item.key} className={`${styles.item} ${interior.panel}`}>
+                    <div className={styles.photo}><CartItemThumb item={item} /></div>
+                    <div className={styles.itemCopy}>
+                      {item.slug ? <Link href={`/shop/${item.slug}`}>{item.name}</Link> : <strong>{item.name}</strong>}
+                      {item.note && <p>{item.note}</p>}
+                      <p>{toman(item.price)}</p>
+                    </div>
+                    <div className={styles.controls}>
+                      <div className={styles.quantity} role="group" aria-label={`تعداد ${item.name}`}>
+                        <button type="button" onClick={() => setQty(item.key, item.qty + 1)} aria-label="افزایش"><Plus size={16} aria-hidden="true" /></button>
+                        <span>{faNum(item.qty)}</span>
+                        <button type="button" onClick={() => setQty(item.key, item.qty - 1)} aria-label="کاهش"><Minus size={16} aria-hidden="true" /></button>
+                      </div>
+                      <button type="button" onClick={() => remove(item.key)} className={styles.remove} aria-label={`حذف ${item.name}`}><Trash2 size={17} aria-hidden="true" /></button>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </section>
+            <form onSubmit={submit} className={`${styles.form} ${interior.panel}`} noValidate>
+              <h2>اطلاعات ارسال</h2>
+              <label>نام و نام خانوادگی<input value={form.name} onChange={set("name")} autoComplete="name" className="field" /></label>
+              <label>شماره موبایل<input value={form.phone} onChange={set("phone")} autoComplete="tel" dir="ltr" inputMode="tel" className="field text-right" /></label>
+              <div className={styles.fieldPair}>
+                <label>شهر<input value={form.city} onChange={set("city")} autoComplete="address-level2" className="field" /></label>
+                <label>کد پستی<input value={form.postal} onChange={set("postal")} dir="ltr" autoComplete="postal-code" inputMode="numeric" className="field text-right" /></label>
+              </div>
+              <label>آدرس کامل<textarea value={form.address} onChange={set("address")} rows={3} autoComplete="street-address" className="field resize-none" /></label>
+              <label className={styles.upload}>
+                <Upload size={19} aria-hidden="true" />
+                <span>{rx ?? "انتخاب فایل نسخه (اختیاری)"}</span>
+                <input type="file" accept="image/*,.pdf" className="sr-only" onChange={(event) => setRx(event.target.files?.[0]?.name ?? null)} />
+              </label>
+              <dl className={styles.totals}>
+                <div><dt>جمع کالاها</dt><dd>{toman(total)}</dd></div>
+                <div><dt>ارسال</dt><dd>پس از هماهنگی</dd></div>
+                <div><dt>جمع سفارش</dt><dd>{toman(total)}</dd></div>
+              </dl>
+              {error && <p className="text-sm text-ember" role="alert">{error}</p>}
+              <button type="submit" className={interior.primary}>ثبت درخواست آزمایشی</button>
+              <p className={styles.demo}>در این نسخه اطلاعات فقط در مرورگر پردازش می‌شود. پرداخت و ارسال سفارش آزمایشی‌اند.</p>
+            </form>
+          </div>
+        )}
+      </div>
     </div>
   );
 }

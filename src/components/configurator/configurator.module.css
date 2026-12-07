@@ -1,0 +1,13 @@
+.layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(320px, .7fr); gap: clamp(14px, 2.5vw, 35px); align-items: start; }
+.layout .viewer { position: sticky; top: 96px; height: clamp(410px, 69svh, 680px); }
+.stageTitle { position: absolute; z-index: 1; inset-block-start: 14px; inset-inline-start: 17px; max-width: calc(100% - 85px); pointer-events: none; }
+.stageTitle h1 { margin: 0; color: #233d2e; font-size: clamp(1.13rem, 3.2vw, 2.9rem); font-weight: 890; line-height: 1.18; letter-spacing: -.035em; }
+.stageTitle p { margin-block-start: 5px; font-size: .79rem; }
+.panel { overflow: hidden; }
+.steps { background: linear-gradient(140deg, #f8faf3, #e0eadf); }
+.steps [aria-current="step"] { color: #2f5440; }
+.price { background: linear-gradient(150deg,#f9faf3,#e7efe4); box-shadow: inset 0 1px 2px #fff; }
+@media (max-width: 930px) {
+  .layout { grid-template-columns: minmax(0, 1fr); }
+  .layout .viewer { position: relative; top: auto; height: clamp(310px, 54svh, 510px); }
+}

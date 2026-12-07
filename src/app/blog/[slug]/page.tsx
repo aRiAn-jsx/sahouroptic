@@ -2,9 +2,12 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { GlassesSVG } from "@/components/GlassesSVG";
+import { ArrowRight, ArrowUpLeft } from "lucide-react";
 import { getPost, POSTS } from "@/lib/posts";
 import { faNum, SITE } from "@/lib/format";
+import interior from "@/components/ui/interior.module.css";
+import { PostArt } from "../PostArt";
+import styles from "../journal.module.css";
 
 export function generateStaticParams() {
   return POSTS.map((p) => ({ slug: p.slug }));
@@ -12,8 +15,8 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: PageProps<"/blog/[slug]">): Promise<Metadata> {
   const { slug } = await params;
-  const p = getPost(slug);
-  return p ? { title: p.title, description: p.excerpt } : {};
+  const post = getPost(slug);
+  return post ? { title: post.title, description: post.excerpt } : {};
 }
 
 async function PostPageContent({ params }: Pick<PageProps<"/blog/[slug]">, "params">) {
@@ -23,47 +26,56 @@ async function PostPageContent({ params }: Pick<PageProps<"/blog/[slug]">, "para
   const others = POSTS.filter((p) => p.slug !== slug).slice(0, 2);
 
   return (
-    <article className="mx-auto max-w-3xl px-5 pt-36">
-      <Link href="/blog" className="text-sm text-mute hover:text-fg">→ بازگشت به مجله</Link>
-      <p className="mt-8 text-xs text-iris">{post.category} · {post.date} · {faNum(post.read)} دقیقه مطالعه</p>
-      <h1 className="mt-4 text-3xl font-black leading-tight sm:text-5xl">{post.title}</h1>
-      <p className="mt-6 text-lg leading-9 text-mute">{post.excerpt}</p>
-      <div className="my-12 grid place-items-center rounded-[2.5rem] border border-line bg-preview p-14">
-        <GlassesSVG config={post.look} className="w-2/3 drop-shadow-[0_30px_30px_rgba(60,66,40,0.22)]" />
-      </div>
-      <div className="space-y-8">
-        {post.body.map((b, i) => (
-          <section key={i}>
-            {b.h && <h2 className="mb-3 text-2xl font-black">{b.h}</h2>}
-            <p className="text-[17px] leading-9 text-fg/85">{b.p}</p>
-          </section>
-        ))}
-      </div>
-      <div className="mt-14 rounded-3xl border border-line bg-panel p-8">
-        <p className="font-black">سؤالی دارید؟</p>
-        <p className="mt-2 text-sm leading-7 text-mute">
-          برای مشاوره‌ی رایگان با کارشناسان {SITE.name} تماس بگیرید یا نوبت معاینه رزرو کنید.
-        </p>
-        <div className="mt-5 flex flex-wrap gap-3">
-          <Link href="/booking" className="rounded-full bg-fg px-5 py-3 text-sm font-black text-canvas">رزرو نوبت</Link>
-          <a href={SITE.whatsapp} target="_blank" rel="noopener" className="rounded-full border border-line px-5 py-3 text-sm font-bold">پرسش در واتس‌اپ</a>
+    <div className={interior.page}>
+      <article className={interior.shell}>
+        <header className={styles.postHero}>
+          <div className={styles.postHeroCopy}>
+            <Link href="/blog" className={interior.breadcrumb}><ArrowRight size={16} aria-hidden="true" /> بازگشت به مجله</Link>
+            <p className={styles.meta}>{post.category} · {post.date} · {faNum(post.read)} دقیقه مطالعه</p>
+            <h1>{post.title}</h1>
+            <p className={styles.excerpt}>{post.excerpt}</p>
+          </div>
+          <PostArt post={post} />
+        </header>
+        <div className={styles.reading}>
+          <nav className={`${styles.toc} ${interior.panel}`} aria-label="فهرست مقاله">
+            <h2>در این مقاله</h2>
+            <ul>
+              {post.body.map(({ h }, index) => h && <li key={h}><a href={`#topic-${index}`}>{h}</a></li>)}
+            </ul>
+          </nav>
+          <div className={styles.postBody}>
+            {post.body.map(({ h, p }, index) => h ? (
+              <section key={h} id={`topic-${index}`}><h2>{h}</h2><p>{p}</p></section>
+            ) : <p key={index}>{p}</p>)}
+            <section className={`${styles.consult} ${interior.panel}`}>
+              <h2>سؤالی دارید؟</h2>
+              <p>برای مشاورهٔ رایگان با کارشناسان {SITE.name} تماس بگیرید یا نوبت معاینه رزرو کنید.</p>
+              <div className={interior.heroLinks}>
+                <Link href="/booking" className={interior.primary}>رزرو نوبت</Link>
+                <a href={SITE.whatsapp} target="_blank" rel="noopener" className={interior.secondary}>پرسش در واتس‌اپ</a>
+              </div>
+            </section>
+          </div>
         </div>
-      </div>
-      <div className="mt-16 grid gap-4 sm:grid-cols-2">
-        {others.map((p) => (
-          <Link key={p.slug} href={`/blog/${p.slug}`} className="rounded-3xl border border-line p-6 transition hover:border-fg/20">
-            <p className="text-xs text-mute">{p.category}</p>
-            <p className="mt-2 font-bold leading-7">{p.title}</p>
-          </Link>
-        ))}
-      </div>
-    </article>
+        <section className={styles.articles} aria-labelledby="related-posts">
+          <h2 id="related-posts" className={interior.sectionTitle}>مطالب مرتبط</h2>
+          <div className={styles.related}>
+            {others.map((other) => (
+              <Link key={other.slug} href={`/blog/${other.slug}`} className={interior.panel}>
+                <p>{other.category}</p><strong>{other.title}</strong><ArrowUpLeft size={17} aria-hidden="true" />
+              </Link>
+            ))}
+          </div>
+        </section>
+      </article>
+    </div>
   );
 }
 
 export default function PostPage({ params }: PageProps<"/blog/[slug]">) {
   return (
-    <Suspense fallback={<div className="min-h-svh" />}>
+    <Suspense fallback={<div className={interior.placeholder} role="status" aria-label="در حال بارگذاری مقاله" />}>
       <PostPageContent params={params} />
     </Suspense>
   );

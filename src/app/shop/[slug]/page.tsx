@@ -3,7 +3,7 @@ import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { ProductDetail } from "@/components/shop/ProductDetail";
 import { ProductCard } from "@/components/shop/ProductCard";
-import { SectionTitle } from "@/components/ui/Reveal";
+import interior from "@/components/ui/interior.module.css";
 import { getProduct, PRODUCTS } from "@/lib/products";
 
 export function generateStaticParams() {
@@ -23,19 +23,21 @@ async function ProductPageContent({ params }: Pick<PageProps<"/shop/[slug]">, "p
   const related = PRODUCTS.filter((p) => p.category === product.category && p.slug !== product.slug).slice(0, 4);
 
   return (
-    <>
-      <ProductDetail product={product} />
-      {related.length > 0 && (
-        <section className="mx-auto max-w-7xl px-5 pt-20">
-          <SectionTitle kicker="YOU MAY ALSO LIKE" title="شاید این‌ها را هم بپسندید" />
-          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            {related.map((p) => (
-              <ProductCard key={p.slug} product={p} optical />
-            ))}
-          </div>
-        </section>
-      )}
-    </>
+    <div className={interior.page}>
+      <div className={interior.shell}>
+        <ProductDetail product={product} />
+        {related.length > 0 && (
+          <section className="pt-10 sm:pt-16" aria-labelledby="related-products">
+            <h2 id="related-products" className={interior.sectionTitle}>محصولات مشابه</h2>
+            <div className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-5">
+              {related.map((p) => (
+                <ProductCard key={p.slug} product={p} optical />
+              ))}
+            </div>
+          </section>
+        )}
+      </div>
+    </div>
   );
 }
 

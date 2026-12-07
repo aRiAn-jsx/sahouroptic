@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { Configurator } from "@/components/configurator/Configurator";
+import interior from "@/components/ui/interior.module.css";
 import { decodeConfig } from "@/lib/options";
 
 export const metadata: Metadata = {
@@ -14,8 +15,10 @@ async function ConfiguratorFromParams({ searchParams }: Pick<PageProps<"/configu
 
 export default function ConfiguratorPage({ searchParams }: PageProps<"/configurator">) {
   return (
-    <Suspense fallback={<div className="h-svh" />}>
-      <ConfiguratorFromParams searchParams={searchParams} />
-    </Suspense>
+    <div className={interior.page}>
+      <Suspense fallback={<div className={`${interior.shell} ${interior.placeholder}`} role="status" aria-label="در حال بارگذاری طراح عینک" />}>
+        <ConfiguratorFromParams searchParams={searchParams} />
+      </Suspense>
+    </div>
   );
 }

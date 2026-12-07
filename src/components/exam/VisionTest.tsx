@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { AnimatePresence, motion } from "motion/react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, RotateCcw } from "lucide-react";
 import Link from "next/link";
 import { faNum } from "@/lib/format";
@@ -21,6 +21,7 @@ function TumblingE({ size, dir }: { size: number; dir: Dir }) {
 }
 
 export function VisionTest() {
+  const reducedMotion = useReducedMotion();
   const [level, setLevel] = useState(0);
   const [dir, setDir] = useState<Dir>(0);
   const [misses, setMisses] = useState(0);
@@ -59,10 +60,12 @@ export function VisionTest() {
 
   return (
     <div className="grid overflow-hidden rounded-[2.5rem] border border-line lg:grid-cols-[1.1fr_1fr]">
-      <div className={`relative grid min-h-[380px] place-items-center bg-[#f1ede5] transition-colors ${flash === "ok" ? "bg-[#dff5e8]" : flash === "no" ? "bg-[#f8dfd8]" : ""}`}>
+      <div className={`relative grid min-h-[220px] sm:min-h-[335px] place-items-center bg-[#e2ece1] transition-colors ${flash === "ok" ? "bg-[#dff5e8]" : flash === "no" ? "bg-[#f8dfd8]" : ""}`}>
         {!started ? (
-          <div className="px-8 text-center text-canvas">
-            <TumblingE size={90} dir={0} />
+          <div className="px-8 text-center text-fg">
+            <div className="mx-auto grid size-32 place-items-center rounded-full border border-white bg-white/40 shadow-lg shadow-olive/20">
+              <TumblingE size={76} dir={0} />
+            </div>
             <p className="mt-6 font-bold">حدود ۳ متر از صفحه فاصله بگیرید و یک چشم را بپوشانید.</p>
           </div>
         ) : result === null ? (
@@ -72,13 +75,13 @@ export function VisionTest() {
               initial={{ opacity: 0, scale: 0.6 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0 }}
-              transition={{ duration: 0.2 }}
+              transition={{ duration: reducedMotion ? 0 : 0.2 }}
             >
               <TumblingE size={LEVELS[level]} dir={dir} />
             </motion.div>
           </AnimatePresence>
         ) : (
-          <div className="px-8 text-center text-canvas">
+          <div className="px-8 text-center text-fg">
             <p className="text-sm opacity-60">تخمین دید شما</p>
             <p className="mt-2 text-7xl font-black" dir="ltr">{ACUITY[result]}</p>
           </div>
@@ -86,7 +89,7 @@ export function VisionTest() {
         {started && result === null && (
           <div className="absolute bottom-4 left-0 right-0 flex justify-center gap-1">
             {LEVELS.map((_, i) => (
-              <span key={i} className={`h-1.5 w-6 rounded-full ${i <= level ? "bg-canvas" : "bg-canvas/15"}`} />
+              <span key={i} className={`h-1.5 w-6 rounded-full ${i <= level ? "bg-iris" : "bg-iris/20"}`} />
             ))}
           </div>
         )}
@@ -108,7 +111,7 @@ export function VisionTest() {
             <p className="mb-6 text-sm text-mute">
               مرحله‌ی {faNum(level + 1)} از {faNum(LEVELS.length)} — دهانه‌ی E به کدام سمت است؟
             </p>
-            <div className="mx-auto grid w-56 grid-cols-3 gap-2">
+            <div className="mx-auto grid w-full max-w-56 grid-cols-3 gap-2" dir="ltr">
               {buttons.map(([d, icon, label]) => (
                 <button
                   key={d}

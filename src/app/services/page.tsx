@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowUpLeft, Baby, Contact, Glasses, MonitorSmartphone, ScanEye } from "lucide-react";
-import { PageHero } from "@/components/ui/PageHero";
-import { Reveal, SectionTitle } from "@/components/ui/Reveal";
+import { ArrowDown, ArrowUpLeft, Baby, CalendarDays, Contact, Glasses, MonitorSmartphone, ScanEye } from "lucide-react";
+import { InteriorHeading } from "@/components/ui/InteriorHeading";
 import { VisionTest } from "@/components/exam/VisionTest";
+import interior from "@/components/ui/interior.module.css";
+import glass from "@/components/ui/optical-glass.module.css";
 import { BOOKING, SERVICES, SPECIALIST } from "@/lib/content";
 import { SITE, faNum, toman } from "@/lib/format";
+import styles from "./services.module.css";
 
 export const metadata: Metadata = {
   title: "خدمات بینایی‌سنجی",
@@ -16,55 +18,48 @@ const ICONS = { exam: ScanEye, kids: Baby, lens: Contact, frame: Glasses, screen
 
 export default function ServicesPage() {
   return (
-    <>
-      <PageHero
-        kicker="SERVICES"
-        title={<>خدمات، <span className="prism-text">ویزیت رایگان</span></>}
-        sub={`همه‌ی خدمات توسط ${SPECIALIST.name} انجام می‌شود. ویزیت رایگان است و فقط هزینه‌ی رزرو ${toman(BOOKING.fee)} آنلاین دریافت می‌شود.`}
-      />
+    <div className={interior.page}>
+      <div className={interior.shell}>
+        <InteriorHeading title={<>خدمات <span>بینایی‌سنجی</span></>}
+          description={`ویزیت ${SPECIALIST.name} رایگان است. هزینهٔ رزرو نوبت ${toman(BOOKING.fee)} است.`}
+          art={<ScanEye strokeWidth={1.1} />}>
+          <Link href="/booking" className={interior.primary}>رزرو نوبت <ArrowUpLeft size={17} aria-hidden="true" /></Link>
+          <a href="#vision-test" className={interior.secondary}>تست آنلاین <ArrowDown size={16} aria-hidden="true" /></a>
+        </InteriorHeading>
 
-      <section className="mx-auto max-w-7xl px-5">
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {SERVICES.map((s, i) => {
-            const Icon = ICONS[s.id];
-            return (
-              <Reveal key={s.id} delay={i * 0.05}>
-                <div className="flex h-full flex-col rounded-3xl border border-line bg-panel p-7">
-                  <span className="grid size-12 place-items-center rounded-2xl bg-olive/12">
-                    <Icon className="size-6 text-olive" strokeWidth={1.5} />
-                  </span>
-                  <h2 className="mt-6 text-lg font-black">{s.title}</h2>
-                  <p className="mt-2 flex-1 text-sm leading-7 text-mute">{s.desc}</p>
-                  <div className="mt-6 flex items-center justify-between border-t border-line pt-4 text-sm">
-                    <span>
-                      ویزیت: <b className="text-iris">رایگان</b> · حدود {faNum(s.minutes)} دقیقه
-                    </span>
-                    <Link href={`/booking?service=${s.id}`} className="flex items-center gap-1 font-black">
-                      رزرو <ArrowUpLeft className="size-4" />
+        <section aria-labelledby="service-list">
+          <h2 id="service-list" className={interior.sectionTitle}>انتخاب خدمت</h2>
+          <div className={styles.grid}>
+            {SERVICES.map((service) => {
+              const Icon = ICONS[service.id];
+              return (
+                <article key={service.id} className={`${styles.service} ${glass.glass}`}>
+                  <span className={styles.icon}><Icon size={24} strokeWidth={1.6} aria-hidden="true" /></span>
+                  <h3>{service.title}</h3>
+                  <p>{service.desc}</p>
+                  <div className={styles.serviceFooter}>
+                    <span>حدود {faNum(service.minutes)} دقیقه</span>
+                    <Link href={`/booking?service=${service.id}`} className={interior.secondary} aria-label={`رزرو ${service.title}`}>
+                      رزرو <ArrowUpLeft size={16} aria-hidden="true" />
                     </Link>
                   </div>
-                </div>
-              </Reveal>
-            );
-          })}
-          <Reveal delay={0.3}>
-            <div className="prism-bg flex h-full flex-col justify-between rounded-3xl p-7">
-              <p className="text-2xl font-black leading-snug">ساعات معاینه</p>
-              <p className="mt-3 text-sm leading-7 text-canvas/85">{SITE.hours}<br />{SITE.closed} تعطیل است.</p>
-              <Link href="/booking" className="mt-6 rounded-2xl bg-canvas py-3.5 text-center font-black text-fg">رزرو نوبت</Link>
+                </article>
+              );
+            })}
+            <div className={`${styles.service} ${styles.hours}`}>
+              <CalendarDays size={28} strokeWidth={1.5} aria-hidden="true" />
+              <h3>ساعات معاینه</h3>
+              <p>{SITE.hours}<br />{SITE.closed} تعطیل است.</p>
+              <Link href="/contact" className={styles.visit}>آدرس و مسیر مراجعه <ArrowUpLeft size={16} aria-hidden="true" /></Link>
             </div>
-          </Reveal>
-        </div>
-      </section>
+          </div>
+        </section>
 
-      <section id="vision-test" className="mx-auto max-w-7xl scroll-mt-28 px-5 pt-28">
-        <SectionTitle
-          kicker="ONLINE VISION CHECK"
-          title={<>تست بینایی <span className="prism-text">آنلاین</span></>}
-          sub="یک بررسی سریع با چارت E؛ برای اینکه بدانید وقت معاینه رسیده یا نه."
-        />
-        <VisionTest />
-      </section>
-    </>
+        <section id="vision-test" className={styles.test} aria-labelledby="test-title">
+          <h2 id="test-title" className={interior.sectionTitle}>تست بینایی آنلاین</h2>
+          <VisionTest />
+        </section>
+      </div>
+    </div>
   );
 }

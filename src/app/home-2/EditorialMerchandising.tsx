@@ -8,6 +8,7 @@ import { CATEGORIES, PRODUCTS } from "@/lib/products";
 import { useHydrated, useShop } from "@/lib/store";
 import type { ShowroomProduct } from "@/components/landing/productsData";
 import styles from "./merchandising.module.css";
+import surface from "@/components/ui/light-reflection.module.css";
 
 const categories = [
   { id: "optical", image: "/images/frames/round.webp" },
@@ -46,6 +47,7 @@ function OfferCard({
   return (
     <article className={styles.offerCard} data-tone={tone}>
       <Link href={href} className={styles.offerPhoto} aria-label={`مشاهدهٔ ${product.name}`}>
+        <span className={surface.reflection} aria-hidden="true" />
         <span className={styles.discount}>{faNum(discount)}٪ تخفیف</span>
         <Image src={product.image} alt="" fill sizes="(max-width: 760px) 74vw, (max-width: 1360px) 28vw, 360px" />
       </Link>

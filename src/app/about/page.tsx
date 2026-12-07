@@ -4,6 +4,7 @@ import Link from "next/link";
 import { ArrowUpLeft, BadgeCheck, Clock3, Eye, Glasses, MapPin, SlidersHorizontal, Stethoscope } from "lucide-react";
 import { Reveal } from "@/components/ui/Reveal";
 import interior from "@/components/ui/interior.module.css";
+import surface from "@/components/ui/light-reflection.module.css";
 import { BOOKING, SPECIALIST } from "@/lib/content";
 import { SITE, toman } from "@/lib/format";
 import styles from "./about.module.css";
@@ -37,6 +38,7 @@ export default function AboutPage() {
             </div>
           </div>
           <div className={`${interior.heroArt} ${styles.aboutArt}`}>
+            <span className={`${surface.reflection} ${surface.entrance}`} aria-hidden="true" />
             <Image src="/images/stone-frame-parts.webp" fill sizes="(max-width: 720px) 92vw, 690px" alt="اجزای فریم، دسته‌ها و عدسی عینک" preload />
           </div>
         </section>

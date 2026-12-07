@@ -2,7 +2,7 @@
 
 import dynamic from "next/dynamic";
 import { useEffect, useMemo, useState } from "react";
-import { AnimatePresence, motion } from "motion/react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import {
   Camera,
   Check,
@@ -30,7 +30,11 @@ import {
 } from "@/lib/options";
 import { lensOutline, SHAPE_META, SHAPES, type FrameShape } from "@/lib/shapes";
 import { faNum, toman } from "@/lib/format";
-import { useShop } from "@/lib/store";
+import { useHydrated, useShop } from "@/lib/store";
+import interior from "@/components/ui/interior.module.css";
+import optics from "@/components/ui/optical-stage.module.css";
+import surface from "@/components/ui/light-reflection.module.css";
+import styles from "./configurator.module.css";
 import type { ViewAngle } from "../three/ViewerScene";
 
 const ViewerScene = dynamic(() => import("../three/ViewerScene"), {
@@ -66,11 +70,15 @@ function ShapeIcon({ shape }: { shape: FrameShape }) {
 }
 
 export function Configurator({ initial }: { initial?: GlassesConfig | null }) {
+  const hydrated = useHydrated();
+  const prefersReducedMotion = useReducedMotion();
+  const reducedMotion = hydrated && prefersReducedMotion;
   const [config, setConfig] = useState<GlassesConfig>(initial ?? DEFAULT_CONFIG);
   const [step, setStep] = useState(0);
   const [face, setFace] = useState<string | null>(null);
   const [angle, setAngle] = useState<ViewAngle>("free");
-  const [spin, setSpin] = useState(true);
+  const [spin, setSpin] = useState<boolean | null>(null);
+  const spinning = spin ?? !reducedMotion;
   const [fold, setFold] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
   const add = useShop((s) => s.add);
@@ -136,16 +144,14 @@ export function Configurator({ initial }: { initial?: GlassesConfig | null }) {
   };
 
   return (
-    <div className="relative grid min-h-svh pt-20 lg:h-svh lg:grid-cols-[1fr_440px] lg:overflow-hidden">
+    <div className={`${interior.shell} ${styles.layout}`}>
       {/* ---------------- stage ---------------- */}
-      <div id="config-stage" className="relative h-[52svh] lg:h-auto">
+      <div id="config-stage" className={`${optics.stage} ${styles.viewer}`}>
         <div className="absolute inset-0">
-          <ViewerScene config={config} angle={angle} spin={spin && angle === "free"} fold={fold ? 1 : 0} background="#eef0e6" />
+          <ViewerScene config={config} angle={angle} spin={spinning && angle === "free"} fold={fold ? 1 : 0} />
         </div>
-        <div className="pointer-events-none absolute inset-x-0 top-4 flex justify-center">
-          <div className="font-latin text-[10px] text-canvas/75">DRAG TO ROTATE · 360°</div>
-        </div>
-        <div className="absolute bottom-4 left-1/2 flex -translate-x-1/2 gap-1 rounded-full glass p-1">
+        <span className={`${surface.reflection} ${surface.entrance}`} aria-hidden="true" />
+        <div className={`${optics.controls} absolute bottom-4 left-1/2 -translate-x-1/2`}>
           {(
             [
               ["front", "جلو"],
@@ -157,6 +163,7 @@ export function Configurator({ initial }: { initial?: GlassesConfig | null }) {
             <button
               key={a}
               onClick={() => setAngle(a)}
+              aria-pressed={angle === a}
               className={`rounded-full px-3.5 py-1.5 text-xs transition ${angle === a ? "bg-fg font-bold text-canvas" : "text-mute hover:text-fg"}`}
             >
               {l}
@@ -164,8 +171,8 @@ export function Configurator({ initial }: { initial?: GlassesConfig | null }) {
           ))}
         </div>
         <div className="absolute left-4 top-4 flex flex-col gap-2">
-          <StageBtn label={spin ? "توقف چرخش" : "چرخش خودکار"} onClick={() => setSpin((s) => !s)}>
-            {spin ? <Pause className="size-4" /> : <Play className="size-4" />}
+          <StageBtn label={spinning ? "توقف چرخش" : "چرخش خودکار"} onClick={() => setSpin(!spinning)}>
+            {spinning ? <Pause className="size-4" /> : <Play className="size-4" />}
           </StageBtn>
           <StageBtn label={fold ? "باز کردن دسته‌ها" : "تا کردن دسته‌ها"} onClick={() => setFold((f) => !f)} active={fold}>
             <FoldVertical className="size-4" />
@@ -177,14 +184,14 @@ export function Configurator({ initial }: { initial?: GlassesConfig | null }) {
             <Link2 className="size-4" />
           </StageBtn>
         </div>
-        <div className="pointer-events-none absolute right-6 top-4 hidden lg:block">
-          <p className="font-latin text-[10px] text-canvas/75">SAHOUR STUDIO</p>
-          <h1 className="mt-1 text-2xl font-black text-canvas">طراح سه‌بعدی عینک</h1>
+        <div className={styles.stageTitle}>
+          <h1>طراح سه‌بعدی عینک</h1>
+          <p className={optics.hint}>برای چرخاندن بکشید</p>
         </div>
         <AnimatePresence>
           {toast && (
             <motion.div
-              initial={{ opacity: 0, y: 10 }}
+              initial={reducedMotion ? false : { opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0 }}
               className="absolute bottom-20 left-1/2 -translate-x-1/2 rounded-full bg-fg px-4 py-2 text-sm font-bold text-canvas"
@@ -196,29 +203,30 @@ export function Configurator({ initial }: { initial?: GlassesConfig | null }) {
       </div>
 
       {/* ---------------- panel ---------------- */}
-      <aside className="flex flex-col border-line bg-canvas-2/90 lg:border-r">
-        <div className="flex gap-1 border-b border-line p-3">
+      <aside className={`${styles.panel} ${interior.panel} flex min-w-0 flex-col`} aria-label="تنظیمات عینک">
+        <div className={`${styles.steps} flex gap-1 border-b border-line p-2 sm:p-3`}>
           {STEPS.map((s, i) => (
             <button
               key={s}
               onClick={() => setStep(i)}
+              aria-current={step === i ? "step" : undefined}
               className={`relative flex-1 rounded-xl px-1 py-2.5 text-xs transition ${step === i ? "text-fg" : "text-mute hover:text-fg"}`}
             >
-              {step === i && <motion.span layoutId="cfg-step" className="absolute inset-0 rounded-xl bg-fg/[0.07]" />}
+              {step === i && <motion.span layoutId={reducedMotion ? undefined : "cfg-step"} className="absolute inset-0 rounded-xl bg-fg/[0.07]" />}
               <span className="relative block font-latin text-[9px] opacity-60">0{i + 1}</span>
               <span className="relative font-bold">{s}</span>
             </button>
           ))}
         </div>
 
-        <div className="flex-1 overflow-y-auto p-5">
+        <div className="flex-1 p-3 sm:p-5">
           <AnimatePresence mode="wait">
             <motion.div
               key={step}
-              initial={{ opacity: 0, x: -20 }}
+              initial={reducedMotion ? false : { opacity: 0, x: -20 }}
               animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: 20 }}
-              transition={{ duration: 0.25 }}
+              exit={reducedMotion ? undefined : { opacity: 0, x: 20 }}
+              transition={{ duration: reducedMotion ? 0 : 0.25 }}
             >
               {step === 0 && (
                 <div className="space-y-6">
@@ -358,10 +366,10 @@ export function Configurator({ initial }: { initial?: GlassesConfig | null }) {
         </div>
 
         {/* footer */}
-        <div className="border-t border-line p-4">
+        <div className={`${styles.price} border-t border-line p-4`}>
           <div className="mb-3 flex items-center justify-between">
             <span className="text-sm text-mute">قیمت نهایی</span>
-            <motion.span key={price} initial={{ y: -8, opacity: 0 }} animate={{ y: 0, opacity: 1 }} className="text-xl font-black">
+            <motion.span key={price} initial={reducedMotion ? false : { y: -8, opacity: 0 }} animate={{ y: 0, opacity: 1 }} className="text-xl font-black">
               {toman(price)}
             </motion.span>
           </div>
@@ -415,7 +423,8 @@ function StageBtn({
       onClick={onClick}
       title={label}
       aria-label={label}
-      className={`group relative grid size-10 place-items-center rounded-full glass transition hover:bg-fg/10 ${active ? "text-iris" : "text-fg"}`}
+      aria-pressed={active}
+      className={`group relative grid size-10 place-items-center ${optics.control} transition ${active ? "text-iris" : "text-fg"}`}
     >
       {children}
       <span className="pointer-events-none absolute left-12 whitespace-nowrap rounded-lg bg-fg px-2 py-1 text-[11px] font-bold text-canvas opacity-0 transition group-hover:opacity-100">

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { AnimatePresence, motion } from "motion/react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { CalendarClock, History, MessageSquareText, Repeat2, Search, XCircle } from "lucide-react";
 import { BOOKING, BOOKING_STATUS } from "@/lib/content";
 import {
@@ -17,6 +17,8 @@ import {
 } from "@/lib/bookings";
 import { faNum } from "@/lib/format";
 import { useHydrated } from "@/lib/store";
+import interior from "@/components/ui/interior.module.css";
+import glass from "@/components/ui/optical-glass.module.css";
 import { SlotPicker } from "./SlotPicker";
 
 const TONE = {
@@ -27,6 +29,7 @@ const TONE = {
 };
 
 export function ManageBooking() {
+  const reducedMotion = useReducedMotion();
   const hydrated = useHydrated();
   const bookings = useBookings((s) => s.bookings);
   const find = useBookings((s) => s.find);
@@ -48,24 +51,25 @@ export function ManageBooking() {
   };
 
   return (
-    <div className="grid gap-8 lg:grid-cols-[360px_1fr]">
+    <div className="grid items-start gap-5 lg:grid-cols-[minmax(260px,1fr)_minmax(0,2fr)]">
       <div className="space-y-6">
-        <form onSubmit={lookup} className="space-y-3 rounded-[2rem] border border-line bg-canvas p-6 shadow-sm">
+        <form onSubmit={lookup} className={`${interior.panel} grid gap-3 p-4 sm:p-6`}>
           <p className="flex items-center gap-2 font-black"><Search className="size-4 text-olive" /> پیگیری نوبت</p>
-          <input value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="شماره موبایل" dir="ltr" inputMode="tel" className="field text-right" />
-          <input value={code} onChange={(e) => setCode(e.target.value)} placeholder="کد پیگیری ۶ رقمی" dir="ltr" inputMode="numeric" className="field text-right" />
-          {error && <p className="text-sm text-ember">{error}</p>}
-          <button className="w-full rounded-2xl bg-fg py-3.5 font-black text-canvas">جستجو</button>
+          <label className="grid gap-1 text-sm font-bold">شماره موبایل<input autoComplete="tel" value={phone} onChange={(e) => setPhone(e.target.value)} dir="ltr" inputMode="tel" className="field text-right" /></label>
+          <label className="grid gap-1 text-sm font-bold">کد پیگیری ۶ رقمی<input value={code} onChange={(e) => setCode(e.target.value)} dir="ltr" inputMode="numeric" className="field text-right" /></label>
+          {error && <p className="text-sm text-ember" role="alert">{error}</p>}
+          <button className={interior.primary}>جستجو</button>
         </form>
 
         {mine.length > 0 && (
-          <div className="rounded-[2rem] border border-line bg-panel p-4">
+          <div className={`${interior.panel} p-4`}>
             <p className="px-2 pb-3 text-sm font-bold">نوبت‌های ثبت‌شده در این دستگاه</p>
             <div className="space-y-2">
               {mine.map((b) => (
                 <button
                   key={b.code}
                   onClick={() => setOpenCode(b.code)}
+                  aria-pressed={openCode === b.code}
                   className={`w-full rounded-2xl border p-3 text-right transition ${openCode === b.code ? "border-olive bg-canvas" : "border-transparent hover:bg-canvas"}`}
                 >
                   <span className="flex items-center justify-between">
@@ -86,9 +90,9 @@ export function ManageBooking() {
         {current ? (
           <BookingCard key={current.code} booking={current} />
         ) : (
-          <motion.div key="empty" initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="grid min-h-80 place-items-center rounded-[2rem] border border-dashed border-line p-8 text-center text-mute">
+          <motion.div key="empty" initial={reducedMotion ? false : { opacity: 0 }} animate={{ opacity: 1 }} className={`${interior.empty} ${glass.glass}`}>
             <div>
-              <CalendarClock className="mx-auto mb-4 size-10 text-olive" strokeWidth={1.3} />
+              <CalendarClock className="size-10" strokeWidth={1.3} aria-hidden="true" />
               <p>شماره موبایل و کد پیگیری را وارد کنید یا یکی از نوبت‌ها را انتخاب کنید.</p>
               <Link href="/booking" className="mt-5 inline-block text-fg underline underline-offset-4">رزرو نوبت جدید</Link>
             </div>
@@ -105,6 +109,7 @@ function StatusBadge({ b }: { b: Booking }) {
 }
 
 function BookingCard({ booking }: { booking: Booking }) {
+  const reducedMotion = useReducedMotion();
   const reschedule = useBookings((s) => s.reschedule);
   const cancel = useBookings((s) => s.cancel);
   const [moving, setMoving] = useState(false);
@@ -120,13 +125,13 @@ function BookingCard({ booking }: { booking: Booking }) {
   const doMove = () => {
     if (!date || !time) return setMsg({ ok: false, text: "زمان جدید را انتخاب کنید." });
     const r = reschedule(booking.code, date, time);
-    setMsg(r.ok ? { ok: true, text: "نوبت جابجا شد و پیامک ارسال شد." } : { ok: false, text: r.reason ?? "خطا" });
+    setMsg(r.ok ? { ok: true, text: "نوبت جابه‌جا شد. پیام نمونه در همین صفحه نمایش داده می‌شود." } : { ok: false, text: r.reason ?? "خطا" });
     if (r.ok) setMoving(false);
   };
 
   return (
-    <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="space-y-5">
-      <div className="rounded-[2rem] border border-line bg-panel p-7">
+    <motion.div initial={reducedMotion ? false : { opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={reducedMotion ? undefined : { opacity: 0 }} className="space-y-5">
+      <div className={`${interior.panel} p-4 sm:p-7`}>
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
             <p className="text-sm text-mute">{serviceTitle(booking.service)}</p>
@@ -176,7 +181,7 @@ function BookingCard({ booking }: { booking: Booking }) {
       <AnimatePresence>
         {moving && (
           <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="overflow-hidden">
-            <div className="space-y-5 rounded-[2rem] border border-line bg-canvas p-6">
+            <div className={`${interior.panel} space-y-5 p-4 sm:p-6`}>
               <p className="font-black">زمان جدید را انتخاب کنید</p>
               <SlotPicker date={date} time={time} onChange={(d, t) => { setDate(d); setTime(t); }} exceptCode={booking.code} />
               <button onClick={doMove} className="prism-bg w-full rounded-2xl py-3.5 font-black">ثبت جابجایی</button>
@@ -187,7 +192,7 @@ function BookingCard({ booking }: { booking: Booking }) {
       {msg && <p className={`text-sm ${msg.ok ? "text-iris" : "text-ember"}`}>{msg.text}</p>}
 
       <div className="grid gap-5 md:grid-cols-2">
-        <div className="rounded-[2rem] border border-line bg-canvas p-6">
+        <div className={`${interior.panel} p-4 sm:p-6`}>
           <p className="mb-4 flex items-center gap-2 font-bold"><History className="size-4 text-olive" /> تاریخچه</p>
           <ol className="space-y-4 border-r border-line pr-4">
             {[...booking.history].reverse().map((h, i) => (
@@ -199,10 +204,10 @@ function BookingCard({ booking }: { booking: Booking }) {
             ))}
           </ol>
         </div>
-        <div className="rounded-[2rem] border border-line bg-canvas p-6">
-          <p className="mb-4 flex items-center gap-2 font-bold"><MessageSquareText className="size-4 text-olive" /> پیامک‌ها</p>
+        <div className={`${interior.panel} p-4 sm:p-6`}>
+          <p className="mb-4 flex items-center gap-2 font-bold"><MessageSquareText className="size-4 text-olive" /> پیامک‌های نمونه</p>
           <div className="space-y-2">
-            {booking.sms.length === 0 && <p className="text-sm text-mute">پیامکی ارسال نشده.</p>}
+            {booking.sms.length === 0 && <p className="text-sm text-mute">پیام نمونه‌ای ثبت نشده است.</p>}
             {[...booking.sms].reverse().map((m, i) => (
               <p key={i} className="rounded-2xl rounded-tr-sm bg-olive/10 p-3 text-xs leading-6">{m.text}</p>
             ))}

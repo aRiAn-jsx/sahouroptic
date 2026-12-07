@@ -3,6 +3,7 @@
 import Link from "next/link";
 import dynamic from "next/dynamic";
 import { useState } from "react";
+import { useReducedMotion } from "motion/react";
 import { Check, FoldVertical, Heart, Paintbrush, Ruler, ShieldCheck, ShoppingBag, Truck } from "lucide-react";
 import type { Product } from "@/lib/products";
 import { CATEGORIES, GENDER_FA, SKIN_TYPES } from "@/lib/products";
@@ -10,6 +11,9 @@ import { LENSES, type LensId } from "@/lib/options";
 import { SHAPE_META } from "@/lib/shapes";
 import { faNum, toman } from "@/lib/format";
 import { useHydrated, useShop } from "@/lib/store";
+import interior from "@/components/ui/interior.module.css";
+import optics from "@/components/ui/optical-stage.module.css";
+import surface from "@/components/ui/light-reflection.module.css";
 import { ProductThumb } from "./ProductThumb";
 import type { ViewAngle } from "../three/ViewerScene";
 
@@ -25,6 +29,7 @@ const ViewerScene = dynamic(() => import("../three/ViewerScene"), {
 const OPTICAL_UPGRADES: LensId[] = ["clear", "blue"];
 
 export function ProductDetail({ product }: { product: Product }) {
+  const reducedMotion = useReducedMotion();
   const [angle, setAngle] = useState<ViewAngle>("free");
   const [fold, setFold] = useState(false);
   const [lens, setLens] = useState<LensId>(product.look?.lens ?? "clear");
@@ -50,20 +55,21 @@ export function ProductDetail({ product }: { product: Product }) {
     : "/configurator";
 
   return (
-    <div className="mx-auto grid max-w-7xl gap-10 px-5 pt-28 lg:grid-cols-[1.25fr_1fr]">
+    <div className="grid items-start gap-5 lg:grid-cols-[1.2fr_1fr] lg:gap-8">
       {/* viewer */}
-      <div className="lg:sticky lg:top-24 lg:h-[calc(100svh-8rem)]">
-        <div className="relative h-[55svh] overflow-hidden rounded-[2rem] bg-[#eef0e6] lg:h-full">
+      <div className="min-w-0 lg:sticky lg:top-24">
+        <div className={`${optics.stage} h-[min(50svh,410px)] min-h-64 lg:h-[min(68svh,650px)]`}>
+          <span className={`${surface.reflection} ${surface.entrance}`} aria-hidden="true" />
           {config ? (
-            <ViewerScene config={config} angle={angle} spin={angle === "free"} fold={fold ? 1 : 0} background="#eef0e6" />
+            <ViewerScene config={config} angle={angle} spin={!reducedMotion && angle === "free"} fold={fold ? 1 : 0} />
           ) : (
-            <div className="grid h-full place-items-center bg-preview">
-              <ProductThumb product={product} className="scale-150" />
+            <div className="grid h-full place-items-center">
+              <ProductThumb product={product} className="w-3/4 max-w-96" />
             </div>
           )}
           {config && (
             <>
-              <div className="absolute bottom-4 left-1/2 flex -translate-x-1/2 gap-1 rounded-full bg-canvas/80 p-1 backdrop-blur">
+              <div className={`${optics.controls} absolute bottom-4 left-1/2 -translate-x-1/2`}>
                 {(
                   [
                     ["front", "جلو"],
@@ -75,6 +81,7 @@ export function ProductDetail({ product }: { product: Product }) {
                   <button
                     key={a}
                     onClick={() => setAngle(a)}
+                    aria-pressed={angle === a}
                     className={`rounded-full px-3.5 py-1.5 text-xs transition ${angle === a ? "bg-fg font-bold text-canvas" : "text-mute hover:text-fg"}`}
                   >
                     {l}
@@ -83,19 +90,20 @@ export function ProductDetail({ product }: { product: Product }) {
               </div>
               <button
                 onClick={() => setFold((f) => !f)}
-                className="absolute left-4 top-4 flex items-center gap-2 rounded-full bg-canvas/80 px-3.5 py-2 text-xs backdrop-blur"
+                className={`${optics.control} absolute left-3 top-3 flex items-center gap-2 px-3 text-xs`}
+                aria-pressed={fold}
               >
                 <FoldVertical className="size-4" /> {fold ? "باز کردن دسته‌ها" : "تا کردن دسته‌ها"}
               </button>
-              <span className="font-latin absolute right-5 top-5 text-[10px] text-canvas/75">DRAG TO ROTATE</span>
+              <span className={`${optics.hint} pointer-events-none absolute right-4 top-5 hidden text-xs font-bold sm:block`}>برای چرخاندن بکشید</span>
             </>
           )}
         </div>
       </div>
 
       {/* info */}
-      <div className="pb-10">
-        <nav className="mb-6 flex gap-2 text-xs text-mute">
+      <div className={`${interior.panel} px-4 py-5 sm:p-8`}>
+        <nav className={`${interior.breadcrumb} mb-4`} aria-label="مسیر محصول">
           <Link href="/shop" className="hover:text-fg">فروشگاه</Link> /
           <Link href={`/shop?cat=${product.category}`} className="hover:text-fg">{CATEGORIES[product.category].fa}</Link>
         </nav>
@@ -109,8 +117,8 @@ export function ProductDetail({ product }: { product: Product }) {
           <span className={product.inStock ? "text-mint" : "text-ember"}>{product.inStock ? "موجود در گالری" : "ناموجود"}</span>
         </div>
 
-        <div className="mt-8 flex items-end gap-4">
-          <p className="text-3xl font-black">{toman(price)}</p>
+        <div className="mt-6 flex flex-wrap items-baseline gap-x-3 gap-y-1">
+          <p className="text-2xl font-black sm:text-3xl">{toman(price)}</p>
           {product.oldPrice && <span className="mb-1 rounded-full bg-olive/12 px-2.5 py-1 text-xs font-bold text-iris">قیمت جدید</span>}
           {product.oldPrice && <p className="pb-1 text-mute line-through">{toman(product.oldPrice)}</p>}
         </div>
@@ -125,6 +133,7 @@ export function ProductDetail({ product }: { product: Product }) {
                 <button
                   key={l}
                   onClick={() => setLens(l)}
+                  aria-pressed={lens === l}
                   className={`rounded-2xl border p-4 text-right transition ${lens === l ? "border-fg bg-fg/[0.06]" : "border-line hover:border-fg/20"}`}
                 >
                   <p className="text-sm font-bold">{LENSES[l].fa}</p>
@@ -148,14 +157,15 @@ export function ProductDetail({ product }: { product: Product }) {
                 note: isOptical ? `عدسی ${LENSES[lens].fa}` : undefined,
               })
             }
-            className="prism-bg flex flex-1 items-center justify-center gap-2 rounded-2xl py-4 font-black text-canvas transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-40"
+            className={`${interior.primary} flex-1 disabled:cursor-not-allowed disabled:opacity-60`}
           >
             <ShoppingBag className="size-5" />
-            {product.inStock ? "افزودن به سبد خرید" : "ناموجود — خبرم کن"}
+            {product.inStock ? "افزودن به سبد خرید" : "ناموجود"}
           </button>
           <button
             onClick={() => toggleWish(product.slug)}
             aria-label="علاقه‌مندی"
+            aria-pressed={hydrated && wished}
             className="grid size-14 place-items-center rounded-2xl border border-line transition hover:border-fg/30"
           >
             <Heart className={`size-5 ${hydrated && wished ? "fill-ember text-ember" : ""}`} />
@@ -180,7 +190,7 @@ export function ProductDetail({ product }: { product: Product }) {
                 ["پل بینی", br],
                 ["طول دسته", tl ?? "—"],
               ].map(([k, v]) => (
-                <div key={k} className="rounded-2xl bg-panel p-4">
+                <div key={k} className="min-w-0 rounded-2xl bg-panel p-2 sm:p-4">
                   <p className="text-2xl font-black">{faNum(v)}</p>
                   <p className="mt-1 text-xs text-mute">{k}</p>
                 </div>

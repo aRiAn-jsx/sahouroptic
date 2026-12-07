@@ -6,6 +6,7 @@ import { BookingWizard } from "@/components/booking/BookingWizard";
 import styles from "@/components/booking/booking.module.css";
 import interior from "@/components/ui/interior.module.css";
 import glass from "@/components/ui/optical-glass.module.css";
+import surface from "@/components/ui/light-reflection.module.css";
 import { BOOKING, SERVICES } from "@/lib/content";
 import { SITE, toman } from "@/lib/format";
 
@@ -32,6 +33,7 @@ export default function BookingPage({ searchParams }: PageProps<"/booking">) {
             <Link href="/booking/manage" className={interior.secondary}><Clock3 size={16} aria-hidden="true" /> پیگیری یا جابه‌جایی نوبت</Link>
           </div>
           <div className={`${styles.visitCard} ${glass.glass}`}>
+            <span className={`${surface.reflection} ${surface.entrance}`} aria-hidden="true" />
             <CalendarDays size={27} strokeWidth={1.65} aria-hidden="true" />
             <dl>
               <div><dt>هزینهٔ ویزیت</dt><dd>رایگان</dd></div>

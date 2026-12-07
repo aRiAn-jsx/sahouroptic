@@ -1,29 +1,37 @@
 "use client";
 
 import Link from "next/link";
+import { ArrowUpLeft, Heart } from "lucide-react";
 import { PRODUCTS } from "@/lib/products";
 import { useHydrated, useShop } from "@/lib/store";
 import { ProductCard } from "@/components/shop/ProductCard";
+import { InteriorHeading } from "@/components/ui/InteriorHeading";
+import interior from "@/components/ui/interior.module.css";
+import glass from "@/components/ui/optical-glass.module.css";
 
 export default function WishlistPage() {
   const hydrated = useHydrated();
-  const wishlist = useShop((s) => s.wishlist);
-  const list = hydrated ? PRODUCTS.filter((p) => wishlist.includes(p.slug)) : [];
+  const wishlist = useShop((state) => state.wishlist);
+  const list = hydrated ? PRODUCTS.filter((product) => wishlist.includes(product.slug)) : [];
   return (
-    <div className="mx-auto max-w-7xl px-5 pt-32">
-      <h1 className="text-4xl font-black">علاقه‌مندی‌ها</h1>
-      {hydrated && list.length === 0 ? (
-        <div className="mt-10 grid h-72 place-items-center rounded-3xl border border-dashed border-line text-center text-mute">
-          <div>
-            <p>هنوز چیزی را نپسندیده‌اید. روی ♡ کارت محصولات بزنید.</p>
-            <Link href="/shop" className="mt-6 inline-block rounded-full bg-fg px-6 py-3 font-black text-canvas">رفتن به فروشگاه</Link>
+    <div className={interior.page}>
+      <div className={interior.shell}>
+        <InteriorHeading title="علاقه‌مندی‌ها" art={<Heart strokeWidth={1.2} />} />
+        {!hydrated ? (
+          <div className={interior.placeholder} role="status" aria-label="در حال بارگذاری علاقه‌مندی‌ها" />
+        ) : list.length === 0 ? (
+          <div className={`${interior.empty} ${glass.glass}`}>
+            <div>
+              <p>مدلی ذخیره نشده است. برای ذخیرهٔ عینک، روی قلب کنار آن بزنید.</p>
+              <Link href="/shop" className={interior.primary}>دیدن محصولات <ArrowUpLeft size={17} aria-hidden="true" /></Link>
+            </div>
           </div>
-        </div>
-      ) : (
-        <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-          {list.map((p) => <ProductCard key={p.slug} product={p} />)}
-        </div>
-      )}
+        ) : (
+          <div className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4 lg:gap-5">
+            {list.map((product) => <ProductCard key={product.slug} product={product} optical />)}
+          </div>
+        )}
+      </div>
     </div>
   );
 }

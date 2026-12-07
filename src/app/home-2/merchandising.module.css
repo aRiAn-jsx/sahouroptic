@@ -131,7 +131,8 @@
   inset: 0 0 var(--overhang);
   border: 1px solid #687c6529;
   border-radius: clamp(24px, 4vw, 52px);
-  background: radial-gradient(ellipse at 92% 0%, #e0e6d8 0%, transparent 65%), #bdc9b8;
+  background: linear-gradient(125deg, #fff6 14%, transparent 47%, #fff8 66%, transparent 81%), radial-gradient(ellipse at 92% 0%, #e0e6d8 0%, transparent 65%), #bdc9b8;
+  box-shadow: inset 0 2px 6px #fff7, 0 20px 50px -35px #2c46368f;
   content: "";
 }
 
@@ -165,8 +166,8 @@
   padding: clamp(8px, .9vw, 13px);
   border: 1px solid #e8e7e0;
   border-radius: clamp(24px, 2.8vw, 38px);
-  background: #fff;
-  box-shadow: 0 16px 38px #242b2315;
+  background: linear-gradient(145deg, #fff 25%, #f8faf5 58%, #e0ece0);
+  box-shadow: inset 0 1px 3px #fff, 0 20px 34px -21px #334e3985;
 }
 
 .offerCard[data-tone="warm"] { --photo-light: #eee3d2; --photo-shade: #c6aa8e; }

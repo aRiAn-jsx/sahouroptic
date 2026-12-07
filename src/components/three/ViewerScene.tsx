@@ -1,14 +1,28 @@
 "use client";
 
-import { useRef } from "react";
+import { Component, useRef, type ReactNode } from "react";
+import { useReducedMotion } from "motion/react";
 import * as THREE from "three";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { ContactShadows, Float, PresentationControls } from "@react-three/drei";
 import { Glasses } from "./Glasses";
 import { Studio } from "./Studio";
+import { GlassesSVG } from "../GlassesSVG";
 import type { GlassesConfig } from "@/lib/options";
 
 export type ViewAngle = "front" | "side" | "top" | "free";
+
+class SceneBoundary extends Component<{ children: ReactNode; fallback: ReactNode }, { failed: boolean }> {
+  state = { failed: false };
+
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+
+  render() {
+    return this.state.failed ? this.props.fallback : this.props.children;
+  }
+}
 
 const ANGLES: Record<Exclude<ViewAngle, "free">, [number, number, number]> = {
   front: [0.05, 0, 0],
@@ -61,43 +75,50 @@ export default function ViewerScene({
   fold = 0,
   angle = "free",
   spin = true,
-  background = "#eef0e6",
   shadow = true,
 }: {
   config: GlassesConfig;
   fold?: number;
   angle?: ViewAngle;
   spin?: boolean;
-  background?: string;
   shadow?: boolean;
 }) {
+  const reducedMotion = useReducedMotion();
+  const fallback = (
+    <div className="grid size-full place-content-center justify-items-center gap-3 px-5 text-center" role="status">
+      <GlassesSVG config={config} className="w-full max-w-80" />
+      <p className="text-sm font-bold text-iris">پیش‌نمایش دوبعدی</p>
+    </div>
+  );
   return (
-    <Canvas
-      dpr={[1, 1.75]}
-      camera={{ position: [0, 0.25, 5], fov: 32 }}
-      gl={{ antialias: true, toneMapping: THREE.ACESFilmicToneMapping, preserveDrawingBuffer: true }}
-      onCreated={({ gl }) => {
-        gl.transmissionResolutionScale = 0.5;
-      }}
-    >
-      <color attach="background" args={[background]} />
-      <Studio warm={config.finish === "metal"} />
-      <PresentationControls
-        cursor
-        snap
-        speed={1.4}
-        zoom={1}
-        rotation={[0, 0, 0]}
-        polar={[-0.5, 0.7]}
-        azimuth={[-Infinity, Infinity]}
+    <SceneBoundary fallback={fallback}>
+      <Canvas
+        fallback={fallback}
+        dpr={[1, 1.75]}
+        camera={{ position: [0, 0.25, 5], fov: 32 }}
+        gl={{ alpha: true, antialias: true, toneMapping: THREE.ACESFilmicToneMapping, preserveDrawingBuffer: true }}
+        onCreated={({ gl }) => {
+          gl.transmissionResolutionScale = 0.5;
+        }}
       >
-        <Float speed={1.4} rotationIntensity={0.12} floatIntensity={0.25}>
-          <Model config={config} fold={fold} angle={angle} spin={spin} />
-        </Float>
-      </PresentationControls>
-      {shadow && (
-        <ContactShadows position={[0, -1, 0]} opacity={0.55} scale={7} blur={2.4} far={2.5} color="#000" />
-      )}
-    </Canvas>
+        <Studio warm={config.finish === "metal"} />
+        <PresentationControls
+          cursor
+          snap
+          speed={1.4}
+          zoom={1}
+          rotation={[0, 0, 0]}
+          polar={[-0.5, 0.7]}
+          azimuth={[-Infinity, Infinity]}
+        >
+          <Float enabled={!reducedMotion} speed={1.4} rotationIntensity={0.12} floatIntensity={0.25}>
+            <Model config={config} fold={fold} angle={angle} spin={spin} />
+          </Float>
+        </PresentationControls>
+        {shadow && (
+          <ContactShadows position={[0, -1, 0]} opacity={0.55} scale={7} blur={2.4} far={2.5} color="#000" />
+        )}
+      </Canvas>
+    </SceneBoundary>
   );
 }

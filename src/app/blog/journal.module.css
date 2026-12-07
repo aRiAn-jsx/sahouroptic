@@ -1,0 +1,57 @@
+.hero, .postHero { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: clamp(12px, 2.4vw, 35px); align-items: center; padding: clamp(13px, 2.7vw, 36px); border: 1px solid #87998259; border-radius: clamp(23px, 3.2vw, 42px); background: linear-gradient(132deg, #f8f6ef, #c5d2c2); box-shadow: 0 34px 60px -45px #3a554788; }
+.heroCopy { padding: clamp(10px, 3.7vw, 50px); animation: journal-in 590ms var(--ease) both; }
+.heroCopy h1 { font-size: clamp(2.4rem, 7.3vw, 7rem); font-weight: 900; line-height: 1.05; letter-spacing: -.055em; }
+.heroCopy h1 span { color: #355a46; }
+.heroCopy p { margin-block: 12px 17px; color: #3d5546; font-size: clamp(.85rem, 1.4vw, 1.1rem); }
+.feature { position: relative; display: grid; min-width: 0; min-height: clamp(275px, 33vw, 455px); isolation: isolate; overflow: hidden; align-items: end; border: 1px solid #fff9; border-radius: clamp(16px, 2.5vw, 34px); background: #355146; box-shadow: 0 22px 33px -21px #253f3282; color: #f7fbf6; }
+.feature > .art { position: absolute; z-index: -1; inset: 0; border-radius: inherit; background: radial-gradient(ellipse at 29% 21%, #9fbdab, #426959 49%, #223d33); }
+.feature .artLens { inset: -10% 27% 32% -10%; }
+.feature .secondLens { inset: -7% 3% 45% 51%; }
+.featureCopy { margin: clamp(10px, 1.9vw, 24px); padding: clamp(12px, 2vw, 26px); border: 1px solid #e8f9ea80; border-radius: clamp(15px, 2vw, 26px); background: #203d31d1; backdrop-filter: blur(13px); box-shadow: inset 0 1px 3px #ffffff38; }
+.featureCopy p, .cardCopy > p:first-child, .meta { font-size: .79rem; }
+.featureCopy h2 { margin-block: 7px 12px; font-size: clamp(1.13rem, 2.8vw, 2.52rem); font-weight: 850; line-height: 1.36; }
+.read { display: flex; align-items: center; gap: 7px; font-size: .82rem; font-weight: 780; }
+.read svg { flex: none; transition: transform 230ms var(--ease); }
+:is(.feature, .card):is(:hover, :focus-visible) .read svg { transform: translate(-3px, -2px); }
+.articles { margin-block-start: clamp(30px, 5vw, 70px); scroll-margin-top: 95px; }
+.cards, .related { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(10px, 1.75vw, 23px); }
+.card { display: flex; flex-direction: column; padding: clamp(5px, .75vw, 10px); transition: box-shadow 230ms var(--ease), border-color 230ms ease; }
+.card:hover { border-color: #708d7a; box-shadow: 0 18px 34px -23px #263e338e; }
+.art { position: relative; isolation: isolate; display: grid; min-height: clamp(150px, 17vw, 230px); place-items: center; overflow: hidden; border-radius: clamp(13px, 1.6vw, 22px); background: radial-gradient(ellipse at 25% 35%, #f8faf2, #c7d9c9); }
+.artLens, .secondLens { position: absolute; z-index: -1; inset: 3% 13%; overflow: hidden; border: 1px solid #fbfff1c9; border-radius: 50%; background: linear-gradient(129deg,#fff8, #e8faed22 39%, #6d947e2c 71%, #fffff2ad); box-shadow: inset 2px 3px 4px #fff9, inset -6px -9px 18px #3b654a3b, 0 20px 24px -19px #1c3e2d88; transform: rotate(-20deg); }
+.secondLens { inset: 18% 5% 1% 55%; transform: rotate(17deg); }
+.art svg { width: min(74%, 415px); filter: drop-shadow(0 11px 10px #365b4965); transition: transform 600ms var(--ease); }
+.card:is(:hover, :focus-visible) .art svg { transform: translateY(-3px) scale(1.06); }
+.cardCopy { display: flex; flex: 1; flex-direction: column; gap: 8px; padding: clamp(10px, 2vw, 23px); }
+.cardCopy > p:first-child, .meta { color: #45634e; }
+.cardCopy h3 { font-weight: 850; font-size: clamp(1.03rem, 1.7vw, 1.35rem); line-height: 1.5; }
+.excerpt { color: #45554a; line-height: 1.8; }
+.cardCopy .excerpt { font-size: .89rem; }
+.cardCopy .read { margin-block-start: auto; padding-block-start: 5px; }
+.postHero { align-items: stretch; grid-template-columns: minmax(0, 1.1fr) minmax(0, .8fr); }
+.postHeroCopy { padding: clamp(7px, 2.5vw, 33px); }
+.postHeroCopy .meta { margin-block-start: clamp(16px, 3vw, 31px); }
+.postHeroCopy h1 { margin-block: 8px 11px; font-size: clamp(1.73rem, 4.3vw, 4.55rem); font-weight: 900; letter-spacing: -.038em; line-height: 1.17; }
+.reading { display: grid; max-width: 1110px; grid-template-columns: minmax(180px, 1fr) minmax(0, 3fr); gap: clamp(18px, 4.5vw, 65px); margin: clamp(25px, 5vw, 60px) auto 0; }
+.toc { position: sticky; top: 96px; align-self: start; padding: 18px; }
+.toc h2 { margin-block-end: 8px; font-weight: 850; }
+.toc a { display: block; padding-block: 5px; color: #3f624a; font-size: .88rem; }
+.toc a:hover { text-decoration: underline; }
+.postBody { display: grid; gap: clamp(15px, 2vw, 30px); color: #333f36; font-size: clamp(1rem, 1.35vw, 1.13rem); line-height: 2; }
+.postBody section { scroll-margin-top: 100px; }
+.postBody h2 { font-size: clamp(1.2rem, 2.35vw, 1.85rem); font-weight: 860; }
+.consult { padding: clamp(13px, 2.4vw, 30px); }
+.consult p { margin-block: 5px 13px; }
+.related { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.related a { position: relative; padding: clamp(12px, 2vw, 25px); padding-inline-end: 34px; }
+.related a:hover { border-color: #688773; }
+.related a p { margin-block-end: 4px; color: #526753; font-size: .82rem; }
+.related svg { position: absolute; inset-inline-end: 12px; inset-block-end: 16px; }
+@keyframes journal-in { from { opacity: 0; transform: translateY(14px); } }
+@media (max-width: 720px) {
+  .hero, .postHero, .reading { grid-template-columns: minmax(0, 1fr); }
+  .toc { position: static; }
+  .cards { grid-template-columns: minmax(0, 1fr); }
+  .card { display: grid; grid-template-columns: minmax(85px, .7fr) minmax(0, 1.3fr); }
+}
+@media (prefers-reduced-motion: reduce) { .heroCopy { animation: none; } .read svg, .art svg { transition: none; } :is(.feature, .card):is(:hover, :focus-visible) .read svg, .card:is(:hover, :focus-visible) .art svg { transform: none; } }

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { AnimatePresence, motion } from "motion/react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { Heart, Menu, Search, ShoppingBag, X, CalendarHeart } from "lucide-react";
 import { Logo } from "./Logo";
 import { cartCount, useHydrated, useShop } from "@/lib/store";
@@ -23,12 +23,13 @@ export const NAV = [
 ];
 
 export function Header() {
+  const reducedMotion = useReducedMotion();
   const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
   // the menu belongs to the page it was opened on, so navigating closes it
   const [menuAt, setMenuAt] = useState<string | null>(null);
   const menu = menuAt === pathname;
-  const lightNav = !menu && ["/shop", "/booking", "/booking/manage", "/about", "/contact", "/gallery"].includes(pathname);
+  const lightNav = !menu;
   const [search, setSearch] = useState(false);
   const hydrated = useHydrated();
   const cart = useShop((s) => s.cart);
@@ -160,28 +161,30 @@ export function Header() {
             initial={{ clipPath: "circle(0% at 92% 4%)" }}
             animate={{ clipPath: "circle(150% at 92% 4%)" }}
             exit={{ clipPath: "circle(0% at 92% 4%)" }}
-            transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-            className="fixed inset-0 z-40 flex flex-col justify-center bg-canvas-2 px-8 pt-24 lg:hidden"
+            transition={{ duration: reducedMotion ? 0 : 0.6, ease: [0.22, 1, 0.36, 1] }}
+            className="fixed inset-0 z-40 flex flex-col overflow-y-auto bg-canvas-2 px-6 pb-6 pt-24 lg:hidden"
           >
             <nav aria-label="ناوبری موبایل" className="flex flex-col gap-2">
               {NAV.map((n, i) => (
                 <motion.div
                   key={n.href}
-                  initial={{ opacity: 0, x: 40 }}
+                  initial={reducedMotion ? false : { opacity: 0, x: 40 }}
                   animate={{ opacity: 1, x: 0 }}
-                  transition={{ delay: 0.15 + i * 0.05 }}
+                  transition={{ duration: reducedMotion ? 0 : undefined, delay: reducedMotion ? 0 : 0.15 + i * 0.05 }}
                 >
-                  <Link href={n.href} onClick={() => setMenuAt(null)} className="block py-2 text-3xl font-black">
+                  <Link href={n.href} onClick={() => setMenuAt(null)} className="block py-2 text-xl font-black sm:text-2xl">
                     {n.label}
                   </Link>
                 </motion.div>
               ))}
-              <Link href="/booking/manage" className="py-2 text-xl text-mute">پیگیری و جابجایی نوبت</Link>
-              <Link href="/wishlist" className="py-2 text-xl text-mute">علاقه‌مندی‌ها</Link>
+              <Link href="/blog" onClick={() => setMenuAt(null)} className="py-2 text-xl text-mute">مجلهٔ ساهور</Link>
+              <Link href="/booking/manage" onClick={() => setMenuAt(null)} className="py-2 text-xl text-mute">پیگیری و جابجایی نوبت</Link>
+              <Link href="/wishlist" onClick={() => setMenuAt(null)} className="py-2 text-xl text-mute">علاقه‌مندی‌ها</Link>
             </nav>
             <Link
               href="/booking"
-              className="prism-bg mt-10 rounded-2xl py-4 text-center font-black text-canvas"
+              onClick={() => setMenuAt(null)}
+              className="prism-bg mt-5 shrink-0 rounded-2xl py-4 text-center font-black text-canvas"
             >
               رزرو نوبت معاینه
             </Link>
