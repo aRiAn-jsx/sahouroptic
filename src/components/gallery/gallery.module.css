@@ -1,80 +1,4 @@
-.hero {
-  position: relative;
-  isolation: isolate;
-  display: grid;
-  min-height: clamp(320px, 36vw, 525px);
-  grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr);
-  align-items: center;
-  overflow: hidden;
-  border: 1px solid #6c837767;
-  border-radius: clamp(25px, 3.2vw, 45px);
-  background: radial-gradient(ellipse at 2% 25%, #a8b8a2 2%, #647e6c 29%, transparent 66%), linear-gradient(137deg, #1a2c25 15%, #344d3e 74%, #66816d);
-  box-shadow: 0 42px 71px -50px #263e30b3;
-  color: #faf9f6;
-}
-
-.heroCopy { position: relative; z-index: 3; padding: clamp(25px, 4.7vw, 72px); }
-.heroCopy > * { animation: rise-in 530ms var(--ease) both; }
-.heroCopy > :nth-child(2) { animation-delay: 98ms; }
-.heroCopy > :nth-child(3) { animation-delay: 160ms; }
-.heroCopy h1 {
-  font-size: clamp(2.7rem, 7.1vw, 7.5rem);
-  font-weight: 900;
-  letter-spacing: -.073em;
-  line-height: 1;
-}
-.heroCopy h1 span { color: #deeddd; }
-.heroCopy p { max-width: 32ch; margin-block: 18px 22px; color: #edf4eb; font-size: clamp(.92rem, 1.4vw, 1.13rem); line-height: 1.8; }
-.heroLink {
-  display: inline-flex;
-  min-height: 46px;
-  align-items: center;
-  gap: 10px;
-  justify-content: center;
-  padding-inline: 16px;
-  border: 1px solid #fff9;
-  border-radius: 999px;
-  background: #e8f4e533;
-  backdrop-filter: blur(8px);
-  box-shadow: inset 0 1px 2px #ffffff38;
-  color: #fff;
-  font-size: .85rem;
-  font-weight: 820;
-  transition: background-color 200ms ease;
-}
-.heroLink:is(:hover, :focus-visible) { background: #e8f4e552; }
-.hero :is(a, button):focus-visible { outline-color: #e6f4e5; }
-
-.heroArt { position: relative; height: 100%; min-height: 250px; }
-.heroArt::before {
-  position: absolute;
-  z-index: 0;
-  inset: -10% -12% -38% -9%;
-  background: radial-gradient(ellipse at 47% 47%, #e8efd6c9, #a5bba292 24%, transparent 63%);
-  content: "";
-}
-.heroGlass {
-  position: absolute;
-  z-index: 1;
-  inset: 12% 9% 9% -8%;
-  overflow: hidden;
-  border: 1px solid #f1fae8ad;
-  border-radius: 46% 52% 42% 38% / 65% 58% 44% 34%;
-  background: linear-gradient(130deg, #dce8d986, #e6f3df26 46%, #415a5035 70%, #e7f2dc73);
-  backdrop-filter: blur(11px) saturate(112%);
-  box-shadow: inset 4px 4px 10px #f4ffee83, inset -5px -5px 16px #2c40365c, 0 30px 60px -31px #142b216b;
-  transform: rotate(-17deg);
-  animation: lens-in 820ms var(--ease) both;
-}
-.heroArt > img {
-  z-index: 2;
-  object-fit: contain;
-  padding: clamp(22px, 4vw, 50px) clamp(30px, 5.5vw, 74px) clamp(15px, 2vw, 32px) clamp(10px, 2vw, 28px);
-  filter: drop-shadow(0 26px 19px #1429207b);
-  animation: frame-in 910ms 90ms var(--ease) both;
-}
-
-.albums { margin-block-start: clamp(37px, 6vw, 83px); scroll-margin-top: 96px; }
+.albums { scroll-margin-top: 96px; }
 .albumsHeading { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 21px; margin-block-end: 17px; }
 .albumsHeading h2 { font-size: clamp(1.63rem, 3.75vw, 3.7rem); font-weight: 875; letter-spacing: -.04em; }
 .albumsHeading p { display: flex; align-items: center; gap: 7px; color: #526256; font-size: .83rem; }
@@ -224,23 +148,17 @@
 .dialogImage .frame { width: min(78%, 510px); }
 
 @keyframes rise-in { from { opacity: 0; transform: translateY(13px); } }
-@keyframes lens-in { from { opacity: .2; scale: .88; } }
-@keyframes frame-in { from { opacity: 0; transform: translateY(22px) scale(.96); } }
 
 @media (max-width: 850px) {
   .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .tile:nth-child(6n+1), .tile:nth-child(6n+6) { grid-column: auto; }
 }
 @media (max-width: 760px) {
-  .hero { grid-template-columns: minmax(0, 1fr); }
-  .heroCopy { padding-block-end: 4px; }
-  .heroArt { min-height: clamp(225px, 53vw, 400px); }
-  .heroGlass { inset: -2% 6% 0 -6%; }
   .filters { border-radius: 17px; gap: 3px; }
   .filters button { padding-inline: 9px; font-size: .78rem; min-height: 44px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .heroCopy > *, .heroGlass, .heroArt > img, .tile, .dialogPanel { animation: none; }
-  .heroLink, .tile, .frame, .filters button, .loadMore button { transition: none; }
+  .tile, .dialogPanel { animation: none; }
+  .tile, .frame, .filters button, .loadMore button { transition: none; }
   .tile:is(:hover, :focus-visible) .frame { transform: none; }
 }

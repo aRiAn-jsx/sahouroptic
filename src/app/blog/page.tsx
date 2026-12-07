@@ -24,7 +24,7 @@ export default function BlogPage() {
             <a href="#journal-posts" className={interior.secondary}>مقاله‌ها <ArrowDown size={16} aria-hidden="true" /></a>
           </div>
           <Link href={`/blog/${first.slug}`} className={styles.feature}>
-            <PostArt post={first} />
+            <PostArt post={first} featured />
             <div className={styles.featureCopy}>
               <p>{first.category} · {faNum(first.read)} دقیقه مطالعه</p>
               <h2>{first.title}</h2>

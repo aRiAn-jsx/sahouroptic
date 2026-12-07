@@ -1,13 +1,11 @@
-.hero, .postHero { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: clamp(12px, 2.4vw, 35px); align-items: center; padding: clamp(13px, 2.7vw, 36px); border: 1px solid #87998259; border-radius: clamp(23px, 3.2vw, 42px); background: linear-gradient(132deg, #f8f6ef, #c5d2c2); box-shadow: 0 34px 60px -45px #3a554788; }
+.hero, .postHero { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: clamp(12px, 2.4vw, 35px); align-items: center; padding: clamp(13px, 2.7vw, 36px); border: 1px solid #87998259; border-radius: clamp(23px, 3.2vw, 42px); background: #f0eee7; box-shadow: 0 20px 34px -28px #33362b5c; }
 .heroCopy { padding: clamp(10px, 3.7vw, 50px); animation: journal-in 590ms var(--ease) both; }
 .heroCopy h1 { font-size: clamp(2.4rem, 7.3vw, 7rem); font-weight: 900; line-height: 1.05; letter-spacing: -.055em; }
 .heroCopy h1 span { color: #355a46; }
 .heroCopy p { margin-block: 12px 17px; color: #3d5546; font-size: clamp(.85rem, 1.4vw, 1.1rem); }
-.feature { position: relative; display: grid; min-width: 0; min-height: clamp(275px, 33vw, 455px); isolation: isolate; overflow: hidden; align-items: end; border: 1px solid #fff9; border-radius: clamp(16px, 2.5vw, 34px); background: #355146; box-shadow: 0 22px 33px -21px #253f3282; color: #f7fbf6; }
-.feature > .art { position: absolute; z-index: -1; inset: 0; border-radius: inherit; background: radial-gradient(ellipse at 29% 21%, #9fbdab, #426959 49%, #223d33); }
-.feature .artLens { inset: -10% 27% 32% -10%; }
-.feature .secondLens { inset: -7% 3% 45% 51%; }
-.featureCopy { margin: clamp(10px, 1.9vw, 24px); padding: clamp(12px, 2vw, 26px); border: 1px solid #e8f9ea80; border-radius: clamp(15px, 2vw, 26px); background: #203d31d1; backdrop-filter: blur(13px); box-shadow: inset 0 1px 3px #ffffff38; }
+.feature { display: grid; min-width: 0; overflow: hidden; border: 1px solid #838b7d36; border-radius: clamp(16px, 2.2vw, 28px); background: #faf9f6; color: #23392d; }
+.feature > .art { min-height: clamp(165px, 21vw, 310px); border-radius: 0; }
+.featureCopy { padding: clamp(13px, 2vw, 24px); }
 .featureCopy p, .cardCopy > p:first-child, .meta { font-size: .79rem; }
 .featureCopy h2 { margin-block: 7px 12px; font-size: clamp(1.13rem, 2.8vw, 2.52rem); font-weight: 850; line-height: 1.36; }
 .read { display: flex; align-items: center; gap: 7px; font-size: .82rem; font-weight: 780; }
@@ -17,11 +15,9 @@
 .cards, .related { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(10px, 1.75vw, 23px); }
 .card { display: flex; flex-direction: column; padding: clamp(5px, .75vw, 10px); transition: box-shadow 230ms var(--ease), border-color 230ms ease; }
 .card:hover { border-color: #708d7a; box-shadow: 0 18px 34px -23px #263e338e; }
-.art { position: relative; isolation: isolate; display: grid; min-height: clamp(150px, 17vw, 230px); place-items: center; overflow: hidden; border-radius: clamp(13px, 1.6vw, 22px); background: radial-gradient(ellipse at 25% 35%, #f8faf2, #c7d9c9); }
-.artLens, .secondLens { position: absolute; z-index: -1; inset: 3% 13%; overflow: hidden; border: 1px solid #fbfff1c9; border-radius: 50%; background: linear-gradient(129deg,#fff8, #e8faed22 39%, #6d947e2c 71%, #fffff2ad); box-shadow: inset 2px 3px 4px #fff9, inset -6px -9px 18px #3b654a3b, 0 20px 24px -19px #1c3e2d88; transform: rotate(-20deg); }
-.secondLens { inset: 18% 5% 1% 55%; transform: rotate(17deg); }
-.art svg { width: min(74%, 415px); filter: drop-shadow(0 11px 10px #365b4965); transition: transform 600ms var(--ease); }
-.card:is(:hover, :focus-visible) .art svg { transform: translateY(-3px) scale(1.06); }
+.art { position: relative; min-height: clamp(150px, 17vw, 230px); overflow: hidden; border-radius: clamp(13px, 1.6vw, 22px); background: #e4e6dc; }
+.art img { object-fit: cover; transition: transform 650ms var(--ease); }
+:is(.card, .feature):is(:hover, :focus-visible) .art img { transform: scale(1.035); }
 .cardCopy { display: flex; flex: 1; flex-direction: column; gap: 8px; padding: clamp(10px, 2vw, 23px); }
 .cardCopy > p:first-child, .meta { color: #45634e; }
 .cardCopy h3 { font-weight: 850; font-size: clamp(1.03rem, 1.7vw, 1.35rem); line-height: 1.5; }
@@ -54,4 +50,4 @@
   .cards { grid-template-columns: minmax(0, 1fr); }
   .card { display: grid; grid-template-columns: minmax(85px, .7fr) minmax(0, 1.3fr); }
 }
-@media (prefers-reduced-motion: reduce) { .heroCopy { animation: none; } .read svg, .art svg { transition: none; } :is(.feature, .card):is(:hover, :focus-visible) .read svg, .card:is(:hover, :focus-visible) .art svg { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .heroCopy { animation: none; } .read svg, .art img { transition: none; } :is(.feature, .card):is(:hover, :focus-visible) .read svg, :is(.card, .feature):is(:hover, :focus-visible) .art img { transform: none; } }

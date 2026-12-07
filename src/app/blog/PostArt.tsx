@@ -1,14 +1,24 @@
-import { GlassesSVG } from "@/components/GlassesSVG";
-import surface from "@/components/ui/light-reflection.module.css";
+import Image from "next/image";
 import type { Post } from "@/lib/posts";
 import styles from "./journal.module.css";
 
-export function PostArt({ post }: { post: Post }) {
-  const lenses = post.slug === "contact-lens-guide";
+const COVERS: Record<string, string> = {
+  "contact-lens-guide": "/images/hero/contact-lens.webp",
+  "frame-for-face-shape": "/images/hero/frame-guide.webp",
+  "blue-light-truth": "/images/hero/blue-light.webp",
+  "kids-first-glasses": "/images/hero/kids.webp",
+};
+
+export function PostArt({ post, featured = false }: { post: Post; featured?: boolean }) {
   return (
-    <div className={styles.art} data-lenses={lenses || undefined} aria-hidden="true">
-      <span className={styles.artLens}><span className={surface.reflection} /></span>
-      {lenses ? <span className={styles.secondLens} /> : <GlassesSVG config={post.look} />}
+    <div className={styles.art}>
+      <Image
+        src={COVERS[post.slug] ?? COVERS["frame-for-face-shape"]}
+        alt=""
+        fill
+        sizes={featured ? "(max-width: 720px) 90vw, 710px" : "(max-width: 720px) 35vw, 430px"}
+        fetchPriority={featured ? "high" : undefined}
+      />
     </div>
   );
 }

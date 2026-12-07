@@ -35,7 +35,7 @@ async function PostPageContent({ params }: Pick<PageProps<"/blog/[slug]">, "para
             <h1>{post.title}</h1>
             <p className={styles.excerpt}>{post.excerpt}</p>
           </div>
-          <PostArt post={post} />
+          <PostArt post={post} featured />
         </header>
         <div className={styles.reading}>
           <nav className={`${styles.toc} ${interior.panel}`} aria-label="فهرست مقاله">

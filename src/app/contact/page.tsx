@@ -1,11 +1,10 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
 import { ArrowDown, ArrowUpLeft, CalendarDays, Clock3, MapPin, MessageCircle, Phone, Send, Smartphone } from "lucide-react";
 import { Faq } from "@/components/ui/Faq";
 import interior from "@/components/ui/interior.module.css";
 import glass from "@/components/ui/optical-glass.module.css";
-import surface from "@/components/ui/light-reflection.module.css";
+import { InteriorHeading } from "@/components/ui/InteriorHeading";
 import { SITE } from "@/lib/format";
 import styles from "./contact.module.css";
 
@@ -32,27 +31,20 @@ export default function ContactPage() {
   return (
     <div className={interior.page}>
       <div className={interior.shell}>
-        <section className={styles.hero} aria-labelledby="contact-title">
-          <div className={styles.heroCopy}>
-            <p className={styles.locationLabel}><MapPin size={16} aria-hidden="true" /> عینک ساهور، مشهد</p>
-            <h1 id="contact-title">تماس <span>با ما</span></h1>
-            <p className={styles.lead}>برای انتخاب عینک، هماهنگی معاینه یا پیگیری سفارش، با ساهور در ارتباط باشید.</p>
-            <div className={styles.actions}>
-              <a href={SITE.phoneHref} className={interior.primary}><Phone size={17} aria-hidden="true" /> تماس با ساهور</a>
-              <a href="#contact-channels" className={interior.secondary}>راه‌های ارتباطی <ArrowDown size={16} aria-hidden="true" /></a>
-            </div>
+        <InteriorHeading title={<>تماس <span>با ما</span></>}
+          description="برای انتخاب عینک، هماهنگی معاینه یا پیگیری سفارش، با ساهور در ارتباط باشید."
+          photo="/images/hero/contact.webp">
+          <a href={SITE.phoneHref} className={interior.primary}><Phone size={17} aria-hidden="true" /> تماس با ساهور</a>
+          <a href="#contact-channels" className={interior.secondary}>راه‌های ارتباطی <ArrowDown size={16} aria-hidden="true" /></a>
+        </InteriorHeading>
+
+        <section className={`${interior.panel} ${styles.visit}`} aria-labelledby="visit-title">
+          <div>
+            <h2 id="visit-title"><MapPin size={19} aria-hidden="true" /> مراجعه به ساهور</h2>
+            <address>{SITE.address}</address>
           </div>
-          <div className={styles.visit}>
-            <Image src="/images/mint-wall.webp" alt="" fill sizes="(max-width: 760px) 90vw, 680px" className={styles.visitArt} />
-            <div className={styles.orbit} aria-hidden="true"><MapPin size={32} strokeWidth={1.5} /></div>
-            <div className={styles.visitGlass}>
-              <span className={`${surface.reflection} ${surface.entrance}`} aria-hidden="true" />
-              <h2>مراجعه به ساهور</h2>
-              <address>{SITE.address}</address>
-              <p className={styles.hours}><Clock3 size={16} aria-hidden="true" /><span>{SITE.hours}<small>{SITE.closed} تعطیل</small></span></p>
-              <a href={SITE.neshan} target="_blank" rel="noopener" className={styles.mapLink}>مسیریابی در نشان <ArrowUpLeft size={17} aria-hidden="true" /></a>
-            </div>
-          </div>
+          <p className={styles.hours}><Clock3 size={16} aria-hidden="true" /><span>{SITE.hours}<small>{SITE.closed} تعطیل</small></span></p>
+          <a href={SITE.neshan} target="_blank" rel="noopener" className={interior.secondary}>مسیریابی در نشان <ArrowUpLeft size={17} aria-hidden="true" /></a>
         </section>
 
         <section id="contact-channels" className={styles.channels} aria-labelledby="channels-title">

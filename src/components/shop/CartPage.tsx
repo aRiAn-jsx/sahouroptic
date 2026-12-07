@@ -2,12 +2,11 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { CheckCircle2, Minus, Plus, ShoppingBag, Trash2, Upload } from "lucide-react";
+import { Minus, Plus, Trash2, Upload } from "lucide-react";
 import { cartTotal, useHydrated, useShop } from "@/lib/store";
 import { faNum, toman } from "@/lib/format";
 import { InteriorHeading } from "@/components/ui/InteriorHeading";
 import interior from "@/components/ui/interior.module.css";
-import glass from "@/components/ui/optical-glass.module.css";
 import { CartItemThumb } from "./CartDrawer";
 import styles from "./checkout.module.css";
 
@@ -19,6 +18,7 @@ export function CartPage() {
   const [rx, setRx] = useState<string | null>(null);
   const [error, setError] = useState("");
   const total = cartTotal(cart);
+  const empty = hydrated && cart.length === 0 && !placed;
   const set = (key: keyof typeof form) => (event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
     setForm((fields) => ({ ...fields, [key]: event.target.value }));
 
@@ -37,27 +37,24 @@ export function CartPage() {
   return (
     <div className={interior.page}>
       <div className={interior.shell}>
-        <InteriorHeading title={placed ? "درخواست آزمایشی ثبت شد" : "سبد خرید"} art={placed ? <CheckCircle2 strokeWidth={1.2} /> : <ShoppingBag strokeWidth={1.2} />}>
+        <InteriorHeading title={placed ? "درخواست آزمایشی ثبت شد" : "سبد خرید"}
+          description={empty ? "سبد خرید شما خالی است." : undefined} photo="/images/hero/cart.webp">
           {placed && <Link href="/shop" className={interior.primary}>ادامهٔ خرید</Link>}
+          {empty && (
+            <>
+              <Link href="/shop" className={interior.primary}>فروشگاه</Link>
+              <Link href="/configurator" className={interior.secondary}>طراحی سه‌بعدی</Link>
+            </>
+          )}
         </InteriorHeading>
         {placed ? (
-          <div className={`${interior.empty} ${glass.glass}`} role="status">
-            <div><p>کد پیگیری آزمایشی <strong dir="ltr">{placed}</strong></p><p>در این نسخه اطلاعات و نسخهٔ انتخاب‌شده به فروشگاه ارسال نمی‌شود.</p></div>
+          <div className={`${interior.panel} ${styles.confirmation}`} role="status">
+            <p>کد پیگیری آزمایشی <strong dir="ltr">{placed}</strong></p>
+            <p>در این نسخه اطلاعات و نسخهٔ انتخاب‌شده به فروشگاه ارسال نمی‌شود.</p>
           </div>
         ) : !hydrated ? (
-          <div className={interior.placeholder} role="status" aria-label="در حال بارگذاری سبد خرید" />
-        ) : cart.length === 0 ? (
-          <div className={`${interior.empty} ${glass.glass}`}>
-            <div>
-              <ShoppingBag size={36} strokeWidth={1.4} aria-hidden="true" />
-              <p>سبد خرید شما خالی است.</p>
-              <div className={interior.heroLinks}>
-                <Link href="/shop" className={interior.primary}>فروشگاه</Link>
-                <Link href="/configurator" className={interior.secondary}>طراحی سه‌بعدی</Link>
-              </div>
-            </div>
-          </div>
-        ) : (
+          <p className="sr-only" role="status">در حال بارگذاری سبد خرید</p>
+        ) : cart.length > 0 ? (
           <div className={styles.checkout}>
             <section aria-labelledby="cart-items">
               <h2 id="cart-items" className={interior.sectionTitle}>کالاهای سبد</h2>
@@ -106,7 +103,7 @@ export function CartPage() {
               <p className={styles.demo}>در این نسخه اطلاعات فقط در مرورگر پردازش می‌شود. پرداخت و ارسال سفارش آزمایشی‌اند.</p>
             </form>
           </div>
-        )}
+        ) : null}
       </div>
     </div>
   );

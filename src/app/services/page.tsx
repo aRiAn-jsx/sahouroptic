@@ -22,7 +22,7 @@ export default function ServicesPage() {
       <div className={interior.shell}>
         <InteriorHeading title={<>خدمات <span>بینایی‌سنجی</span></>}
           description={`ویزیت ${SPECIALIST.name} رایگان است. هزینهٔ رزرو نوبت ${toman(BOOKING.fee)} است.`}
-          art={<ScanEye strokeWidth={1.1} />}>
+          photo="/images/hero/services.webp">
           <Link href="/booking" className={interior.primary}>رزرو نوبت <ArrowUpLeft size={17} aria-hidden="true" /></Link>
           <a href="#vision-test" className={interior.secondary}>تست آنلاین <ArrowDown size={16} aria-hidden="true" /></a>
         </InteriorHeading>

@@ -1,63 +1,9 @@
-.intro {
-  position: relative;
-  display: grid;
-  grid-template-columns: minmax(0, 1.6fr) minmax(234px, .7fr);
-  align-items: center;
-  gap: 24px;
-  overflow: hidden;
-  isolation: isolate;
-  min-height: 280px;
-  padding: clamp(22px, 4vw, 58px);
-  margin-bottom: clamp(21px, 3.1vw, 44px);
-  border: 1px solid #64836a3d;
-  border-radius: clamp(21px, 3vw, 42px);
-  background: radial-gradient(ellipse at 0% 10%, #cfdbc8, transparent 65%), #909c8b;
-}
-
-.intro::before {
-  position: absolute;
-  z-index: -1;
-  width: clamp(250px, 41vw, 620px);
-  aspect-ratio: 1;
-  inset-inline-end: -10%;
-  bottom: -90%;
-  border: 1px solid #ffffffa8;
-  border-radius: 50%;
-  box-shadow: 0 0 0 20px #ffffff14, 0 0 0 46px #ffffff1c, 0 0 0 80px #ffffff12;
-  animation: lens-in 780ms cubic-bezier(.22,1,.36,1) both;
-  content: "";
-}
-
-.introCopy, .visitCard { animation: rise 470ms cubic-bezier(.22,1,.36,1) both; }
-.visitCard { animation-delay: 100ms; }
-.introCopy h1 { margin: 7px 0 10px; color: #1b1b19; font-size: clamp(2.45rem, 6vw, 5.5rem); font-weight: 880; line-height: 1.17; }
-.introCopy p { display: flex; align-items: center; gap: 6px; color: #24352b; font-size: .95rem; line-height: 1.8; }
-.introCopy a { margin-top: 15px; }
-.visitCard {
-  --glass-ring-width: 90%;
-  --glass-ring-bottom: -38%;
-  position: relative;
-  padding: clamp(17px, 2.4vw, 30px);
-  border: 1px solid #ffffffda;
-  border-radius: 22px;
-  background: linear-gradient(143deg, #f8f6efdb, #e1ebdfb0);
-  box-shadow: 0 17px 30px -20px #273c2c8f;
-}
-.visitCard > svg {
-  box-sizing: content-box;
-  padding: 9px;
-  border: 1px solid #ffffffd9;
-  border-radius: 13px;
-  background: #f9fcf7b3;
-  color: #365942;
-  box-shadow: 0 6px 12px -8px #2c423775;
-}
-.visitCard dl { display: grid; gap: 10px; margin-top: 14px; }
-.visitCard dl > div { display: flex; justify-content: space-between; gap: 9px; font-size: .89rem; }
-.visitCard dd { font-weight: 840; }
-.visitCard p { margin: 12px 0 0; padding-top: 11px; border-top: 1px solid #64735d38; color: #455348; font-size: .79rem; }
-@keyframes lens-in { from { opacity: 0; scale: .84; } }
-@keyframes rise { from { opacity: 0; transform: translateY(15px); } }
+.bookingFacts { flex-basis: 100%; }
+.bookingFacts dl { display: flex; flex-wrap: wrap; gap: 7px clamp(14px, 2.4vw, 29px); }
+.bookingFacts dl > div { display: grid; gap: 3px; }
+.bookingFacts dt { color: #536457; font-size: .79rem; }
+.bookingFacts dd { color: #345441; font-weight: 850; }
+.bookingFacts p { margin-block-start: 7px; color: #536457; font-size: .78rem; }
 
 .wizard { display: grid; gap: clamp(13px, 2vw, 27px); grid-template-columns: minmax(0, 1fr) minmax(240px, 285px); }
 .formPanel, .summary { min-width: 0; border: 1px solid var(--color-line); border-radius: clamp(19px, 2.2vw, 30px); background: #fff; padding: clamp(14px, 3.2vw, 38px); }
@@ -136,12 +82,10 @@
 }
 
 @media (max-width: 620px) {
-  .intro { grid-template-columns: 1fr; }
   .steps button { flex-direction: column; align-items: center; gap: 4px; font-size: .75rem; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .intro::before, .introCopy, .visitCard { animation: none; }
   .service, .serviceTop > svg { transition: none; }
   .service:is(:hover, :focus-visible),
   .service:is(:hover, :focus-visible) .serviceTop > svg { transform: none; }

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowUpLeft, CalendarClock } from "lucide-react";
+import { ArrowUpLeft } from "lucide-react";
 import { InteriorHeading } from "@/components/ui/InteriorHeading";
 import { ManageBooking } from "@/components/booking/ManageBooking";
 import styles from "@/components/ui/interior.module.css";
@@ -16,7 +16,7 @@ export default function ManagePage() {
       <div className={styles.shell}>
         <InteriorHeading title="پیگیری نوبت"
           description="با شماره موبایل و کد پیگیری، نوبت ثبت‌شده در این دستگاه را پیدا کنید."
-          art={<CalendarClock strokeWidth={1.2} />}>
+          photo="/images/hero/booking-manage.webp">
           <Link href="/booking" className={styles.secondary}>رزرو نوبت جدید <ArrowUpLeft size={16} aria-hidden="true" /></Link>
         </InteriorHeading>
         <ManageBooking />

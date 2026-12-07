@@ -25,3 +25,6 @@
 .demo { color: #576558; font-size: .76rem; line-height: 1.65; }
 @media (max-width: 920px) { .checkout { grid-template-columns: minmax(0, 1fr); } .form { position: static; } }
 @media (max-width: 650px) { .item { grid-template-columns: 67px minmax(0, 1fr); } .controls { grid-column: 2; justify-content: space-between; } }
+
+.confirmation { display: grid; gap: 5px; padding: clamp(15px, 2vw, 24px); color: #405347; }
+.confirmation strong { color: #264331; }
