@@ -260,20 +260,16 @@
   .offers { --offer-columns: 2; }
 }
 
-@media (min-width: 760px) {
+@media (min-width: 900px) {
   .offers { --offer-columns: 3; }
 }
 
-@media (min-width: 980px) {
-  .offers { --offer-columns: 4; }
-}
-
 @media (min-width: 1180px) {
-  .offers { --offer-columns: 5; }
+  .offers { --offer-columns: 4; }
   .offerGrid {
     --product-card-shadow: initial;
     --product-card-hover-shadow: initial;
-    overflow: visible;
+    padding: 8px 4px var(--offer-track-bottom);
   }
 }
 

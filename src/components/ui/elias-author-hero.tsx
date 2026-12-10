@@ -149,6 +149,8 @@ export interface EliasProps {
   splash?: Partial< EliasSplash >
   /** Forces reduced motion on or off; by default the visitor's prefers-reduced-motion setting is used */
   reducedMotion?: boolean
+  /** Hide Elias's internal navbar when a global site header is rendered above */
+  hideNavbar?: boolean
   /** Extra classes for the outer wrapper */
   className?: string
 }
@@ -202,6 +204,7 @@ interface EliasContextValue {
   MOTION: EliasMotion
   SPLASH: EliasSplash
   REDUCED: boolean | undefined
+  HIDE_NAVBAR: boolean
 }
 
 const EMPTY_LETTER: EliasLetter = { eyebrow: '', greeting: '', stamp: '', postmark: '', seal: '', sealing: '', messages: [], counter: '' }
@@ -1596,7 +1599,7 @@ const SPOT_SPRING = { stiffness: 380, damping: 36, mass: 0.6 }
  */
 const HeroSection = () => {
   // Context
-  const { BOOKS, IMAGES, LETTER: letter, MOTION, NAME, REDUCED } = useElias()
+  const { BOOKS, HIDE_NAVBAR, IMAGES, LETTER: letter, MOTION, NAME, REDUCED } = useElias()
 
   // States
   const [opened, setOpened] = useState(false)
@@ -1733,7 +1736,7 @@ const HeroSection = () => {
       {!prefersReduced && <InkSplash onOpen={handleSplashOpen} />}
 
       <IntroContext.Provider value={started}>
-        <HeroNavbar />
+        {HIDE_NAVBAR ? <div style={{ height: 'var(--ea-nav-h)' }} aria-hidden='true' /> : <HeroNavbar />}
 
         <div className='ea-wrap ea-stage'>
           <m.div ref={canvasRef} className='ea-canvas' style={spotStyle}>
@@ -1831,8 +1834,8 @@ const BLOCK_CSS = `/* Theme tokens of the block (its @theme), scoped to the comp
   --color-ea-paper: #efe9df;
 
   --font-ea-display: 'Inter', ui-sans-serif, system-ui, sans-serif;
-  --font-ea-sans: 'Figtree', var(--font-vazir), ui-sans-serif, system-ui, sans-serif;
-  --font-ea-mono: 'IBM Plex Mono', var(--font-vazir), ui-monospace, 'Courier New', monospace;
+  --font-ea-sans: 'Figtree', 'Hasti', var(--font-vazir), ui-sans-serif, system-ui, sans-serif;
+  --font-ea-mono: 'IBM Plex Mono', 'Hasti', var(--font-vazir), ui-monospace, 'Courier New', monospace;
 }
 
 .ea-hero .ea-cta {
@@ -3292,6 +3295,7 @@ const Elias = ({
   motion,
   splash,
   reducedMotion,
+  hideNavbar = false,
   className
 }: EliasProps) => {
   const value: EliasContextValue = {
@@ -3316,7 +3320,8 @@ const Elias = ({
       cursor: { ...DEFAULT_MOTION.cursor, ...motion?.cursor }
     },
     SPLASH: { ...DEFAULT_SPLASH, ...splash },
-    REDUCED: reducedMotion
+    REDUCED: reducedMotion,
+    HIDE_NAVBAR: hideNavbar
   }
 
   return (

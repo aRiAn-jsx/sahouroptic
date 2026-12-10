@@ -11,7 +11,7 @@ export const metadata: Metadata = { title: "خانه دو" };
 
 export default function HomeTwo() {
   const products = getShowroomProducts().map((product) =>
-    product.slug === "zeiss-titanium-round"
+    product.slug === "lindberg-air-titanium-morten"
       ? { ...product, image: "/images/frames/round.webp", shape: "گرد" }
       : product,
   );
@@ -19,6 +19,7 @@ export default function HomeTwo() {
   return (
     <>
       <Elias
+        hideNavbar
         className={styles.hero}
         brand={{ name: "عینک ساهور — صفحهٔ اصلی", href: "/", mark: <LogoMark className="h-auto w-24 md:w-28" /> }}
         name={{ first: "Sahour", last: "Optic" }}

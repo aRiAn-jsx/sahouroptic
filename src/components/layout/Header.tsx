@@ -4,53 +4,45 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { Heart, Menu, Search, ShoppingBag, X, CalendarHeart } from "lucide-react";
-import { Logo } from "./Logo";
+import { CalendarCheck2, Heart, Menu, Search, ShoppingBag, X } from "lucide-react";
+import { LogoMark } from "./Logo";
+import { SearchOverlay } from "./SearchOverlay";
+import { HEADER_NAV, MOBILE_UTILITY_NAV, isRouteActive } from "@/lib/navigation";
 import { cartCount, useHydrated, useShop } from "@/lib/store";
 import { faNum } from "@/lib/format";
-import { SearchOverlay } from "./SearchOverlay";
-import interior from "@/components/ui/interior.module.css";
+import styles from "./header.module.css";
 
-export const NAV = [
-  { href: "/", label: "خانه" },
-  { href: "/home-2", label: "خانه دو" },
-  { href: "/services", label: "خدمات" },
-  { href: "/gallery", label: "گالری" },
-  { href: "/shop", label: "فروشگاه" },
-  { href: "/configurator", label: "طراحی عینک", badge: "3D" },
-  { href: "/about", label: "معرفی متخصص" },
-  { href: "/contact", label: "تماس" },
-];
+export const NAV = HEADER_NAV;
 
 export function Header() {
   const reducedMotion = useReducedMotion();
   const pathname = usePathname();
+  const isLanding = pathname === "/";
   const [scrolled, setScrolled] = useState(false);
-  // the menu belongs to the page it was opened on, so navigating closes it
   const [menuAt, setMenuAt] = useState<string | null>(null);
-  const menu = menuAt === pathname;
-  const lightNav = !menu;
-  const [search, setSearch] = useState(false);
+  const menuOpen = menuAt === pathname;
+  const [searchOpen, setSearchOpen] = useState(false);
+
   const hydrated = useHydrated();
   const cart = useShop((s) => s.cart);
   const wishlist = useShop((s) => s.wishlist);
   const setCartOpen = useShop((s) => s.setCartOpen);
 
   useEffect(() => {
-    const on = () => setScrolled(window.scrollY > 24);
-    on();
-    window.addEventListener("scroll", on, { passive: true });
-    return () => window.removeEventListener("scroll", on);
+    const onScroll = () => setScrolled(window.scrollY > 24);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
   useEffect(() => {
-    if (!menu) return;
+    if (!menuOpen) return;
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     const onKey = (event: KeyboardEvent) => {
       if (event.key === "Escape") setMenuAt(null);
     };
-    const desktop = window.matchMedia("(min-width: 1024px)");
+    const desktop = window.matchMedia("(min-width: 1120px)");
     const onResize = (event: MediaQueryListEvent) => {
       if (event.matches) setMenuAt(null);
     };
@@ -61,175 +53,197 @@ export function Header() {
       window.removeEventListener("keydown", onKey);
       desktop.removeEventListener("change", onResize);
     };
-  }, [menu]);
+  }, [menuOpen]);
 
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
-        e.preventDefault();
-        setSearch(true);
+    const onKey = (event: KeyboardEvent) => {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
+        event.preventDefault();
+        setMenuAt(null);
+        setSearchOpen(true);
       }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
-  const count = hydrated ? cartCount(cart) : 0;
-  const wishCount = hydrated ? wishlist.length : 0;
+  const cartQty = hydrated ? cartCount(cart) : 0;
+  const wishQty = hydrated ? wishlist.length : 0;
 
-  if (pathname === "/" || pathname === "/home-2") return null;
+  const openSearch = () => {
+    setMenuAt(null);
+    setSearchOpen(true);
+  };
 
-  return (
+  const openCart = () => {
+    setMenuAt(null);
+    setCartOpen(true);
+  };
+
+  const barContent = (
     <>
-      <header
-        className="fixed inset-x-0 top-0 z-50 px-3 pt-3 sm:px-5"
-        data-scrolled={scrolled || menu || undefined}
+      <Link
+        href="/"
+        className={styles.brandLink}
+        aria-label="عینک ساهور — صفحهٔ اصلی"
+        onClick={() => setMenuAt(null)}
       >
-        <div
-          className={`mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 rounded-2xl px-4 transition-all duration-500 ${
-            lightNav ? interior.lightNav : scrolled || menu ? "glass shadow-2xl shadow-black/40" : "bg-transparent"
-          }`}
-        >
-          <Logo />
+        <LogoMark className={styles.brandMark} />
+      </Link>
 
-          <nav aria-label="ناوبری اصلی" className="hidden items-center gap-1 lg:flex">
-            {NAV.map((n) => {
-              const active = n.href === "/" ? pathname === "/" : pathname.startsWith(n.href);
-              return (
+      <nav aria-label="ناوبری اصلی" className={styles.centerNav}>
+        <ul className={styles.navList}>
+          {HEADER_NAV.map((item) => {
+            const active = isRouteActive(pathname, item.href, Boolean(item.exact));
+            return (
+              <li key={item.href}>
                 <Link
-                  key={n.href}
-                  href={n.href}
+                  href={item.href}
                   aria-current={active ? "page" : undefined}
-                  className={`relative rounded-full px-3.5 py-2 text-sm transition-colors ${
-                    active ? "text-fg" : "text-mute hover:text-fg"
-                  }`}
+                  className={styles.navLink}
+                  onClick={() => setMenuAt(null)}
                 >
+                  {item.label}
                   {active && (
                     <motion.span
-                      layoutId="nav-pill"
-                      className="absolute inset-0 rounded-full bg-fg/[0.07]"
-                      transition={{ type: "spring", stiffness: 380, damping: 32 }}
+                      layoutId={reducedMotion ? undefined : "sahour-nav-line"}
+                      className={styles.navIndicator}
+                      transition={{ type: "spring", stiffness: 420, damping: 34 }}
                     />
                   )}
-                  <span className="relative flex items-center gap-1.5">
-                    {n.label}
-                    {n.badge && (
-                      <span className="prism-bg rounded px-1 text-[9px] font-black text-canvas">{n.badge}</span>
-                    )}
-                  </span>
                 </Link>
-              );
-            })}
-          </nav>
+              </li>
+            );
+          })}
+        </ul>
+      </nav>
 
-          <div className="flex items-center gap-1">
-            <IconBtn label="جستجو" onClick={() => setSearch(true)}>
-              <Search className="size-[18px]" />
-            </IconBtn>
-            <Link href="/wishlist" aria-label="علاقه‌مندی‌ها" className="relative hidden rounded-full p-2.5 text-mute transition hover:bg-fg/5 hover:text-fg sm:block">
-              <Heart className="size-[18px]" />
-              {wishCount > 0 && <Badge n={wishCount} />}
-            </Link>
-            <IconBtn label="سبد خرید" onClick={() => setCartOpen(true)}>
-              <ShoppingBag className="size-[18px]" />
-              {count > 0 && <Badge n={count} />}
-            </IconBtn>
-            <Link
-              href="/booking"
-              className="mr-1 hidden items-center gap-2 rounded-full bg-fg px-4 py-2 text-sm font-bold text-canvas transition hover:scale-[1.03] md:flex"
-            >
-              <CalendarHeart className="size-4" />
-              رزرو نوبت
-            </Link>
-            <IconBtn
-              label={menu ? "بستن منو" : "منو"}
-              onClick={() => setMenuAt(menu ? null : pathname)}
-              className="lg:hidden"
-              expanded={menu}
-              controls="site-mobile-navigation"
-            >
-              {menu ? <X className="size-5" /> : <Menu className="size-5" />}
-            </IconBtn>
-          </div>
-        </div>
-      </header>
+      <div className={styles.actions}>
+        <button type="button" className={styles.iconBtn} aria-label="جستجو در محصولات" onClick={openSearch}>
+          <Search size={18} aria-hidden="true" />
+        </button>
+
+        <Link
+          href="/wishlist"
+          aria-label="علاقه‌مندی‌ها"
+          className={`${styles.iconBtn} ${styles.wishlistBtn}`}
+          onClick={() => setMenuAt(null)}
+        >
+          <Heart size={18} aria-hidden="true" />
+          {wishQty > 0 && <span className={styles.counter}>{faNum(wishQty)}</span>}
+        </Link>
+
+        <button type="button" className={styles.iconBtn} aria-label="سبد خرید" onClick={openCart}>
+          <ShoppingBag size={18} aria-hidden="true" />
+          {cartQty > 0 && <span className={styles.counter}>{faNum(cartQty)}</span>}
+        </button>
+
+        <Link href="/booking" className={styles.ctaBtn} onClick={() => setMenuAt(null)}>
+          <CalendarCheck2 size={15} aria-hidden="true" />
+          <span>رزرو نوبت</span>
+        </Link>
+
+        <button
+          type="button"
+          className={styles.mobileMenuBtn}
+          aria-label={menuOpen ? "بستن منو" : "باز کردن منو"}
+          aria-expanded={menuOpen}
+          aria-controls="site-mobile-navigation"
+          onClick={() => setMenuAt(menuOpen ? null : pathname)}
+        >
+          {menuOpen ? <X size={19} aria-hidden="true" /> : <Menu size={19} aria-hidden="true" />}
+        </button>
+      </div>
+    </>
+  );
+
+  return (
+    <div className={styles.headerRoot}>
+      {isLanding ? (
+        <>
+          <div className={styles.landingSpacer} aria-hidden="true" />
+          <header
+            className={styles.headerLanding}
+            data-scrolled={scrolled || undefined}
+            data-menu-open={menuOpen || undefined}
+          >
+            <div className={styles.headerLandingInner}>{barContent}</div>
+            <span className={styles.landingNotch} aria-hidden="true">
+              <svg viewBox="0 0 168 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M0 0C36 0 54 6 73 24C79 30 89 30 95 24C114 6 132 0 168 0H0Z" fill="#faf9f6" />
+                <path
+                  d="M0 0.75C36 0.75 54 6.75 73 24.5C79 30.5 89 30.5 95 24.5C114 6.75 132 0.75 168 0.75"
+                  stroke="rgba(51, 50, 47, 0.13)"
+                  strokeWidth="1.5"
+                />
+              </svg>
+            </span>
+          </header>
+        </>
+      ) : (
+        <header
+          className={styles.headerFloatingWrap}
+          data-scrolled={scrolled || undefined}
+          data-menu-open={menuOpen || undefined}
+        >
+          <div className={styles.headerFloatingBar}>{barContent}</div>
+        </header>
+      )}
 
       <AnimatePresence>
-        {menu && (
+        {menuOpen && (
           <motion.div
             id="site-mobile-navigation"
-            initial={{ clipPath: "circle(0% at 92% 4%)" }}
-            animate={{ clipPath: "circle(150% at 92% 4%)" }}
-            exit={{ clipPath: "circle(0% at 92% 4%)" }}
-            transition={{ duration: reducedMotion ? 0 : 0.6, ease: [0.22, 1, 0.36, 1] }}
-            className="fixed inset-0 z-40 flex flex-col overflow-y-auto bg-canvas-2 px-6 pb-6 pt-24 lg:hidden"
+            className={styles.mobileDrawer}
+            initial={reducedMotion ? { opacity: 1 } : { opacity: 0, y: -12 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={reducedMotion ? { opacity: 0 } : { opacity: 0, y: -10 }}
+            transition={{ duration: reducedMotion ? 0 : 0.22, ease: [0.16, 1, 0.3, 1] }}
           >
-            <nav aria-label="ناوبری موبایل" className="flex flex-col gap-2">
-              {NAV.map((n, i) => (
-                <motion.div
-                  key={n.href}
-                  initial={reducedMotion ? false : { opacity: 0, x: 40 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  transition={{ duration: reducedMotion ? 0 : undefined, delay: reducedMotion ? 0 : 0.15 + i * 0.05 }}
-                >
-                  <Link href={n.href} onClick={() => setMenuAt(null)} className="block py-2 text-xl font-black sm:text-2xl">
-                    {n.label}
-                  </Link>
-                </motion.div>
-              ))}
-              <Link href="/blog" onClick={() => setMenuAt(null)} className="py-2 text-xl text-mute">مجلهٔ ساهور</Link>
-              <Link href="/booking/manage" onClick={() => setMenuAt(null)} className="py-2 text-xl text-mute">پیگیری و جابجایی نوبت</Link>
-              <Link href="/wishlist" onClick={() => setMenuAt(null)} className="py-2 text-xl text-mute">علاقه‌مندی‌ها</Link>
+            <nav aria-label="ناوبری موبایل" className={styles.mobileNav}>
+              <ul className={styles.mobileList}>
+                {HEADER_NAV.map((item) => {
+                  const active = isRouteActive(pathname, item.href, Boolean(item.exact));
+                  return (
+                    <li key={item.href}>
+                      <Link
+                        href={item.href}
+                        aria-current={active ? "page" : undefined}
+                        className={styles.mobileLink}
+                        onClick={() => setMenuAt(null)}
+                      >
+                        {item.label}
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
+
+              <div className={styles.mobileDivider} />
+
+              <ul className={styles.mobileSecondaryList}>
+                {MOBILE_UTILITY_NAV.map((item) => {
+                  const active = isRouteActive(pathname, item.href, Boolean(item.exact));
+                  return (
+                    <li key={item.href}>
+                      <Link
+                        href={item.href}
+                        aria-current={active ? "page" : undefined}
+                        className={styles.mobileSecondaryLink}
+                        onClick={() => setMenuAt(null)}
+                      >
+                        {item.label}
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
             </nav>
-            <Link
-              href="/booking"
-              onClick={() => setMenuAt(null)}
-              className="prism-bg mt-5 shrink-0 rounded-2xl py-4 text-center font-black text-canvas"
-            >
-              رزرو نوبت معاینه
-            </Link>
           </motion.div>
         )}
       </AnimatePresence>
 
-      <SearchOverlay open={search} onClose={() => setSearch(false)} />
-    </>
-  );
-}
-
-function IconBtn({
-  children,
-  label,
-  onClick,
-  className = "",
-  expanded,
-  controls,
-}: {
-  children: React.ReactNode;
-  label: string;
-  onClick: () => void;
-  className?: string;
-  expanded?: boolean;
-  controls?: string;
-}) {
-  return (
-    <button
-      type="button"
-      aria-label={label}
-      aria-expanded={expanded}
-      aria-controls={controls}
-      onClick={onClick}
-      className={`relative rounded-full p-2.5 text-mute transition hover:bg-fg/5 hover:text-fg ${className}`}
-    >
-      {children}
-    </button>
-  );
-}
-
-function Badge({ n }: { n: number }) {
-  return (
-    <span className="prism-bg absolute -top-0.5 -left-0.5 grid min-w-[18px] place-items-center rounded-full px-1 text-[10px] font-black leading-[18px] text-canvas">
-      {faNum(n)}
-    </span>
+      <SearchOverlay open={searchOpen} onClose={() => setSearchOpen(false)} />
+    </div>
   );
 }

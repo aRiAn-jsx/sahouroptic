@@ -26,7 +26,24 @@ import { SITE, toman } from "@/lib/format";
 import { BOOKING, GALLERY, INSURANCES, SERVICES, SPECIALIST } from "@/lib/content";
 import type { GlassesConfig } from "@/lib/options";
 
-const BRANDS = ["ZEISS", "FILA", "Flirt", "Vincenzo", "Giorgio Valenti", "Jessica Alba", "Rossi", "Dermalume", "Calmaris", "Focus", "Pixel"];
+const BRANDS = [
+  "Ray-Ban",
+  "Lindberg",
+  "Oliver Peoples",
+  "Moscot",
+  "Tom Ford",
+  "Persol",
+  "Silhouette",
+  "Cartier",
+  "Oakley",
+  "Prada",
+  "Maui Jim",
+  "Gucci",
+  "Saint Laurent",
+  "ZEISS",
+  "GUNNAR",
+  "NanoVista",
+];
 
 export function BrandMarquee() {
   return (

@@ -13,12 +13,6 @@ const categories = [
   { id: "night", icon: MoonStar },
 ] as const;
 
-// Keep the shared placeholder limited to the homepage promotion.
-const offerPhoto = {
-  src: "/assets/aistudio/Elegant_silver-gunmetal_round_eyeglasses-1_96096adb.png",
-  sizes: "(max-width: 599px) 42vw, (max-width: 759px) 29vw, (max-width: 979px) 22vw, (max-width: 1179px) 18vw, 16vw",
-};
-
 export function LandingMerchandising({ products, onAdd }: {
   products: ShowroomProduct[];
   onAdd: (product: AvailableOffer) => void;
@@ -127,7 +121,7 @@ export function LandingMerchandising({ products, onAdd }: {
           <div className={styles.offerLane}>
             <div ref={offerTrack} id="offer-cards" className={styles.offerGrid}>
               {orderedOffers.map((offer) => (
-                <ProductCard key={offer.slug} product={offer} photo={offerPhoto} showWishlist={false} onAdd={() => onAdd(offer)} />
+                <ProductCard key={offer.slug} product={offer} showWishlist={false} onAdd={() => onAdd(offer)} />
               ))}
             </div>
             <div className={styles.offerArrows} role="group" aria-label="جابه‌جایی بین کارت‌های تخفیف">

@@ -7,7 +7,6 @@ import { Search, SlidersHorizontal, X } from "lucide-react";
 import { BRANDS, CATEGORIES, GENDER_FA, PRODUCTS, SKIN_TYPES, isAvailableOffer, type CategoryId, type Gender, type SkinType } from "@/lib/products";
 import { SHAPE_META, type FrameShape } from "@/lib/shapes";
 import { faNum } from "@/lib/format";
-import { getShowroomProducts } from "@/components/landing/productsData";
 import { ProductCard } from "./ProductCard";
 import styles from "./shop.module.css";
 
@@ -19,16 +18,7 @@ const SORTS = {
   rating: "بیشترین امتیاز",
 };
 
-const catalogPhotos = new Map(
-  getShowroomProducts()
-    // The showroom's Rossi preview has a different lens tint from this catalog item.
-    .filter((product) => product.slug !== "rossi-tortoise-round-sun")
-    .map((product) => [product.slug, {
-      src: product.cardImage ?? product.image,
-      fit: product.cardImage ? "cover" as const : "contain" as const,
-      sizes: "(max-width: 680px) 44vw, (max-width: 1023px) 30vw, 350px",
-    }]),
-);
+const MAX_PRICE = Math.ceil(Math.max(...PRODUCTS.map((p) => p.price)) / 1_000_000) * 1_000_000;
 
 function normalizeSearch(value: string) {
   return value.toLowerCase().replace(/ي/g, "ی").replace(/ك/g, "ک").replace(/[\s‌]+/g, " ").trim();
@@ -43,7 +33,7 @@ export function ShopBrowser({ initialCat, discountedOnly = false }: {
   const [shapes, setShapes] = useState<FrameShape[]>([]);
   const [brands, setBrands] = useState<string[]>([]);
   const [skins, setSkins] = useState<SkinType[]>([]);
-  const [maxPrice, setMaxPrice] = useState(15_000_000);
+  const [maxPrice, setMaxPrice] = useState(MAX_PRICE);
   const [inStock, setInStock] = useState(false);
   const [sort, setSort] = useState<keyof typeof SORTS>("popular");
   const [query, setQuery] = useState("");
@@ -91,7 +81,7 @@ export function ShopBrowser({ initialCat, discountedOnly = false }: {
     setShapes([]);
     setBrands([]);
     setSkins([]);
-    setMaxPrice(15_000_000);
+    setMaxPrice(MAX_PRICE);
     setInStock(false);
     setQuery("");
   };
@@ -137,8 +127,8 @@ export function ShopBrowser({ initialCat, discountedOnly = false }: {
         </label>
         <input
           type="range"
-          min={100_000}
-          max={15_000_000}
+          min={250_000}
+          max={MAX_PRICE}
           step={250_000}
           value={maxPrice}
           onChange={(e) => setMaxPrice(Number(e.target.value))}
@@ -207,7 +197,7 @@ export function ShopBrowser({ initialCat, discountedOnly = false }: {
                   animate={{ opacity: 1, y: 0 }}
                   transition={reducedMotion ? { duration: 0 } : { duration: 0.25, delay: Math.min(index, 5) * 0.028 }}
                 >
-                  <ProductCard product={product} photo={catalogPhotos.get(product.slug)} optical />
+                  <ProductCard product={product} optical />
                 </motion.div>
               ))}
             </div>

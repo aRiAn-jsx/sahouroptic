@@ -1,7 +1,16 @@
 @import "tailwindcss";
 
+/* فونت هستی (تجاری): اگر روی سیستم نصب باشد خودکار اعمال می‌شود و با قرار دادن فایل قانونی Hasti.woff2 در public/fonts/ می‌توان آن را بارگذاری کرد. */
+@font-face {
+  font-family: "Hasti";
+  src: local("Hasti"), local("Hasti Regular"), local("Hasti-Regular");
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+}
+
 @theme {
-  --font-sans: var(--font-vazir), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Hasti", var(--font-vazir), ui-sans-serif, system-ui, sans-serif;
   --color-olive: #6EB08C;
   --color-sage: #a8cab6;
   --color-canvas: #000000;
@@ -38,12 +47,14 @@
 
 html {
   background: var(--color-canvas);
+  font-family: var(--font-sans);
   scroll-behavior: smooth;
 }
 
 body {
   isolation: isolate;
   color: var(--color-fg);
+  font-family: var(--font-sans);
   font-feature-settings: "ss01", "ss02";
   -webkit-font-smoothing: antialiased;
 }

@@ -382,11 +382,16 @@
 .sectionHeading { display: flex; align-items: end; justify-content: space-between; gap: 10px; margin-bottom: 24px; }
 .productGrid {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: clamp(12px, 1.6vw, 22px);
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: clamp(10px, 1.3vw, 18px);
   padding: 0;
   margin: 0;
   list-style: none;
+}
+
+.productGridItem {
+  display: flex;
+  min-width: 0;
 }
 
 .productCard {
@@ -1556,7 +1561,11 @@
   }
 }
 
-@media (max-width: 1200px) {
+@media (max-width: 1320px) {
+  .productGrid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+@media (max-width: 1080px) {
   .productGrid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 
