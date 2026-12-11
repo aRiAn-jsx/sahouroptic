@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowDown, ArrowUpLeft, CalendarDays, Clock3, MapPin, MessageCircle, Phone, Send, Smartphone } from "lucide-react";
+import { ArrowDown, ArrowUpLeft, CalendarDays, MessageCircle, Phone, Send, Smartphone } from "lucide-react";
 import { Faq } from "@/components/ui/Faq";
+import { StoreMap } from "@/components/ui/StoreMap";
 import interior from "@/components/ui/interior.module.css";
 import glass from "@/components/ui/optical-glass.module.css";
 import { InteriorHeading } from "@/components/ui/InteriorHeading";
@@ -10,7 +11,7 @@ import styles from "./contact.module.css";
 
 export const metadata: Metadata = {
   title: "تماس با ما",
-  description: "آدرس، تلفن و ساعت کاری عینک ساهور مشهد. مشاوره در واتس‌اپ و بله.",
+  description: "آدرس، نقشه، تلفن و ساعت کاری عینک ساهور مشهد. مشاوره در واتس‌اپ و بله.",
 };
 
 const CONTACT_FAQ = [
@@ -38,13 +39,8 @@ export default function ContactPage() {
           <a href="#contact-channels" className={interior.secondary}>راه‌های ارتباطی <ArrowDown size={16} aria-hidden="true" /></a>
         </InteriorHeading>
 
-        <section className={`${interior.panel} ${styles.visit}`} aria-labelledby="visit-title">
-          <div>
-            <h2 id="visit-title"><MapPin size={19} aria-hidden="true" /> مراجعه به ساهور</h2>
-            <address>{SITE.address}</address>
-          </div>
-          <p className={styles.hours}><Clock3 size={16} aria-hidden="true" /><span>{SITE.hours}<small>{SITE.closed} تعطیل</small></span></p>
-          <a href={SITE.neshan} target="_blank" rel="noopener" className={interior.secondary}>مسیریابی در نشان <ArrowUpLeft size={17} aria-hidden="true" /></a>
+        <section aria-label="نقشه و آدرس عینک ساهور در مشهد">
+          <StoreMap compact />
         </section>
 
         <section id="contact-channels" className={styles.channels} aria-labelledby="channels-title">

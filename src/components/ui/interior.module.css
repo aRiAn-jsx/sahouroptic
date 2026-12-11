@@ -76,10 +76,10 @@
   transition: background-color 200ms var(--ease), transform 200ms var(--ease);
 }
 
-.primary { color: #fff; background: #263c2f; }
-.primary:hover { background: #345743; transform: translateY(-2px); }
-.secondary { color: #27352a; border-color: #3d504448; background: #faf9f663; }
-.secondary:hover { background: #faf9f6ed; }
+.primary { color: #faf9f6; background: #2f563e; }
+.primary:hover { background: #3f7052; transform: translateY(-2px); }
+.secondary { color: #264834; border-color: #2f563e45; background: #faf9f6b8; }
+.secondary:hover { background: #e8f2eb; border-color: #2f563e; }
 .primary svg, .secondary svg { flex: none; transition: transform 220ms var(--ease); }
 .primary:is(:hover, :focus-visible) svg { transform: translate(-2px, -2px); }
 

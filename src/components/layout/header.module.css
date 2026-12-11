@@ -229,8 +229,8 @@
 }
 
 .iconBtn:hover {
-  background: rgba(27, 27, 25, 0.06);
-  color: var(--hdr-ink);
+  background: rgba(47, 86, 62, 0.1);
+  color: var(--hdr-accent);
 }
 
 .wishlistBtn {
@@ -270,13 +270,14 @@
   padding: 8px 16px;
   margin-inline-start: 4px;
   border-radius: 999px;
-  background: var(--hdr-ink);
+  background: var(--hdr-accent);
   color: var(--hdr-paper);
   font-size: 0.84rem;
   font-weight: 800;
   white-space: nowrap;
   flex-shrink: 0;
-  transition: background-color 180ms var(--hdr-ease), transform 180ms var(--hdr-ease);
+  box-shadow: 0 8px 18px -8px rgba(47, 86, 62, 0.45);
+  transition: background-color 180ms var(--hdr-ease), transform 180ms var(--hdr-ease), box-shadow 180ms var(--hdr-ease);
 }
 
 @media (min-width: 768px) {
@@ -286,7 +287,8 @@
 }
 
 .ctaBtn:hover {
-  background: var(--hdr-accent);
+  background: #3f7052;
+  box-shadow: 0 12px 24px -8px rgba(47, 86, 62, 0.5);
   transform: translateY(-1px);
 }
 
@@ -295,17 +297,21 @@
   place-items: center;
   width: 44px;
   height: 44px;
-  border: 1px solid rgba(47, 86, 62, 0.2);
+  border: 1px solid rgba(47, 86, 62, 0.22);
   border-radius: 999px;
-  background: rgba(47, 86, 62, 0.06);
-  color: var(--hdr-ink);
+  background: rgba(47, 86, 62, 0.08);
+  color: var(--hdr-accent);
   cursor: pointer;
   transition: background-color 180ms var(--hdr-ease), color 180ms var(--hdr-ease);
 }
 
+.mobileMenuBtn:hover {
+  background: rgba(47, 86, 62, 0.16);
+}
+
 .mobileMenuBtn[aria-expanded="true"] {
-  background: var(--hdr-ink);
-  border-color: var(--hdr-ink);
+  background: var(--hdr-accent);
+  border-color: var(--hdr-accent);
   color: var(--hdr-paper);
 }
 

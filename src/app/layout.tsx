@@ -13,6 +13,13 @@ const vazir = localFont({
   display: "swap",
 });
 
+const estedad = localFont({
+  src: "./fonts/Estedad.ttf",
+  variable: "--font-estedad",
+  weight: "100 900",
+  display: "swap",
+});
+
 export const metadata: Metadata = {
   title: {
     default: "عینک ساهور مشهد | معاینه چشم و فروشگاه عینک",
@@ -24,13 +31,18 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#000000",
+  themeColor: "#faf9f6",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="fa" dir="rtl" data-scroll-behavior="smooth" className={`${vazir.variable} h-full antialiased`}>
-      <body className="min-h-full flex flex-col font-sans">
+    <html
+      lang="fa"
+      dir="rtl"
+      data-scroll-behavior="smooth"
+      className={`${vazir.variable} ${estedad.variable} h-full antialiased`}
+    >
+      <body className="min-h-full flex flex-col font-sans bg-canvas text-fg">
         <Header />
         <main className="flex-1">{children}</main>
         <Footer />

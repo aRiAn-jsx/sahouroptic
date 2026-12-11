@@ -5,15 +5,19 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpLeft, ChevronDown, Minus, Plus, Star } from "lucide-react";
 import { faNum, toman } from "@/lib/format";
-import { LeftGlassRail } from "./LeftGlassRail";
+import { HeroSocialRail } from "./HeroSocialRail";
 import { modelNumber, type ShowroomProduct } from "./productsData";
 import styles from "./landing.module.css";
 
-export function MotionHero({ products, active, onSelect, onOpen, onAdd }: {
+export function MotionHero({
+  products,
+  active,
+  onSelect,
+  onAdd,
+}: {
   products: ShowroomProduct[];
   active: number;
   onSelect: (index: number) => void;
-  onOpen: () => void;
   onAdd: (product: ShowroomProduct, quantity: number) => void;
 }) {
   const [slide, setSlide] = useState<{
@@ -55,10 +59,10 @@ export function MotionHero({ products, active, onSelect, onOpen, onAdd }: {
     const bounds = event.currentTarget.getBoundingClientRect();
     const nx = (event.clientX - bounds.left) / bounds.width - 0.5;
     const ny = (event.clientY - bounds.top) / bounds.height - 0.5;
-    event.currentTarget.style.setProperty("--frame-x", `${nx * 24}px`);
-    event.currentTarget.style.setProperty("--frame-y", `${ny * 16}px`);
-    event.currentTarget.style.setProperty("--tilt-y", `${nx * 10}deg`);
-    event.currentTarget.style.setProperty("--tilt-x", `${-ny * 7}deg`);
+    event.currentTarget.style.setProperty("--frame-x", `${nx * 20}px`);
+    event.currentTarget.style.setProperty("--frame-y", `${ny * 12}px`);
+    event.currentTarget.style.setProperty("--tilt-y", `${nx * 9}deg`);
+    event.currentTarget.style.setProperty("--tilt-x", `${-ny * 6}deg`);
   }
 
   function handleKeyDown(event: KeyboardEvent<HTMLElement>) {
@@ -84,7 +88,7 @@ export function MotionHero({ products, active, onSelect, onOpen, onAdd }: {
       style={heroVars}
       onKeyDown={handleKeyDown}
     >
-      <LeftGlassRail products={products} active={active} onSelect={onSelect} onOpen={onOpen} />
+      <HeroSocialRail />
       <span className={styles.heroPattern} aria-hidden="true">
         <span key={`pat-${slide.tick}`} className={slide.tick > 0 ? styles.patternReact : undefined}>
           <Image
@@ -98,6 +102,7 @@ export function MotionHero({ products, active, onSelect, onOpen, onAdd }: {
           />
         </span>
       </span>
+
       <div
         className={styles.visual}
         onPointerDown={(event) => {
@@ -122,7 +127,9 @@ export function MotionHero({ products, active, onSelect, onOpen, onAdd }: {
             step(ratioX < 0.32 ? -1 : 1);
           }
         }}
-        onPointerCancel={() => { pointerStart.current = null; }}
+        onPointerCancel={() => {
+          pointerStart.current = null;
+        }}
         onPointerLeave={(event) => {
           event.currentTarget.style.removeProperty("--frame-x");
           event.currentTarget.style.removeProperty("--frame-y");
@@ -156,87 +163,112 @@ export function MotionHero({ products, active, onSelect, onOpen, onAdd }: {
                 className={`${styles.heroImage} ${styles.heroImageExit} ${prevProduct.heroCover ? styles.heroImageCover : ""}`}
                 aria-hidden="true"
               >
-                <Image src={prevProduct.image} alt="" fill unoptimized sizes="(max-width: 760px) 100vw, 68vw" draggable={false} />
+                <Image src={prevProduct.image} alt="" fill unoptimized sizes="(max-width: 760px) 100vw, 62vw" draggable={false} />
               </div>
             )}
             <div
               key={`in-${slide.tick}-${product.slug}`}
               className={`${styles.heroImage} ${slide.tick > 0 ? styles.heroImageEnter : styles.heroImageInitial} ${product.heroCover ? styles.heroImageCover : ""}`}
             >
-              <Image src={product.image} alt={product.name} fill unoptimized sizes="(max-width: 760px) 100vw, 68vw" loading="eager" draggable={false} />
+              <Image
+                src={product.image}
+                alt={product.name}
+                fill
+                unoptimized
+                sizes="(max-width: 760px) 100vw, 62vw"
+                loading="eager"
+                draggable={false}
+              />
               {slide.tick > 0 && <span className={styles.frameGlint} aria-hidden="true" />}
             </div>
           </div>
         </div>
-        <div className={styles.counter} dir="ltr" aria-hidden="true">
-          <div className={styles.counterSlot}>
-            {slide.prev !== null && (
-              <strong key={`c-out-${slide.tick}`} className={styles.counterOut}>
-                {modelNumber(slide.prev)}
-              </strong>
-            )}
-            <strong key={`c-in-${slide.tick}`} className={slide.tick > 0 ? styles.counterIn : styles.counterInitial}>
-              {modelNumber(active)}
-            </strong>
+      </div>
+
+      <div className={styles.heroFooterRow}>
+        <div className={styles.heroDotsWrap}>
+          <div className={styles.heroSlideDots} role="group" aria-label="انتخاب سریع اسلاید" dir="ltr">
+            {products.map((item, index) => (
+              <button
+                key={item.slug}
+                type="button"
+                className={index === active ? styles.heroSlideDotActive : undefined}
+                aria-label={`نمایش ${item.name}`}
+                aria-pressed={index === active}
+                data-label={`${modelNumber(index)} · ${item.brand}`}
+                onClick={() => onSelect(index)}
+              >
+                <i aria-hidden="true" />
+              </button>
+            ))}
           </div>
-          <span>/ {products.length}</span>
         </div>
-      </div>
-      <div className={styles.heroSlideDots} role="group" aria-label="انتخاب سریع اسلاید" dir="ltr">
-        {products.map((item, index) => (
-          <button
-            key={item.slug}
-            type="button"
-            className={index === active ? styles.heroSlideDotActive : undefined}
-            aria-label={`نمایش ${item.name}`}
-            aria-pressed={index === active}
-            data-label={`${modelNumber(index)} · ${item.brand}`}
-            onClick={() => onSelect(index)}
-          >
-            <i aria-hidden="true" />
-          </button>
-        ))}
-      </div>
-      <div className={styles.heroInfo}>
-        <div className={styles.heroCopy} aria-live="polite">
-          <div className={styles.modelChange} key={`info-${slide.tick}-${product.slug}`}>
-            <div className={styles.heroMetaRow}>
-              <span className={styles.kicker}>{product.category}</span>
-              <span className={styles.heroBrand} lang="en">{product.brand}</span>
-              <span className={styles.heroBadge} data-tone={product.badgeTone}>{product.badge}</span>
-              <span className={styles.heroRating}>
-                <Star size={11} fill="currentColor" aria-hidden="true" />
-                {faNum(product.rating)}
-              </span>
-            </div>
-            <h2>{product.name}</h2>
-            <p className={styles.specs}>{product.material} · {product.shape}{product.lens && ` · ${product.lens}`} <bdi>{product.size} mm</bdi></p>
-            <p className={styles.heroHighlight}>{product.highlight}</p>
-            <div className={styles.heroPriceRow}>
-              <strong className={styles.heroPrice}>{toman(product.price)}</strong>
-              {product.oldPrice && <del className={styles.heroOldPrice}>{toman(product.oldPrice)}</del>}
-              <span className={styles.heroGender}>{product.gender}</span>
-            </div>
-          </div>
-          <div className={styles.heroActions}>
-            <div className={styles.quantity} role="group" aria-label="تعداد فریم" dir="ltr">
-              <button type="button" aria-label="کاهش تعداد" onClick={() => changeQuantity(-1)} disabled={quantity === 1 || !product.inStock}><Minus size={15} /></button>
-              <output aria-live="polite">{quantity.toLocaleString("fa-IR")}</output>
-              <button type="button" aria-label="افزایش تعداد" onClick={() => changeQuantity(1)} disabled={quantity === 99 || !product.inStock}><Plus size={15} /></button>
-            </div>
-            <button type="button" className={styles.buy} disabled={!product.inStock} onClick={() => onAdd(product, quantity)}>
-              <Plus size={18} /> {product.inStock ? "افزودن به سبد خرید" : "ناموجود"}
-            </button>
-            <details className={styles.quickDetails} key={product.slug}>
-              <summary>
-                <span>مشخصات</span>
-                <ChevronDown size={15} className={styles.detailsChevron} aria-hidden="true" />
-              </summary>
-              <div>
-                <p>{product.description}</p>
-                <Link href={`/shop/${product.slug}`}>صفحهٔ محصول <ArrowUpLeft size={16} /></Link>
+
+        <div className={styles.heroInfo}>
+          <div className={styles.heroCopy} aria-live="polite">
+            <div className={styles.modelChange} key={`info-${slide.tick}-${product.slug}`}>
+              <div className={styles.heroMetaRow}>
+                <span className={styles.kicker}>{product.category}</span>
+                <span className={styles.heroBrand} lang="en">{product.brand}</span>
+                <span className={styles.heroBadge} data-tone={product.badgeTone}>{product.badge}</span>
+                <span className={styles.heroRating}>
+                  <Star size={11} fill="currentColor" aria-hidden="true" />
+                  {faNum(product.rating)}
+                </span>
               </div>
-            </details>
+              <h2>{product.name}</h2>
+              <p className={styles.specs}>
+                {product.material} · {product.shape}
+                {product.lens && ` · ${product.lens}`} <bdi>{product.size} mm</bdi>
+              </p>
+              <p className={styles.heroHighlight}>{product.highlight}</p>
+              <div className={styles.heroPriceRow}>
+                <strong className={styles.heroPrice}>{toman(product.price)}</strong>
+                {product.oldPrice && <del className={styles.heroOldPrice}>{toman(product.oldPrice)}</del>}
+                <span className={styles.heroGender}>{product.gender}</span>
+              </div>
+            </div>
+            <div className={styles.heroActions}>
+              <div className={styles.quantity} role="group" aria-label="تعداد فریم" dir="ltr">
+                <button
+                  type="button"
+                  aria-label="کاهش تعداد"
+                  onClick={() => changeQuantity(-1)}
+                  disabled={quantity === 1 || !product.inStock}
+                >
+                  <Minus size={15} />
+                </button>
+                <output aria-live="polite">{quantity.toLocaleString("fa-IR")}</output>
+                <button
+                  type="button"
+                  aria-label="افزایش تعداد"
+                  onClick={() => changeQuantity(1)}
+                  disabled={quantity === 99 || !product.inStock}
+                >
+                  <Plus size={15} />
+                </button>
+              </div>
+              <button
+                type="button"
+                className={styles.buy}
+                disabled={!product.inStock}
+                onClick={() => onAdd(product, quantity)}
+              >
+                <Plus size={18} /> {product.inStock ? "افزودن به سبد خرید" : "ناموجود"}
+              </button>
+              <details className={styles.quickDetails} key={product.slug}>
+                <summary>
+                  <span>مشخصات</span>
+                  <ChevronDown size={15} className={styles.detailsChevron} aria-hidden="true" />
+                </summary>
+                <div>
+                  <p>{product.description}</p>
+                  <Link href={`/shop/${product.slug}`}>
+                    صفحهٔ محصول <ArrowUpLeft size={16} />
+                  </Link>
+                </div>
+              </details>
+            </div>
           </div>
         </div>
       </div>

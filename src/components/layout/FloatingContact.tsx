@@ -32,9 +32,9 @@ export function FloatingContact() {
                 animate={{ opacity: 1, y: 0, scale: 1 }}
                 exit={{ opacity: 0, y: 8, scale: 0.9 }}
                 transition={{ delay: (CONTACT_BUTTON.channels.length - i - 1) * 0.04 }}
-                className="flex items-center gap-3 rounded-full border border-line bg-canvas py-2 pl-5 pr-2 text-sm font-bold shadow-lg shadow-olive/15"
+                className="flex items-center gap-3 rounded-full border border-[#2d382e]/14 bg-[#faf9f6] py-2 pl-5 pr-2 text-sm font-bold text-[#1b1b19] shadow-lg shadow-[#1b241d]/10 transition hover:border-[#2f563e]/35 hover:bg-[#edf5ef] hover:text-[#2f563e]"
               >
-                <span className="grid size-9 place-items-center rounded-full bg-olive/12 text-olive">
+                <span className="grid size-9 place-items-center rounded-full bg-[#2f563e]/12 text-[#2f563e]">
                   <c.icon className="size-4" />
                 </span>
                 {c.label}
@@ -43,13 +43,13 @@ export function FloatingContact() {
           })}
       </AnimatePresence>
       <button
+        type="button"
         onClick={() => setOpen((o) => !o)}
         aria-label={open ? "بستن" : "ارتباط با ما"}
         aria-expanded={open}
-        className="prism-bg relative grid size-14 place-items-center rounded-full shadow-xl shadow-olive/30 transition hover:scale-105"
+        className="relative grid size-13 cursor-pointer place-items-center rounded-full bg-[#2f563e] text-[#faf9f6] shadow-xl shadow-[#2f563e]/28 transition hover:scale-105 hover:bg-[#3f7052]"
       >
-        {!open && <span className="absolute inset-0 animate-ping rounded-full bg-olive/30" />}
-        {open ? <X className="relative size-6" /> : <Headset className="relative size-6" />}
+        {open ? <X className="relative size-5" /> : <Headset className="relative size-5" />}
       </button>
     </div>
   );

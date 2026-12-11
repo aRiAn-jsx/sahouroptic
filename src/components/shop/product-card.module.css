@@ -174,12 +174,14 @@
 }
 
 .iconBtn:hover {
-  background: rgba(255, 255, 255, 0.92);
+  background: #e6f2ea;
+  border-color: rgba(47, 86, 62, 0.35);
+  color: #2f563e;
   transform: scale(1.06);
 }
 
 .iconBtn[aria-pressed="true"] {
-  background: #1b2820;
+  background: #2f563e;
   border-color: rgba(255, 255, 255, 0.74);
   color: #ffffff;
 }
@@ -263,9 +265,10 @@
 }
 
 .cta:hover {
-  background: #f0f5f1;
+  background: #2f563e;
+  color: #faf9f6;
   transform: translateY(-1px);
-  box-shadow: 0 8px 16px -6px rgba(0, 0, 0, 0.26);
+  box-shadow: 0 8px 16px -6px rgba(47, 86, 62, 0.42);
 }
 
 .cta:active {

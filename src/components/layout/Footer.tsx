@@ -1,119 +1,181 @@
-"use client";
-
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { Clock, MapPin, MessageCircle, Phone, Send } from "lucide-react";
+import { ArrowUpLeft, Clock3, MapPin, MessageCircle, Phone, Send } from "lucide-react";
 import { Logo } from "./Logo";
 import { SITE } from "@/lib/format";
 import { CATEGORIES, type CategoryId } from "@/lib/products";
-import landingStyles from "@/components/landing/landing.module.css";
+
+function InstagramIcon({ className }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={1.8}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+      aria-hidden="true"
+    >
+      <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
+      <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+      <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" />
+    </svg>
+  );
+}
+
+const STORE_LINKS: CategoryId[] = ["optical", "sunglasses", "night", "blue-control", "kids", "accessories"];
+
+const SERVICE_LINKS = [
+  { href: "/booking", label: "رزرو آنلاین نوبت" },
+  { href: "/booking/manage", label: "پیگیری و جابه‌جایی نوبت" },
+  { href: "/services", label: "خدمات بینایی‌سنجی" },
+  { href: "/services#vision-test", label: "تست بینایی آنلاین" },
+  { href: "/gallery", label: "گالری تصاویر" },
+  { href: "/blog", label: "مجلهٔ عینک" },
+  { href: "/about", label: "دربارهٔ ما و متخصص" },
+];
+
+const SOCIALS = [
+  { label: "اینستاگرام", href: SITE.instagram, icon: InstagramIcon, external: true },
+  { label: "واتس‌اپ", href: SITE.whatsapp, icon: MessageCircle, external: true },
+  { label: "پیام‌رسان بله", href: SITE.bale, icon: Send, external: true },
+  { label: "تماس تلفنی", href: SITE.phoneHref, icon: Phone, external: false },
+];
 
 export function Footer() {
-  const pathname = usePathname();
-  if (pathname === "/") {
-    return (
-      <footer className={landingStyles.footer}>
-        <div><Logo /><p>{SITE.address}</p></div>
-        <nav aria-label="دسترسی‌های پایین صفحه">
-          <Link href="/shop">فروشگاه</Link>
-          <Link href="/home-2">خانه دو</Link>
-          <Link href="/booking">رزرو مشاوره</Link>
-          <Link href="/contact">تماس</Link>
-        </nav>
-        <a href={SITE.phoneHref} dir="ltr">{SITE.phone}</a>
-      </footer>
-    );
-  }
-
   return (
-    <footer className="relative mt-24 overflow-hidden border-t border-line bg-canvas/60">
-      <div
-        aria-hidden
-        className="font-latin pointer-events-none absolute -bottom-10 left-1/2 -translate-x-1/2 select-none whitespace-nowrap text-[18vw] font-black leading-none text-fg/[0.025]"
-      >
-        SAHOUR
-      </div>
-      <div className="relative mx-auto grid max-w-7xl gap-12 px-5 py-16 md:grid-cols-2 lg:grid-cols-4">
-        <div className="space-y-5">
+    <footer className="border-t border-[#2d382e]/14 bg-[#f2f0eb] text-[#1b1b19]">
+      <div className="mx-auto grid max-w-[1360px] gap-10 px-5 py-14 sm:px-8 lg:grid-cols-12 lg:gap-8 lg:py-16">
+        <div className="space-y-5 lg:col-span-4">
           <Logo />
-          <p className="text-sm leading-7 text-mute">
-            مرکز تخصصی بینایی‌سنجی و گالری عینک در مشهد. هر فریم پیش از رسیدن به ویترین، از فیلتر کیفیت
-            {" "}{SITE.optometrist}{" "}می‌گذرد.
+          <p className="max-w-sm text-sm leading-7 text-[#53584f]">
+            مرکز تخصصی بینایی‌سنجی و فروشگاه عینک ساهور در مشهد. معاینهٔ دقیق زیر نظر {SITE.optometrist}، انتخاب
+            فریم متناسب با فرم صورت و نصب تخصصی عدسی.
           </p>
-          <div className="flex gap-2">
-            <a href={SITE.whatsapp} target="_blank" rel="noopener" className="rounded-full border border-line p-2.5 text-mute transition hover:text-mint" aria-label="واتس‌اپ">
-              <MessageCircle className="size-4" />
-            </a>
-            <a href={SITE.bale} target="_blank" rel="noopener" className="rounded-full border border-line p-2.5 text-mute transition hover:text-sky" aria-label="بله">
-              <Send className="size-4" />
-            </a>
-            <a href={SITE.mobileHref} className="rounded-full border border-line p-2.5 text-mute transition hover:text-sun" aria-label="تماس">
-              <Phone className="size-4" />
-            </a>
+          <div className="flex flex-wrap items-center gap-2.5 pt-1">
+            {SOCIALS.map(({ label, href, icon: Icon, external }) => (
+              <a
+                key={label}
+                href={href}
+                target={external ? "_blank" : undefined}
+                rel={external ? "noopener noreferrer" : undefined}
+                aria-label={label}
+                className="grid size-10 place-items-center rounded-full border border-[#2d382e]/14 bg-[#faf9f6] text-[#3a463d] transition hover:border-[#2f563e] hover:bg-[#2f563e] hover:text-[#faf9f6]"
+              >
+                <Icon className="size-4" strokeWidth={1.8} aria-hidden="true" />
+              </a>
+            ))}
           </div>
         </div>
 
-        <div>
-          <h3 className="mb-5 font-bold">فروشگاه</h3>
-          <ul className="space-y-3 text-sm text-mute">
-            {(Object.keys(CATEGORIES) as CategoryId[]).map((c) => (
-              <li key={c}>
-                <Link href={`/shop?cat=${c}`} className="transition hover:text-fg">
-                  {CATEGORIES[c].fa}
+        <div className="lg:col-span-2">
+          <h3 className="mb-4 text-sm font-extrabold text-[#1b1b19]">فروشگاه</h3>
+          <ul className="space-y-2.5 text-sm text-[#53584f]">
+            {STORE_LINKS.map((id) => (
+              <li key={id}>
+                <Link href={`/shop?cat=${id}`} className="transition hover:text-[#2f563e]">
+                  {CATEGORIES[id].fa}
                 </Link>
               </li>
             ))}
             <li>
-              <Link href="/configurator" className="prism-text font-bold">طراحی عینک سه‌بعدی</Link>
+              <Link href="/configurator" className="font-bold text-[#2f563e] transition hover:underline">
+                طراحی عینک سه‌بعدی
+              </Link>
             </li>
           </ul>
         </div>
 
-        <div>
-          <h3 className="mb-5 font-bold">دسترسی سریع</h3>
-          <ul className="space-y-3 text-sm text-mute">
-            <li><Link href="/booking" className="hover:text-fg">رزرو آنلاین نوبت</Link></li>
-            <li><Link href="/booking/manage" className="hover:text-fg">پیگیری و جابجایی نوبت</Link></li>
-            <li><Link href="/services" className="hover:text-fg">خدمات</Link></li>
-            <li><Link href="/gallery" className="hover:text-fg">گالری تصاویر</Link></li>
-            <li><Link href="/services#vision-test" className="hover:text-fg">تست بینایی آنلاین</Link></li>
-            <li><Link href="/blog" className="hover:text-fg">مجله‌ی عینک</Link></li>
-            <li><Link href="/about" className="hover:text-fg">معرفی متخصص</Link></li>
-            <li><Link href="/contact" className="hover:text-fg">تماس با ما</Link></li>
-            <li><Link href="/wishlist" className="hover:text-fg">علاقه‌مندی‌ها</Link></li>
+        <div className="lg:col-span-2">
+          <h3 className="mb-4 text-sm font-extrabold text-[#1b1b19]">خدمات و دسترسی</h3>
+          <ul className="space-y-2.5 text-sm text-[#53584f]">
+            {SERVICE_LINKS.map((item) => (
+              <li key={item.href}>
+                <Link href={item.href} className="transition hover:text-[#2f563e]">
+                  {item.label}
+                </Link>
+              </li>
+            ))}
           </ul>
         </div>
 
-        <div className="space-y-4 text-sm text-mute">
-          <h3 className="mb-5 font-bold text-fg">تماس</h3>
-          <a href={SITE.neshan} target="_blank" rel="noopener" className="flex gap-3 hover:text-fg">
-            <MapPin className="mt-0.5 size-4 shrink-0" /> {SITE.address}
-          </a>
-          <a href={SITE.mobileHref} className="flex gap-3 hover:text-fg">
-            <Phone className="mt-0.5 size-4 shrink-0" /> <span dir="ltr">{SITE.mobile}</span>
-          </a>
-          <a href={SITE.phoneHref} className="flex gap-3 hover:text-fg">
-            <Phone className="mt-0.5 size-4 shrink-0" /> <span dir="ltr">{SITE.phone}</span>
-          </a>
-          <p className="flex gap-3">
-            <Clock className="mt-0.5 size-4 shrink-0" /> {SITE.hours}
-          </p>
-          <div className="flex gap-3 pt-2">
-            <div className="grid h-20 w-20 place-items-center rounded-xl border border-dashed border-line text-center text-[10px] leading-5">
-              نماد اعتماد
-              <br />
-              الکترونیکی
+        <div className="space-y-4 lg:col-span-4">
+          <h3 className="text-sm font-extrabold text-[#1b1b19]">مراجعهٔ حضوری و تماس</h3>
+          <div className="space-y-3 rounded-2xl border border-[#2d382e]/10 bg-[#faf9f6] p-4 text-sm text-[#4a5047]">
+            <a
+              href={SITE.neshan}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex items-start gap-2.5 transition hover:text-[#2f563e]"
+            >
+              <MapPin className="mt-0.5 size-4 shrink-0 text-[#2f563e]" aria-hidden="true" />
+              <span className="leading-6 font-semibold text-[#1b1b19]">{SITE.address}</span>
+            </a>
+            <div className="flex items-center gap-2.5">
+              <Phone className="size-4 shrink-0 text-[#2f563e]" aria-hidden="true" />
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1 font-semibold tabular-nums">
+                <a href={SITE.phoneHref} dir="ltr" className="transition hover:text-[#2f563e]">
+                  {SITE.phone}
+                </a>
+                <span className="text-[#2d382e]/25" aria-hidden="true">
+                  ·
+                </span>
+                <a href={SITE.mobileHref} dir="ltr" className="transition hover:text-[#2f563e]">
+                  {SITE.mobile}
+                </a>
+              </div>
             </div>
-            <div className="grid h-20 w-20 place-items-center rounded-xl border border-dashed border-line text-center text-[10px] leading-5">
-              طرف قرارداد
-              <br />
-              بیمه‌ها
+            <p className="flex items-start gap-2.5 text-xs leading-6 text-[#5d6359]">
+              <Clock3 className="mt-1 size-4 shrink-0 text-[#2f563e]" aria-hidden="true" />
+              <span>
+                {SITE.hours} ({SITE.closed} تعطیل)
+              </span>
+            </p>
+            <div className="flex flex-wrap items-center gap-2 border-t border-[#2d382e]/10 pt-3">
+              <a
+                href={SITE.neshan}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 rounded-full border border-[#2f563e]/25 bg-white px-3 py-1.5 text-xs font-bold text-[#2f563e] transition hover:border-[#2f563e] hover:bg-[#e8f2eb]"
+              >
+                مسیریابی نشان
+                <ArrowUpLeft className="size-3.5" aria-hidden="true" />
+              </a>
+              <a
+                href={SITE.balad}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 rounded-full border border-[#2f563e]/25 bg-white px-3 py-1.5 text-xs font-bold text-[#2f563e] transition hover:border-[#2f563e] hover:bg-[#e8f2eb]"
+              >
+                مسیریابی بلد
+                <ArrowUpLeft className="size-3.5" aria-hidden="true" />
+              </a>
+              <Link
+                href="/contact"
+                className="inline-flex items-center gap-1 px-2 py-1.5 text-xs font-bold text-[#4a5047] transition hover:text-[#2f563e]"
+              >
+                نقشه و تماس
+              </Link>
             </div>
           </div>
         </div>
       </div>
-      <div className="relative border-t border-line py-6 text-center text-xs text-mute">
-        © ۱۴۰۵ {SITE.name} — تمامی حقوق محفوظ است.
+
+      <div className="border-t border-[#2d382e]/10">
+        <div className="mx-auto flex max-w-[1360px] flex-wrap items-center justify-between gap-4 px-5 py-5 text-xs text-[#5d6359] sm:px-8">
+          <p>© ۱۴۰۵ {SITE.name} مشهد — تمامی حقوق محفوظ است.</p>
+          <div className="flex items-center gap-5">
+            <Link href="/booking" className="font-semibold transition hover:text-[#2f563e]">
+              رزرو نوبت
+            </Link>
+            <Link href="/wishlist" className="font-semibold transition hover:text-[#2f563e]">
+              علاقه‌مندی‌ها
+            </Link>
+            <Link href="/contact" className="font-semibold transition hover:text-[#2f563e]">
+              تماس با ما
+            </Link>
+          </div>
+        </div>
       </div>
     </footer>
   );

@@ -1,31 +1,23 @@
 @import "tailwindcss";
 
-/* فونت هستی (تجاری): اگر روی سیستم نصب باشد خودکار اعمال می‌شود و با قرار دادن فایل قانونی Hasti.woff2 در public/fonts/ می‌توان آن را بارگذاری کرد. */
-@font-face {
-  font-family: "Hasti";
-  src: local("Hasti"), local("Hasti Regular"), local("Hasti-Regular");
-  font-style: normal;
-  font-weight: 100 900;
-  font-display: swap;
-}
-
-@theme {
-  --font-sans: "Hasti", var(--font-vazir), ui-sans-serif, system-ui, sans-serif;
-  --color-olive: #6EB08C;
-  --color-sage: #a8cab6;
-  --color-canvas: #000000;
-  --color-canvas-2: #111915;
-  --color-panel: rgb(22 34 28 / 0.93);
-  --color-panel-2: #283a31;
-  --color-preview: #c8ceca;
-  --color-line: rgb(162 162 162 / 0.28);
-  --color-fg: #edf2ee;
-  --color-mute: #A2A2A2;
-  --color-sky: #6EB08C;
-  --color-iris: #8fc5a8;
-  --color-mint: #6EB08C;
-  --color-sun: #A2A2A2;
-  --color-ember: #e69b84;
+@theme inline {
+  --font-sans: var(--font-vazir), ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-display: var(--font-estedad), var(--font-vazir), ui-sans-serif, system-ui, sans-serif;
+  --color-olive: #2f563e;
+  --color-sage: #5c8e70;
+  --color-canvas: #faf9f6;
+  --color-canvas-2: #f2f0eb;
+  --color-panel: #ffffff;
+  --color-panel-2: #e8ede6;
+  --color-preview: #efede6;
+  --color-line: rgb(45 56 46 / 0.14);
+  --color-fg: #1b1b19;
+  --color-mute: #5a5e55;
+  --color-sky: #2f563e;
+  --color-iris: #2f563e;
+  --color-mint: #6eb08c;
+  --color-sun: #8b7b56;
+  --color-ember: #b4432a;
   --ease-lens: cubic-bezier(0.22, 1, 0.36, 1);
   --animate-marquee: marquee 40s linear infinite;
   --animate-spin-slow: spin 30s linear infinite;
@@ -37,56 +29,53 @@
 }
 
 :root {
-  color-scheme: dark;
-  --brand-black: #000000;
-  --brand-granite: #3B574A;
-  --brand-mint: #6EB08C;
-  --brand-silver: #A2A2A2;
-  --stone-wall-image: url('/images/stone-wall.webp');
+  color-scheme: light;
+  --brand-black: #1b1b19;
+  --brand-granite: #2f563e;
+  --brand-mint: #6eb08c;
+  --brand-silver: #a2a2a2;
 }
 
 html {
   background: var(--color-canvas);
-  font-family: var(--font-sans);
+  color: var(--color-fg);
+  font-family: var(--font-vazir), ui-sans-serif, system-ui, sans-serif;
   scroll-behavior: smooth;
 }
 
 body {
   isolation: isolate;
+  background: var(--color-canvas);
   color: var(--color-fg);
-  font-family: var(--font-sans);
+  font-family: var(--font-vazir), ui-sans-serif, system-ui, sans-serif;
   font-feature-settings: "ss01", "ss02";
   -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+h1, h2, h3, h4 {
+  font-family: var(--font-estedad), var(--font-vazir), ui-sans-serif, system-ui, sans-serif;
 }
 
 ::selection {
-  background: var(--color-sage);
-  color: var(--color-canvas);
-}
-
-body::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background: linear-gradient(#00000017, #0000003d), var(--stone-wall-image) center / cover no-repeat;
+  background: #cfe2d6;
+  color: #162a1f;
 }
 
 @utility prism-text {
-  background: linear-gradient(100deg, var(--brand-mint), #b7d5c4 58%, var(--color-fg));
+  background: linear-gradient(100deg, #244833, #3d6d50 58%, #5b9372);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
 }
 
 @utility prism-bg {
-  background: linear-gradient(100deg, var(--brand-mint), #93c4a9 55%, #b4c8bc);
-  color: var(--color-canvas);
+  background: linear-gradient(135deg, #2f563e, #417355);
+  color: #faf9f6;
 }
 
 @utility glass {
-  background: rgb(16 24 20 / 0.89);
+  background: rgb(250 249 246 / 0.94);
   backdrop-filter: blur(18px) saturate(140%);
   -webkit-backdrop-filter: blur(18px) saturate(140%);
   border: 1px solid var(--color-line);
@@ -100,7 +89,7 @@ body::before {
     inset: 0;
     border-radius: inherit;
     padding: 1px;
-    background: linear-gradient(120deg, var(--brand-granite), var(--brand-mint), var(--brand-silver));
+    background: linear-gradient(120deg, rgba(47, 86, 62, 0.35), rgba(110, 176, 140, 0.45), rgba(162, 162, 162, 0.25));
     -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
     -webkit-mask-composite: xor;
     mask-composite: exclude;
@@ -109,7 +98,7 @@ body::before {
 }
 
 @utility font-latin {
-  letter-spacing: 0.18em;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
 }
 
@@ -124,18 +113,18 @@ body::before {
 /* minimal scrollbar */
 :where(html, body, body *) {
   scrollbar-width: thin;
-  scrollbar-color: var(--brand-granite) var(--color-canvas);
+  scrollbar-color: rgba(47, 86, 62, 0.35) transparent;
 }
 ::-webkit-scrollbar { width: 8px; height: 8px; }
-::-webkit-scrollbar-track { background: var(--color-canvas); }
-::-webkit-scrollbar-thumb { background: var(--brand-granite); border-radius: 8px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(47, 86, 62, 0.32); border-radius: 8px; }
 
 @media (forced-colors: active) {
   :where(html, body, body *) { scrollbar-color: auto; }
 }
 
-input, select, textarea {
-  font: inherit;
+input, select, textarea, button {
+  font-family: inherit;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -147,10 +136,14 @@ input, select, textarea {
   width: 100%;
   border-radius: 1rem;
   border: 1px solid var(--color-line);
-  background: var(--color-canvas);
+  background: var(--color-panel);
+  color: var(--color-fg);
   padding: 0.85rem 1rem;
   outline: none;
-  transition: border-color 0.2s;
+  transition: border-color 0.2s, box-shadow 0.2s;
   &::placeholder { color: var(--color-mute); }
-  &:focus { border-color: var(--color-iris); }
+  &:focus {
+    border-color: var(--color-iris);
+    box-shadow: 0 0 0 3px rgba(110, 176, 140, 0.22);
+  }
 }

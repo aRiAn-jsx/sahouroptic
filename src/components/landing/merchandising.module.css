@@ -70,15 +70,15 @@
 
 .categoryCircleItem:hover .categoryCircle {
   transform: translateY(-3px);
-  background: #1b1b19;
-  border-color: #1b1b19;
+  background: #2f563e;
+  border-color: #2f563e;
   color: #faf9f6;
-  box-shadow: 0 12px 24px rgba(27, 27, 25, 0.15);
+  box-shadow: 0 12px 24px rgba(47, 86, 62, 0.24);
 }
 
 .categoryCircleItem[data-category="more"]:hover .categoryCircle {
-  background: #3d6347;
-  border-color: #3d6347;
+  background: #3f7052;
+  border-color: #3f7052;
   border-style: solid;
   color: #faf9f6;
 }
@@ -179,8 +179,12 @@
   padding: 4px 0 var(--offer-track-bottom);
   scroll-behavior: smooth;
   scroll-snap-type: x mandatory;
-  scrollbar-color: #807d74 #eeeae0;
-  scrollbar-width: thin;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.offerGrid::-webkit-scrollbar {
+  display: none;
 }
 
 .more {
@@ -235,7 +239,9 @@
 }
 
 .more:hover {
-  background: #f2f0eb;
+  background: #e8f2eb;
+  border-color: rgba(47, 86, 62, 0.34);
+  color: #244833;
   transform: translateY(-1px);
 }
 .merchandising :is(a, button):focus-visible { outline-offset: 2px; }

@@ -10,7 +10,6 @@ export interface NavItem {
  */
 export const HEADER_NAV: NavItem[] = [
   { href: "/", label: "خانه", exact: true },
-  { href: "/home-2", label: "خانه دو", exact: true },
   { href: "/shop", label: "فروشگاه" },
   { href: "/configurator", label: "طراحی عینک" },
   { href: "/services", label: "خدمات" },
