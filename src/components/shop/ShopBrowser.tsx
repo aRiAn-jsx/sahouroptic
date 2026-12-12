@@ -2,6 +2,7 @@
 import {useCatalog} from "@/lib/useCatalog";
 
 
+import { useHydrated } from "@/lib/store";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { motion, useReducedMotion } from "motion/react";
@@ -52,7 +53,9 @@ export function ShopBrowser({
   const [sort, setSort] = useState<keyof typeof SORTS>("popular");
   const [query, setQuery] = useState("");
   const dialog = useRef<HTMLDialogElement>(null);
-  const reducedMotion = useReducedMotion();
+  const hydrated = useHydrated();
+  const prefersReducedMotion = useReducedMotion();
+  const reducedMotion = hydrated && prefersReducedMotion;
 
   useEffect(() => {
     const desktop = window.matchMedia("(min-width: 1024px)");

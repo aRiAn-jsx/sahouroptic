@@ -1140,9 +1140,14 @@
   .heroActions {
     width: 100%;
   }
-  .buy {
-    flex: 1;
-  }
+  .heroActions { gap: 6px; }
+  .quickDetails summary { padding-inline: 2px; }
+  .buy { flex: 1; padding-inline: 8px; white-space: nowrap; }
+}
+@media (max-width: 375px) {
+  .heroActions { display: grid; grid-template-columns: auto 1fr; }
+  .buy { grid-row: 2; grid-column: 1 / -1; }
+  .quickDetails { justify-self: end; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1172,4 +1177,34 @@
   .frameMotion {
     transform: none;
   }
+}
+
+/* The Persian signature occupies the quiet space above the carousel controls. */
+.signature {
+  position: absolute;
+  z-index: 4;
+  bottom: clamp(100px, 14svh, 150px);
+  left: calc((100% - clamp(400px, 38vw, 540px)) / 2 + 3vw);
+  transform: translateX(-50%) rotate(-3deg);
+  color: #172f25;
+  pointer-events: none;
+  white-space: nowrap;
+  font-size: clamp(2.2rem, 3.8vw, 4.5rem);
+  line-height: 1.4;
+  font-weight: 400;
+  margin: 0;
+}
+.signature span { color: #fffdf2; font-weight: 900; }
+.signature svg { position: absolute; width: 96%; top: 94%; left: -3%; color: #fff2bd; }
+.heroCopy h2 { font-size: clamp(1.22rem, 1.9vw, 1.82rem); }
+.heroPrice, .heroOldPrice, .heroRating { font-variant-numeric: tabular-nums; }
+@media (max-width: 900px) {
+  .signature {
+    grid-area: 1 / 1 / 2 / 2;
+    left: 50%;
+    bottom: 1px;
+    font-size: clamp(1.6rem, 5vw, 2rem);
+  }
+  .visual { padding-bottom: 48px; }
+  .socialRail { margin-top: 6px; }
 }

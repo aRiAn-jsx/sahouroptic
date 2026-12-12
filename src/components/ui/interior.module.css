@@ -211,3 +211,41 @@
 @media (prefers-reduced-motion: reduce) {
   .headingCopy > *, .headingArt { animation: none; }
 }
+
+/* A lens-like stroke under the second phrase leaves the dots and descenders clear. */
+:global(html[data-typeface="kalameh"]) :is(.headingCopy h1, .heroTitle) {
+  font-size: clamp(2.35rem, 5.3vw, 5.4rem);
+  line-height: 1.36;
+}
+:global(html[data-typeface="kalameh"]) :is(.headingCopy h1, .heroTitle) span {
+  position: relative;
+  display: inline-block;
+  max-width: 100%;
+  color: #24543b;
+}
+:global(html[data-typeface="kalameh"]) :is(.headingCopy h1, .heroTitle) span::after {
+  content: "";
+  position: absolute;
+  inset: auto 2% -.015em;
+  height: .24em;
+  border-bottom: .045em solid #88af88;
+  border-radius: 50%;
+  transform: rotate(-3deg);
+}
+:global(html[data-typeface="kalameh"]) .heroTitle span { display:block; width: fit-content; }
+:global(html[data-typeface="kalameh"]) .sectionTitle {
+  display: flex;
+  align-items: center;
+  gap: .45em;
+  font-size: clamp(1.6rem, 3.25vw, 3rem);
+}
+:global(html[data-typeface="kalameh"]) .sectionTitle::before {
+  content: "";
+  flex: none;
+  width: .72em;
+  height: .49em;
+  border: .055em solid #37604a;
+  border-radius: 50%;
+  box-shadow: inset .08em -.08em #b3ceae;
+  transform: rotate(-20deg);
+}

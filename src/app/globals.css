@@ -29,7 +29,7 @@
 }
 
 :root {
-  --sahour-primary: "Hasti";
+  --sahour-primary: "Kalameh";
   --sahour-text: var(--sahour-primary), var(--font-vazir);
   --sahour-heading: var(--sahour-primary), var(--font-estedad), var(--font-vazir);
   color-scheme: light;
@@ -149,4 +149,20 @@ input, select, textarea, button {
     border-color: var(--color-iris);
     box-shadow: 0 0 0 3px rgba(110, 176, 140, 0.22);
   }
+}
+
+/* Use the actual Kalameh weights and preserve Persian joining. */
+html[data-typeface="kalameh"] body {
+  font-synthesis-weight: none;
+  font-feature-settings: normal;
+}
+html[data-typeface="kalameh"] :is(h1,h2,h3,h4,h5,h6):lang(fa) {
+  letter-spacing: normal;
+  word-spacing: .045em;
+  text-wrap: balance;
+  line-height: 1.48;
+}
+html[data-typeface="kalameh"] :is(input[inputmode="tel"],input[type="number"],input[type="password"],time,output) {
+  font-family: var(--sahour-text), system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
 }

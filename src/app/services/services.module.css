@@ -35,3 +35,8 @@
 .hours h3{font-size:1.75rem}
 .hours .visit{margin-top:24px;border-bottom:1px solid #cfedb0}
 @media(prefers-reduced-motion:reduce){.service .photo{transition:none}}
+:global(html[data-typeface="kalameh"]) .service:not(.hours) h3 {
+  font-size: clamp(1.27rem, 1.9vw, 1.65rem);
+  color: #173c2a;
+}
+:global(html[data-typeface="kalameh"]) .service p { font-size: 1rem; line-height: 1.95; }

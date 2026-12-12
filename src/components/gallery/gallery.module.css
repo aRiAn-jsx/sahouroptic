@@ -173,3 +173,5 @@
 .dialogImage .photo{object-fit:contain;background:#14251c}
 @media(max-width:650px){.grid .tile{min-height:210px}.tileCaption svg{width:26px;height:26px;padding:5px}}
 @media(prefers-reduced-motion:reduce){.tile .photo{transition:none}}
+:global(html[data-typeface="kalameh"]) .tile .tileCaption { font-size: clamp(1.06rem, 1.6vw, 1.55rem); line-height: 1.65; }
+:global(html[data-typeface="kalameh"]) .tileCaption small { font-size: .8rem; color: #dbefcc; }

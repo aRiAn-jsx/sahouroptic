@@ -39,27 +39,35 @@ export const viewport: Viewport = {
 };
 
 // The licensed webfont is provisioned privately alongside the deployment.
-const hastiFile = ["woff2", "woff"]
-  .map((extension) => `/fonts/hasti/Hasti.${extension}`)
-  .find((file) => existsSync(`public${file}`));
+const kalamehFaces = [
+  "Thin", "ExtraLight", "Light", "Regular", "Medium",
+  "SemiBold", "Bold", "ExtraBold", "Black",
+].map((style, index) => ({
+  weight: (index + 1) * 100,
+  url: `/fonts/kalameh/KalamehWeb-${style}.woff2`,
+})).filter(({ url }) => existsSync(`public${url}`));
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="fa"
       dir="rtl"
+      data-typeface={kalamehFaces.length ? "kalameh" : undefined}
       data-scroll-behavior="smooth"
       className={`${vazir.variable} ${estedad.variable} h-full antialiased`}
     >
-      {hastiFile && (
+      {kalamehFaces.length > 0 && (
         <head>
-          <style>{`@font-face {
-            font-family: "Hasti";
-            src: url("${hastiFile}");
+          {kalamehFaces.filter(({ weight }) => weight === 400 || weight === 800).map(({ url }) => (
+            <link key={url} rel="preload" href={url} as="font" type="font/woff2" crossOrigin="anonymous" />
+          ))}
+          <style>{kalamehFaces.map(({ url, weight }) => `@font-face {
+            font-family: "Kalameh";
+            src: url("${url}") format("woff2");
             font-style: normal;
-            font-weight: 400;
+            font-weight: ${weight};
             font-display: swap;
-          }`}</style>
+          }`).join("\n")}</style>
         </head>
       )}
       <body className="min-h-full flex flex-col font-sans bg-canvas text-fg">
