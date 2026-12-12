@@ -7,6 +7,10 @@ import { useEffect, useMemo, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import {
   Camera,
+  CopyPlus,
+  RotateCcw,
+  ZoomIn,
+  ZoomOut,
   Check,
   ChevronLeft,
   ChevronRight,
@@ -130,6 +134,15 @@ export function Configurator({ initial }: { initial?: GlassesConfig | null }) {
     initial ?? DEFAULT_CONFIG,
   );
   const [step, setStep] = useState(0);
+  function goToStep(next: number) {
+    setStep(next);
+    if (window.scrollY > 50) {
+      window.scrollTo({
+        top: 0,
+        behavior: reducedMotion ? "instant" : "smooth",
+      });
+    }
+  }
   const [face, setFace] = useState<string | null>(null);
   const [angle, setAngle] = useState<ViewAngle>("free");
   const [spin, setSpin] = useState<boolean | null>(null);
@@ -228,7 +241,7 @@ export function Configurator({ initial }: { initial?: GlassesConfig | null }) {
         data-light={light}
         className={`${optics.stage} ${styles.viewer}`}
       >
-        <div className="absolute inset-0">
+        <div className={styles.scene}>
           <ViewerScene
             zoom={zoom}
             light={light}
@@ -242,9 +255,7 @@ export function Configurator({ initial }: { initial?: GlassesConfig | null }) {
           className={`${surface.reflection} ${surface.entrance}`}
           aria-hidden="true"
         />
-        <div
-          className={`${optics.controls} absolute bottom-4 left-1/2 -translate-x-1/2`}
-        >
+        <div className={`${optics.controls} ${styles.angles}`}>
           {(
             [
               ["front", "جلو"],
@@ -266,7 +277,14 @@ export function Configurator({ initial }: { initial?: GlassesConfig | null }) {
             </button>
           ))}
         </div>
-        <div className="absolute left-4 top-4 flex flex-col gap-2">
+        <div className={styles.tools}>
+          <StageBtn
+            label={zoom ? "نمای کامل" : "بزرگ‌نمایی"}
+            onClick={() => setZoom(!zoom)}
+            active={zoom}
+          >
+            {zoom ? <ZoomOut size={17} /> : <ZoomIn size={17} />}
+          </StageBtn>
           <StageBtn
             label={spinning ? "توقف چرخش" : "چرخش خودکار"}
             onClick={() => {
@@ -300,7 +318,9 @@ export function Configurator({ initial }: { initial?: GlassesConfig | null }) {
             {SHAPE_META[config.shape].fa} · {FINISHES[config.finish].fa} ·{" "}
             {LENSES[config.lens].fa}
           </strong>
-          <p className={optics.hint}>برای چرخاندن بکشید</p>
+          <p className={optics.hint}>
+            <RotateCcw size={14} /> برای چرخاندن بکشید
+          </p>
         </div>
         <div className={styles.lights}>
           {["روز", "گرم", "سرد"].map((label, i) => (
@@ -312,9 +332,10 @@ export function Configurator({ initial }: { initial?: GlassesConfig | null }) {
               aria-pressed={i === light}
             />
           ))}
-          <button onClick={() => setZoom(!zoom)} aria-pressed={zoom}>
-            {zoom ? "نمای کامل" : "بزرگ‌نمایی"}
-          </button>
+        </div>
+        <div className={styles.livePrice} aria-live="polite">
+          <span>قیمت طرح</span>
+          <strong>{toman(price)}</strong>
         </div>
         <AnimatePresence>
           {toast && (
@@ -335,13 +356,12 @@ export function Configurator({ initial }: { initial?: GlassesConfig | null }) {
         className={`${styles.panel} ${interior.panel} flex min-w-0 flex-col`}
         aria-label="تنظیمات عینک"
       >
-        <div
-          className={`${styles.steps} flex gap-1 border-b border-line p-2 sm:p-3`}
-        >
+        <div className={styles.steps}>
           {STEPS.map((s, i) => (
             <button
+              data-complete={i < step}
               key={s}
-              onClick={() => setStep(i)}
+              onClick={() => goToStep(i)}
               aria-current={step === i ? "step" : undefined}
               className={`relative flex-1 rounded-xl px-1 py-2.5 text-xs transition ${step === i ? "text-fg" : "text-mute hover:text-fg"}`}
             >
@@ -351,29 +371,42 @@ export function Configurator({ initial }: { initial?: GlassesConfig | null }) {
                   className="absolute inset-0 rounded-xl bg-fg/[0.07]"
                 />
               )}
-              <span className="relative block font-latin text-[9px] opacity-60">
-                0{i + 1}
+              <span className={styles.index}>
+                {i < step ? <Check size={15} /> : faNum(i + 1)}
               </span>
               <span className="relative font-bold">{s}</span>
             </button>
           ))}
         </div>
 
-        <div className={styles.compare}>
-          <button onClick={() => save(config)}>
-            {saved ? "ثبت دوباره" : "نگه‌داشتن طرح برای مقایسه"}
-          </button>
-          {saved && (
-            <button
-              onClick={() => {
-                save(config);
-                setConfig(saved);
-              }}
-            >
-              تعویض دو طرح
+        <div className={styles.panelHeader}>
+          <h2>
+            {
+              [
+                "فرم فریم را انتخاب کنید",
+                "جنس و رنگ فریم",
+                "انتخاب عدسی",
+                "مرور طرح شما",
+              ][step]
+            }
+          </h2>
+          <div className={styles.compare}>
+            <button onClick={() => save(config)}>
+              <CopyPlus size={16} />{" "}
+              {saved ? "ثبت دوباره" : "ذخیره برای مقایسه"}
             </button>
-          )}
-          {saved && <button onClick={() => save(null)}>بستن</button>}
+            {saved && (
+              <button
+                onClick={() => {
+                  save(config);
+                  setConfig(saved);
+                }}
+              >
+                تعویض دو طرح
+              </button>
+            )}
+            {saved && <button onClick={() => save(null)}>بستن</button>}
+          </div>
         </div>
         {saved && (
           <div className={styles.pair}>
@@ -386,7 +419,7 @@ export function Configurator({ initial }: { initial?: GlassesConfig | null }) {
             ))}
           </div>
         )}
-        <div className="flex-1 p-3 sm:p-5">
+        <div className={styles.options}>
           <AnimatePresence mode="wait">
             <motion.div
               key={step}
@@ -397,43 +430,7 @@ export function Configurator({ initial }: { initial?: GlassesConfig | null }) {
             >
               {step === 0 && (
                 <div className="space-y-6">
-                  <div>
-                    <div className={styles.presets}>
-                      {presets.map(([label, c]) => (
-                        <button
-                          key={label}
-                          onClick={() => setConfig(c)}
-                          aria-pressed={encode(config) === encode(c)}
-                        >
-                          <GlassesSVG config={c} className="w-full" />
-                          {label}
-                        </button>
-                      ))}
-                    </div>
-                    <p className="mb-3 text-sm font-bold">
-                      فرم صورت شما{" "}
-                      <span className="font-normal text-mute">(اختیاری)</span>
-                    </p>
-                    <div className="flex flex-wrap gap-2">
-                      {FACES.map((f) => (
-                        <button
-                          key={f.id}
-                          onClick={() => setFace(face === f.id ? null : f.id)}
-                          className={`rounded-full border px-3.5 py-1.5 text-xs transition ${face === f.id ? "border-iris bg-iris/15 text-fg" : "border-line text-mute hover:text-fg"}`}
-                        >
-                          {f.fa}
-                        </button>
-                      ))}
-                    </div>
-                    {face && (
-                      <p className="mt-3 text-xs text-iris">
-                        فرم‌های پیشنهادی برای صورت{" "}
-                        {FACES.find((f) => f.id === face)?.fa} با ✦ مشخص
-                        شده‌اند.
-                      </p>
-                    )}
-                  </div>
-                  <div className="grid grid-cols-2 gap-3">
+                  <div className={styles.shapes}>
                     {SHAPES.map((s) => {
                       const active = config.shape === s;
                       const rec = recommended.includes(s);
@@ -444,6 +441,9 @@ export function Configurator({ initial }: { initial?: GlassesConfig | null }) {
                           onClick={() => set({ shape: s })}
                           className={`relative rounded-2xl border p-4 text-right transition ${active ? "border-fg bg-fg/[0.06]" : "border-line hover:border-fg/20"}`}
                         >
+                          {active && (
+                            <Check className={styles.chosen} size={16} />
+                          )}
                           {rec && (
                             <span className="absolute left-3 top-3 text-iris">
                               ✦
@@ -460,11 +460,53 @@ export function Configurator({ initial }: { initial?: GlassesConfig | null }) {
                       );
                     })}
                   </div>
+                  <div className={styles.extras}>
+                    <div>
+                      <p className="mb-3 text-sm font-bold">طرح‌های آماده</p>
+                      <div className={styles.presets}>
+                        {presets.map(([label, c]) => (
+                          <button
+                            key={label}
+                            onClick={() => setConfig(c)}
+                            aria-pressed={encode(config) === encode(c)}
+                          >
+                            <GlassesSVG config={c} className="w-full" />
+                            {label}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                    <div>
+                      <p className="mb-3 text-sm font-bold">
+                        فرم صورت شما{" "}
+                        <span className="font-normal text-mute">(اختیاری)</span>
+                      </p>
+                      <div className="flex flex-wrap gap-2">
+                        {FACES.map((f) => (
+                          <button
+                            key={f.id}
+                            aria-pressed={face === f.id}
+                            onClick={() => setFace(face === f.id ? null : f.id)}
+                            className={`rounded-full border px-3.5 py-1.5 text-xs transition ${face === f.id ? "border-iris bg-iris/15 text-fg" : "border-line text-mute hover:text-fg"}`}
+                          >
+                            {f.fa}
+                          </button>
+                        ))}
+                      </div>
+                      {face && (
+                        <p className="mt-3 text-xs text-iris">
+                          فرم‌های پیشنهادی برای صورت{" "}
+                          {FACES.find((f) => f.id === face)?.fa} با ✦ مشخص
+                          شده‌اند.
+                        </p>
+                      )}
+                    </div>
+                  </div>
                 </div>
               )}
 
               {step === 1 && (
-                <div className="space-y-7">
+                <div className={styles.materials}>
                   <div>
                     <p className="mb-3 text-sm font-bold">جنس فریم</p>
                     <div className="space-y-2">
@@ -520,7 +562,7 @@ export function Configurator({ initial }: { initial?: GlassesConfig | null }) {
               )}
 
               {step === 2 && (
-                <div className="space-y-6">
+                <div className={styles.lenses}>
                   {[
                     { t: "عدسی طبی", sun: false },
                     { t: "عدسی آفتابی", sun: true },
@@ -558,7 +600,7 @@ export function Configurator({ initial }: { initial?: GlassesConfig | null }) {
               )}
 
               {step === 3 && (
-                <div className="space-y-5">
+                <div className={styles.summary}>
                   <h2 className="text-xl font-black">{name}</h2>
                   <dl className="divide-y divide-line rounded-2xl border border-line text-sm">
                     <SummaryRow
@@ -608,7 +650,7 @@ export function Configurator({ initial }: { initial?: GlassesConfig | null }) {
           </div>
           <div className="flex gap-2">
             <button
-              onClick={() => setStep((s) => Math.max(0, s - 1))}
+              onClick={() => goToStep(step - 1)}
               disabled={step === 0}
               className="grid size-13 place-items-center rounded-2xl border border-line disabled:opacity-30"
               aria-label="مرحله قبل"
@@ -617,10 +659,10 @@ export function Configurator({ initial }: { initial?: GlassesConfig | null }) {
             </button>
             {step < 3 ? (
               <button
-                onClick={() => setStep((s) => s + 1)}
+                onClick={() => goToStep(step + 1)}
                 className="flex flex-1 items-center justify-center gap-2 rounded-2xl bg-fg py-3.5 font-black text-canvas"
               >
-                مرحله‌ی بعد: {STEPS[step + 1]}
+                {STEPS[step + 1]}
                 <ChevronLeft className="size-5" />
               </button>
             ) : (
@@ -662,7 +704,7 @@ function StageBtn({
       className={`group relative grid size-10 place-items-center ${optics.control} transition ${active ? "text-iris" : "text-fg"}`}
     >
       {children}
-      <span className="pointer-events-none absolute left-12 whitespace-nowrap rounded-lg bg-fg px-2 py-1 text-[11px] font-bold text-canvas opacity-0 transition group-hover:opacity-100">
+      <span className="pointer-events-none absolute top-full mt-2 left-0 whitespace-nowrap rounded-lg bg-fg px-2 py-1 text-[11px] font-bold text-canvas opacity-0 transition group-hover:opacity-100">
         {label}
       </span>
     </button>
@@ -687,6 +729,7 @@ function OptionRow({
   return (
     <button
       onClick={onClick}
+      aria-pressed={active}
       className={`flex w-full items-center gap-3 rounded-2xl border p-3.5 text-right transition ${active ? "border-fg bg-fg/[0.06]" : "border-line hover:border-fg/20"}`}
     >
       {dot && (
@@ -726,6 +769,7 @@ function Swatches({
         <button
           key={c.id}
           onClick={() => onChange(c.hex)}
+          aria-pressed={value === c.hex}
           title={c.fa}
           aria-label={c.fa}
           className={`size-10 rounded-full border-2 transition hover:scale-110 ${value === c.hex ? "border-fg ring-4 ring-fg/10" : "border-transparent"}`}

@@ -1,5 +1,5 @@
 .footer {
-  width: min(92%, var(--content-width));
+  width: min(var(--hero-limit), calc(100% - 2 * var(--hero-edge)));
   margin: clamp(18px, 3vw, 50px) auto 28px;
   overflow: hidden;
   color: #1b3127;
