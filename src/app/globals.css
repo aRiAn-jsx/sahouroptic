@@ -1,8 +1,8 @@
 @import "tailwindcss";
 
 @theme inline {
-  --font-sans: var(--font-vazir), ui-sans-serif, system-ui, -apple-system, sans-serif;
-  --font-display: var(--font-estedad), var(--font-vazir), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--sahour-text), ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-display: var(--sahour-heading), ui-sans-serif, system-ui, sans-serif;
   --color-olive: #2f563e;
   --color-sage: #5c8e70;
   --color-canvas: #faf9f6;
@@ -29,6 +29,9 @@
 }
 
 :root {
+  --sahour-primary: "Hasti";
+  --sahour-text: var(--sahour-primary), var(--font-vazir);
+  --sahour-heading: var(--sahour-primary), var(--font-estedad), var(--font-vazir);
   color-scheme: light;
   --brand-black: #1b1b19;
   --brand-granite: #2f563e;
@@ -39,7 +42,7 @@
 html {
   background: var(--color-canvas);
   color: var(--color-fg);
-  font-family: var(--font-vazir), ui-sans-serif, system-ui, sans-serif;
+  font-family: var(--sahour-text), ui-sans-serif, system-ui, sans-serif;
   scroll-behavior: smooth;
 }
 
@@ -47,14 +50,14 @@ body {
   isolation: isolate;
   background: var(--color-canvas);
   color: var(--color-fg);
-  font-family: var(--font-vazir), ui-sans-serif, system-ui, sans-serif;
+  font-family: var(--sahour-text), ui-sans-serif, system-ui, sans-serif;
   font-feature-settings: "ss01", "ss02";
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
 
-h1, h2, h3, h4 {
-  font-family: var(--font-estedad), var(--font-vazir), ui-sans-serif, system-ui, sans-serif;
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--sahour-heading), ui-sans-serif, system-ui, sans-serif;
 }
 
 ::selection {

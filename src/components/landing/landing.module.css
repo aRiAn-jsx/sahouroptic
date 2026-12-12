@@ -380,7 +380,7 @@
   border-radius: 999px;
   background: var(--forest);
   color: #faf9f6;
-  font: 600 0.68rem "IBM Plex Mono", monospace;
+  font: 600 0.68rem var(--sahour-primary), "IBM Plex Mono", monospace;
   white-space: nowrap;
   opacity: 0;
   pointer-events: none;
@@ -482,7 +482,7 @@
   border-radius: 6px;
   background: rgba(47, 86, 62, 0.08);
   color: #36453b;
-  font: 700 0.68rem "IBM Plex Mono", monospace;
+  font: 700 0.68rem var(--sahour-primary), "IBM Plex Mono", monospace;
   letter-spacing: 0.03em;
 }
 
@@ -541,7 +541,7 @@
 }
 
 .specs bdi {
-  font: 500 0.74rem "IBM Plex Mono", monospace;
+  font: 500 0.74rem var(--sahour-primary), "IBM Plex Mono", monospace;
 }
 
 .heroHighlight {

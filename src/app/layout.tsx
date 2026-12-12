@@ -1,3 +1,4 @@
+import { existsSync } from "node:fs";
 import {catalog} from "@/lib/database";
 import {CatalogProvider} from "@/lib/useCatalog";
 export const dynamic = "force-dynamic";
@@ -37,6 +38,11 @@ export const viewport: Viewport = {
   themeColor: "#faf9f6",
 };
 
+// The licensed webfont is provisioned privately alongside the deployment.
+const hastiFile = ["woff2", "woff"]
+  .map((extension) => `/fonts/hasti/Hasti.${extension}`)
+  .find((file) => existsSync(`public${file}`));
+
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
@@ -45,6 +51,17 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       data-scroll-behavior="smooth"
       className={`${vazir.variable} ${estedad.variable} h-full antialiased`}
     >
+      {hastiFile && (
+        <head>
+          <style>{`@font-face {
+            font-family: "Hasti";
+            src: url("${hastiFile}");
+            font-style: normal;
+            font-weight: 400;
+            font-display: swap;
+          }`}</style>
+        </head>
+      )}
       <body className="min-h-full flex flex-col font-sans bg-canvas text-fg">
         <CatalogProvider value={catalog()}>
         <Header />

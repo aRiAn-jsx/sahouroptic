@@ -1833,9 +1833,9 @@ const BLOCK_CSS = `/* Theme tokens of the block (its @theme), scoped to the comp
   --color-ea-muted: #77716e;
   --color-ea-paper: #efe9df;
 
-  --font-ea-display: 'Inter', ui-sans-serif, system-ui, sans-serif;
-  --font-ea-sans: 'Figtree', 'Hasti', var(--font-vazir), ui-sans-serif, system-ui, sans-serif;
-  --font-ea-mono: 'IBM Plex Mono', 'Hasti', var(--font-vazir), ui-monospace, 'Courier New', monospace;
+  --font-ea-display: var(--sahour-primary), 'Inter', ui-sans-serif, system-ui, sans-serif;
+  --font-ea-sans: var(--sahour-primary), 'Figtree', var(--font-vazir), ui-sans-serif, system-ui, sans-serif;
+  --font-ea-mono: var(--sahour-primary), 'IBM Plex Mono', var(--font-vazir), ui-monospace, 'Courier New', monospace;
 }
 
 .ea-hero .ea-cta {
