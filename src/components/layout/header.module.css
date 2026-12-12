@@ -14,7 +14,7 @@
 .landingSpacer {
   height: 76px;
   width: 100%;
-  background: #909c8b;
+  background: var(--hdr-paper);
   flex-shrink: 0;
 }
 

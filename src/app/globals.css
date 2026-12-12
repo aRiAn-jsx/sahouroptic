@@ -30,6 +30,9 @@
 
 :root {
   --content-width: 1200px;
+  --hero-edge: clamp(10px, 2.5vw, 56px);
+  --hero-radius: clamp(20px, 2.4vw, 38px);
+  --hero-limit: 1680px;
   --sahour-primary: "Kalameh";
   --sahour-text: var(--sahour-primary), var(--font-vazir);
   --sahour-heading: var(--sahour-primary), var(--font-estedad), var(--font-vazir);

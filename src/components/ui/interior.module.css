@@ -253,8 +253,6 @@
 /* Match the page's actual inner width, including on systems with a scrollbar. */
 .page:has(> .shell > :is(.pageHeading, .wideHero)) { container-type: inline-size; }
 .shell > :is(.pageHeading, .wideHero) {
-  margin-inline: calc(50% - 50cqi);
-  border-inline: 0;
-  border-radius: 0;
-  box-shadow: none;
+  margin-inline: max(calc(50% - 50cqi + var(--hero-edge)), calc(50% - var(--hero-limit) / 2));
+  border-radius: var(--hero-radius);
 }

@@ -36,11 +36,15 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   grid-template-rows: minmax(320px, 1fr) auto;
-  min-height: calc(100svh - 76px);
+  width: min(var(--hero-limit), calc(100% - 2 * var(--hero-edge)));
+  margin: 14px auto 18px;
+  min-height: calc(100svh - 108px);
+  border-radius: var(--hero-radius);
+  box-shadow: 0 0 0 1px #283e2c14, 0 12px 30px -20px #17322045;
   background: var(--hero-upper);
   padding: 0;
   direction: ltr;
-  overflow-x: clip;
+  overflow: clip;
   scroll-margin-top: 76px;
 }
 
@@ -602,6 +606,8 @@
 }
 
 .heroActions {
+  position: relative;
+  width: 100%;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -686,10 +692,6 @@
   cursor: default;
 }
 
-.quickDetails {
-  position: relative;
-}
-
 .quickDetails summary {
   position: relative;
   display: inline-flex;
@@ -743,9 +745,10 @@
 .quickDetails > div {
   position: absolute;
   z-index: 8;
-  right: 0;
+  inset-inline: 0;
+  margin-inline: auto;
   bottom: calc(100% + 10px);
-  width: min(270px, 76vw);
+  width: min(270px, 100%);
   padding: 14px 16px;
   border: 1px solid rgba(45, 56, 46, 0.14);
   border-radius: 16px;
@@ -1059,7 +1062,7 @@
     --visual-offset: clamp(12px, 3svh, 30px);
     min-height: auto;
     grid-template-rows: auto auto auto;
-    padding: 0 var(--gutter) 20px;
+    padding: 0 10px 12px;
     gap: 12px;
   }
 
