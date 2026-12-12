@@ -7,13 +7,16 @@ import { AnimatePresence, motion } from "motion/react";
 import { ArrowUpLeft, Minus, Plus, ShoppingBag, Trash2, X } from "lucide-react";
 import { cartCount, cartTotal, useHydrated, useShop } from "@/lib/store";
 import { faNum, toman } from "@/lib/format";
-import { getProduct } from "@/lib/products";
+import {useCatalog} from "@/lib/useCatalog";
+
 import { getProductCardPhoto } from "@/lib/productCard";
 import { GlassesSVG } from "../GlassesSVG";
 import { ProductThumb } from "./ProductThumb";
 import type { CartItem } from "@/lib/store";
 
 export function CartItemThumb({ item }: { item: CartItem }) {
+  const {products}=useCatalog();
+  const getProduct=(slug:string)=>products.find(p=>p.slug===slug);
   const product = item.slug ? getProduct(item.slug) : undefined;
   if (item.config) return <GlassesSVG config={item.config} className="w-full" />;
   const photo = item.slug ? getProductCardPhoto(item.slug) : undefined;

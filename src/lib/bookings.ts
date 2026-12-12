@@ -19,6 +19,7 @@ export interface SmsLog {
 }
 
 export interface Booking {
+  secret?: string;
   code: string;
   service: ServiceId;
   name: string;
@@ -137,6 +138,7 @@ export const useBookings = create<BookingState>()(
         const b: Booking = {
           ...input,
           code: newCode(),
+          secret: crypto.randomUUID(),
           status: "pending_payment",
           fee: BOOKING.fee,
           reschedules: 0,
@@ -228,4 +230,12 @@ export function isTaken(bookings: Booking[], date: string, time: string, exceptC
 /** past slots of today are not bookable */
 export function isPast(date: string, time: string, now = new Date()) {
   return toLocalDate(date, time) <= now;
+}
+
+export async function syncBooking(booking:Booking,action:"create"|"move"|"cancel"){
+ if(!booking.secret)return
+ try{
+ const res=await fetch("/api/requests",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({...booking,kind:"bookings",action})})
+ if(!res.ok)return String((await res.json()).error)
+ }catch{return "ارتباط با سرور برقرار نشد."}
 }

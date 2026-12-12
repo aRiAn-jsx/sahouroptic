@@ -65,3 +65,9 @@
   .journey, .specialist { grid-template-columns: minmax(0,1fr); }
   .milestone { gap: 8px; }
 }
+.story {display:grid;grid-template-columns:1fr 1.6fr;align-items:start;gap:24px;padding:6vw 2% 0}
+.story h2{font-size:clamp(24px,3vw,42px);font-weight:850;color:#234833}
+.story p,.visit ul{line-height:2.2}
+.visit ul{list-style:disc inside;margin-block:16px}
+.contact p{flex-wrap:wrap}
+@media(max-width:700px){.story{grid-template-columns:1fr}}

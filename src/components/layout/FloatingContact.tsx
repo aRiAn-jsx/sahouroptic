@@ -4,8 +4,11 @@ import { useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { MessageCircle, Phone, Send, X, Headset } from "lucide-react";
 import { CONTACT_BUTTON } from "@/lib/content";
-import { SITE } from "@/lib/format";
+import {useCatalog} from "@/lib/useCatalog";
+import {siteInfo} from "@/lib/catalog";
 
+export function FloatingContact() {
+  const SITE=siteInfo(useCatalog());
 const CHANNELS = {
   phone: { label: "تماس تلفنی", href: SITE.phoneHref, icon: Phone, external: false },
   whatsapp: { label: "واتس‌اپ", href: SITE.whatsapp, icon: MessageCircle, external: true },
@@ -13,7 +16,7 @@ const CHANNELS = {
 };
 
 /** sticky contact button — channels and visibility come from the admin settings */
-export function FloatingContact() {
+
   const [open, setOpen] = useState(false);
   if (!CONTACT_BUTTON.enabled) return null;
   return (

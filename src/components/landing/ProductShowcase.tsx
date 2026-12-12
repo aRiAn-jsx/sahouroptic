@@ -1,7 +1,8 @@
 "use client";
 
 import { ProductCard } from "@/components/shop/ProductCard";
-import { getProduct } from "@/lib/products";
+import {useCatalog} from "@/lib/useCatalog";
+
 import type { ShowroomProduct } from "./productsData";
 import styles from "./landing.module.css";
 
@@ -11,6 +12,8 @@ export function ProductShowcase({ products, active, onPreview, onAdd }: {
   onPreview: (index: number) => void;
   onAdd: (product: ShowroomProduct) => void;
 }) {
+  const {products:catalog}=useCatalog();
+  const getProduct=(slug:string)=>catalog.find(p=>p.slug===slug);
   return (
     <ul className={styles.productGrid}>
       {products.map((item, index) => {

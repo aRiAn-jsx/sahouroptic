@@ -1,11 +1,13 @@
 "use client";
+import {useCatalog} from "@/lib/useCatalog";
+
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { Check, CheckCircle2, ChevronLeft, ChevronRight, CreditCard, Eye, Glasses, Lock, MessageSquareText, Monitor, ShieldCheck, Stethoscope, ScanFace } from "lucide-react";
-import { BOOKING, SERVICES, SPECIALIST, type ServiceId } from "@/lib/content";
-import { fmtDate, fmtTime, normalizePhone, serviceTitle, useBookings, type Booking } from "@/lib/bookings";
+import { BOOKING,  SPECIALIST, type ServiceId } from "@/lib/content";
+import { fmtDate, fmtTime, normalizePhone, syncBooking, useBookings, type Booking } from "@/lib/bookings";
 import { faNum, toman } from "@/lib/format";
 import glass from "@/components/ui/optical-glass.module.css";
 import { SlotPicker } from "./SlotPicker";
@@ -24,6 +26,9 @@ export function BookingWizard({ initialService }: { initialService?: ServiceId }
   const [step, setStep] = useState(initialService ? 1 : 0);
   const [direction, setDirection] = useState(1);
   const reducedMotion = useReducedMotion();
+  const SERVICES=useCatalog().services;
+
+  const serviceTitle=(id:ServiceId)=>SERVICES.find(s=>s.id===id)?.title;
   const [service, setService] = useState<ServiceId>(initialService ?? SERVICES[0].id);
   const [date, setDate] = useState<string | null>(null);
   const [time, setTime] = useState<string | null>(null);
@@ -59,8 +64,15 @@ export function BookingWizard({ initialService }: { initialService?: ServiceId }
     setGateway(b);
   };
 
-  const finishPayment = (ok: boolean) => {
-    if (!gateway) return;
+  const submitting=useRef(false);
+  const finishPayment = async (ok: boolean) => {
+    if (!gateway||submitting.current) return;
+    if(ok){
+      submitting.current=true;
+      const failure=await syncBooking(gateway,"create");
+      submitting.current=false;
+      if(failure){pay(gateway.code,false);setGateway(null);setTime(null);goToStep(1);setError(failure);return}
+    }
     const b = pay(gateway.code, ok);
     setGateway(null);
     if (ok && b) setResult(b);
@@ -161,7 +173,7 @@ export function BookingWizard({ initialService }: { initialService?: ServiceId }
                   <textarea value={note} onChange={(e) => setNote(e.target.value)} rows={3} placeholder="مثلاً سابقه‌ی عینک یا مشکل خاص" className="field resize-none font-normal" />
                 </label>
                 <p className="flex items-center gap-2 text-xs text-mute sm:col-span-2">
-                  <MessageSquareText className="size-4 text-olive" /> پیام‌های آزمایشی این شماره بعد از ثبت نوبت نمایش داده می‌شوند.
+                  <MessageSquareText className="size-4 text-olive" /> با تکمیل پرداخت آزمایشی، اطلاعات نوبت برای مدیریت ساهور ارسال می‌شود.
                 </p>
               </div>
             )}
@@ -276,13 +288,14 @@ function MockGateway({ booking, onDone }: { booking: Booking; onDone: (ok: boole
 }
 
 function Success({ booking }: { booking: Booking }) {
+  const {services}=useCatalog();
   const reducedMotion = useReducedMotion();
   return (
     <motion.div initial={reducedMotion ? false : { opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} className="mx-auto max-w-2xl rounded-[2rem] border border-line bg-canvas p-8 text-center shadow-sm sm:p-12">
       <CheckCircle2 className="mx-auto size-16 text-olive" strokeWidth={1.3} />
       <h2 className="mt-5 text-3xl font-black">نوبت آزمایشی ثبت شد</h2>
       <p className="mt-3 text-mute">
-        {serviceTitle(booking.service)} — {fmtDate(booking.date)}، ساعت {fmtTime(booking.time)}
+        {services.find(s=>s.id===booking.service)?.title} — {fmtDate(booking.date)}، ساعت {fmtTime(booking.time)}
       </p>
       <div className="mx-auto mt-8 inline-flex flex-col items-center rounded-2xl bg-panel px-8 py-4">
         <span className="text-xs text-mute">کد پیگیری</span>

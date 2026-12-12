@@ -1,3 +1,6 @@
+import {catalog} from "@/lib/database";
+import {CatalogProvider} from "@/lib/useCatalog";
+export const dynamic = "force-dynamic";
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
@@ -43,11 +46,13 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${vazir.variable} ${estedad.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col font-sans bg-canvas text-fg">
+        <CatalogProvider value={catalog()}>
         <Header />
         <main className="flex-1">{children}</main>
         <Footer />
         <CartDrawer />
         <FloatingContact />
+        </CatalogProvider>
       </body>
     </html>
   );

@@ -1,9 +1,10 @@
+import {useCatalog} from "@/lib/useCatalog";
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { ArrowUpLeft, ChevronLeft, ChevronRight, Glasses, Grid2X2, MoonStar, MoreHorizontal, Sun } from "lucide-react";
 import { ProductCard } from "@/components/shop/ProductCard";
-import { CATEGORIES, PRODUCTS, isAvailableOffer, type AvailableOffer } from "@/lib/products";
+import { CATEGORIES,  isAvailableOffer, type AvailableOffer } from "@/lib/products";
 import type { ShowroomProduct } from "./productsData";
 import styles from "./merchandising.module.css";
 
@@ -17,6 +18,8 @@ export function LandingMerchandising({ products, onAdd }: {
   products: ShowroomProduct[];
   onAdd: (product: AvailableOffer) => void;
 }) {
+  const PRODUCTS=useCatalog().products;
+
   const showroomBySlug = new Map(products.map((product) => [product.slug, product]));
   const offers = PRODUCTS.filter(isAvailableOffer)
     .sort((a, b) => Number(showroomBySlug.has(b.slug)) - Number(showroomBySlug.has(a.slug)))

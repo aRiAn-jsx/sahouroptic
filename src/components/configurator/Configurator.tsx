@@ -1,5 +1,7 @@
 "use client";
 
+import { useCatalog } from "@/lib/useCatalog";
+import { GlassesSVG } from "../GlassesSVG";
 import dynamic from "next/dynamic";
 import { useEffect, useMemo, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
@@ -16,13 +18,11 @@ import {
   ShoppingBag,
 } from "lucide-react";
 import {
-  configPrice,
   DEFAULT_CONFIG,
   FINISHES,
   FRAME_COLORS,
   LENSES,
   METAL_COLORS,
-  SHAPE_PRICE,
   encodeConfig as encode,
   type FrameFinish,
   type GlassesConfig,
@@ -54,17 +54,70 @@ const FACES = [
   { id: "diamond", fa: "الماسی" },
 ];
 
+const presets: [string, GlassesConfig][] = [
+  [
+    "هاوانا",
+    {
+      shape: "cateye",
+      finish: "tortoise",
+      frameColor: "#8a5a2a",
+      templeColor: "#8a5a2a",
+      lens: "brown",
+    },
+  ],
+  [
+    "طلایی",
+    {
+      shape: "aviator",
+      finish: "metal",
+      frameColor: "#d4af6a",
+      templeColor: "#d4af6a",
+      lens: "green",
+    },
+  ],
+  [
+    "یخی",
+    {
+      shape: "round",
+      finish: "crystal",
+      frameColor: "#a2cde5",
+      templeColor: "#a2cde5",
+      lens: "blue",
+    },
+  ],
+  ["شب", DEFAULT_CONFIG],
+];
 const STEPS = ["فرم فریم", "جنس و رنگ", "عدسی", "خلاصه"];
 
 function ShapeIcon({ shape }: { shape: FrameShape }) {
   const pts = lensOutline(shape);
   const d = (dx: number, m: boolean) =>
-    pts.map(([x, y], i) => `${i ? "L" : "M"}${(m ? -(x + dx) : x + dx).toFixed(2)} ${(-y).toFixed(2)}`).join(" ") + "Z";
+    pts
+      .map(
+        ([x, y], i) =>
+          `${i ? "L" : "M"}${(m ? -(x + dx) : x + dx).toFixed(2)} ${(-y).toFixed(2)}`,
+      )
+      .join(" ") + "Z";
   return (
     <svg viewBox="-1.55 -0.75 3.1 1.5" className="h-10 w-full">
-      <path d={d(0.78, false)} fill="none" stroke="currentColor" strokeWidth="0.07" />
-      <path d={d(0.78, true)} fill="none" stroke="currentColor" strokeWidth="0.07" />
-      <path d="M-0.2 -0.12 Q0 -0.24 0.2 -0.12" fill="none" stroke="currentColor" strokeWidth="0.07" />
+      <path
+        d={d(0.78, false)}
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="0.07"
+      />
+      <path
+        d={d(0.78, true)}
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="0.07"
+      />
+      <path
+        d="M-0.2 -0.12 Q0 -0.24 0.2 -0.12"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="0.07"
+      />
     </svg>
   );
 }
@@ -73,7 +126,9 @@ export function Configurator({ initial }: { initial?: GlassesConfig | null }) {
   const hydrated = useHydrated();
   const prefersReducedMotion = useReducedMotion();
   const reducedMotion = hydrated && prefersReducedMotion;
-  const [config, setConfig] = useState<GlassesConfig>(initial ?? DEFAULT_CONFIG);
+  const [config, setConfig] = useState<GlassesConfig>(
+    initial ?? DEFAULT_CONFIG,
+  );
   const [step, setStep] = useState(0);
   const [face, setFace] = useState<string | null>(null);
   const [angle, setAngle] = useState<ViewAngle>("free");
@@ -94,26 +149,46 @@ export function Configurator({ initial }: { initial?: GlassesConfig | null }) {
     return () => clearTimeout(t);
   }, [toast]);
 
-  const price = configPrice(config);
+  const { prices: SHAPE_PRICE } = useCatalog();
+  const [light, setLight] = useState(0);
+  const [saved, save] = useState<GlassesConfig | null>(null);
+  const [zoom, setZoom] = useState(false);
+  const cost = (c: GlassesConfig) =>
+    SHAPE_PRICE[c.shape] + FINISHES[c.finish].price + LENSES[c.lens].price;
+  const price = cost(config);
   const metal = config.finish === "metal";
   const palette = metal ? METAL_COLORS : FRAME_COLORS;
-  const set = (patch: Partial<GlassesConfig>) => setConfig((c) => ({ ...c, ...patch }));
+  const set = (patch: Partial<GlassesConfig>) =>
+    setConfig((c) => ({ ...c, ...patch }));
 
   const recommended = useMemo(
-    () => (face ? SHAPES.filter((s) => SHAPE_META[s].faces.includes(face)) : []),
+    () =>
+      face ? SHAPES.filter((s) => SHAPE_META[s].faces.includes(face)) : [],
     [face],
   );
 
   const setFinish = (f: FrameFinish) => {
-    if (f === "metal" && !metal) set({ finish: f, frameColor: METAL_COLORS[0].hex, templeColor: METAL_COLORS[0].hex });
-    else if (f !== "metal" && metal) set({ finish: f, frameColor: FRAME_COLORS[0].hex, templeColor: FRAME_COLORS[0].hex });
-    else if (f === "tortoise") set({ finish: f, frameColor: "#8a5a2a", templeColor: "#8a5a2a" });
+    if (f === "metal" && !metal)
+      set({
+        finish: f,
+        frameColor: METAL_COLORS[0].hex,
+        templeColor: METAL_COLORS[0].hex,
+      });
+    else if (f !== "metal" && metal)
+      set({
+        finish: f,
+        frameColor: FRAME_COLORS[0].hex,
+        templeColor: FRAME_COLORS[0].hex,
+      });
+    else if (f === "tortoise")
+      set({ finish: f, frameColor: "#8a5a2a", templeColor: "#8a5a2a" });
     else set({ finish: f });
   };
 
   const name = `عینک سفارشی ${SHAPE_META[config.shape].fa} — ${FINISHES[config.finish].fa}`;
   const colorName =
-    [...FRAME_COLORS, ...METAL_COLORS].find((c) => c.hex === config.frameColor)?.fa ?? "سفارشی";
+    [...FRAME_COLORS, ...METAL_COLORS].find((c) => c.hex === config.frameColor)
+      ?.fa ?? "سفارشی";
 
   const addToCart = () => {
     add({
@@ -126,8 +201,10 @@ export function Configurator({ initial }: { initial?: GlassesConfig | null }) {
   };
 
   const snapshot = () => {
-    const canvas = document.querySelector<HTMLCanvasElement>("#config-stage canvas");
-    if (!canvas) return;
+    const canvas = document.querySelector<HTMLCanvasElement>(
+      "#config-stage canvas",
+    );
+    if (!canvas) return setToast("ذخیره تصویر نیاز به نمایش سه‌بعدی دارد");
     const a = document.createElement("a");
     a.download = "sahour-custom-glasses.png";
     a.href = canvas.toDataURL("image/png");
@@ -146,12 +223,28 @@ export function Configurator({ initial }: { initial?: GlassesConfig | null }) {
   return (
     <div className={`${interior.shell} ${styles.layout}`}>
       {/* ---------------- stage ---------------- */}
-      <div id="config-stage" className={`${optics.stage} ${styles.viewer}`}>
+      <div
+        id="config-stage"
+        data-light={light}
+        className={`${optics.stage} ${styles.viewer}`}
+      >
         <div className="absolute inset-0">
-          <ViewerScene config={config} angle={angle} spin={spinning && angle === "free"} fold={fold ? 1 : 0} />
+          <ViewerScene
+            zoom={zoom}
+            light={light}
+            config={config}
+            angle={angle}
+            spin={spinning && angle === "free"}
+            fold={fold ? 1 : 0}
+          />
         </div>
-        <span className={`${surface.reflection} ${surface.entrance}`} aria-hidden="true" />
-        <div className={`${optics.controls} absolute bottom-4 left-1/2 -translate-x-1/2`}>
+        <span
+          className={`${surface.reflection} ${surface.entrance}`}
+          aria-hidden="true"
+        />
+        <div
+          className={`${optics.controls} absolute bottom-4 left-1/2 -translate-x-1/2`}
+        >
           {(
             [
               ["front", "جلو"],
@@ -162,7 +255,10 @@ export function Configurator({ initial }: { initial?: GlassesConfig | null }) {
           ).map(([a, l]) => (
             <button
               key={a}
-              onClick={() => setAngle(a)}
+              onClick={() => {
+                setAngle(a);
+                if (a !== "free") setSpin(false);
+              }}
               aria-pressed={angle === a}
               className={`rounded-full px-3.5 py-1.5 text-xs transition ${angle === a ? "bg-fg font-bold text-canvas" : "text-mute hover:text-fg"}`}
             >
@@ -171,10 +267,24 @@ export function Configurator({ initial }: { initial?: GlassesConfig | null }) {
           ))}
         </div>
         <div className="absolute left-4 top-4 flex flex-col gap-2">
-          <StageBtn label={spinning ? "توقف چرخش" : "چرخش خودکار"} onClick={() => setSpin(!spinning)}>
-            {spinning ? <Pause className="size-4" /> : <Play className="size-4" />}
+          <StageBtn
+            label={spinning ? "توقف چرخش" : "چرخش خودکار"}
+            onClick={() => {
+              setAngle("free");
+              setSpin(!spinning);
+            }}
+          >
+            {spinning ? (
+              <Pause className="size-4" />
+            ) : (
+              <Play className="size-4" />
+            )}
           </StageBtn>
-          <StageBtn label={fold ? "باز کردن دسته‌ها" : "تا کردن دسته‌ها"} onClick={() => setFold((f) => !f)} active={fold}>
+          <StageBtn
+            label={fold ? "باز کردن دسته‌ها" : "تا کردن دسته‌ها"}
+            onClick={() => setFold((f) => !f)}
+            active={fold}
+          >
             <FoldVertical className="size-4" />
           </StageBtn>
           <StageBtn label="ذخیره تصویر" onClick={snapshot}>
@@ -185,8 +295,26 @@ export function Configurator({ initial }: { initial?: GlassesConfig | null }) {
           </StageBtn>
         </div>
         <div className={styles.stageTitle}>
-          <h1>طراح سه‌بعدی عینک</h1>
+          <h1>استودیوی ساهور</h1>
+          <strong>
+            {SHAPE_META[config.shape].fa} · {FINISHES[config.finish].fa} ·{" "}
+            {LENSES[config.lens].fa}
+          </strong>
           <p className={optics.hint}>برای چرخاندن بکشید</p>
+        </div>
+        <div className={styles.lights}>
+          {["روز", "گرم", "سرد"].map((label, i) => (
+            <button
+              key={i}
+              onClick={() => setLight(i)}
+              title={"نور " + label}
+              aria-label={"نور " + label}
+              aria-pressed={i === light}
+            />
+          ))}
+          <button onClick={() => setZoom(!zoom)} aria-pressed={zoom}>
+            {zoom ? "نمای کامل" : "بزرگ‌نمایی"}
+          </button>
         </div>
         <AnimatePresence>
           {toast && (
@@ -203,8 +331,13 @@ export function Configurator({ initial }: { initial?: GlassesConfig | null }) {
       </div>
 
       {/* ---------------- panel ---------------- */}
-      <aside className={`${styles.panel} ${interior.panel} flex min-w-0 flex-col`} aria-label="تنظیمات عینک">
-        <div className={`${styles.steps} flex gap-1 border-b border-line p-2 sm:p-3`}>
+      <aside
+        className={`${styles.panel} ${interior.panel} flex min-w-0 flex-col`}
+        aria-label="تنظیمات عینک"
+      >
+        <div
+          className={`${styles.steps} flex gap-1 border-b border-line p-2 sm:p-3`}
+        >
           {STEPS.map((s, i) => (
             <button
               key={s}
@@ -212,13 +345,47 @@ export function Configurator({ initial }: { initial?: GlassesConfig | null }) {
               aria-current={step === i ? "step" : undefined}
               className={`relative flex-1 rounded-xl px-1 py-2.5 text-xs transition ${step === i ? "text-fg" : "text-mute hover:text-fg"}`}
             >
-              {step === i && <motion.span layoutId={reducedMotion ? undefined : "cfg-step"} className="absolute inset-0 rounded-xl bg-fg/[0.07]" />}
-              <span className="relative block font-latin text-[9px] opacity-60">0{i + 1}</span>
+              {step === i && (
+                <motion.span
+                  layoutId={reducedMotion ? undefined : "cfg-step"}
+                  className="absolute inset-0 rounded-xl bg-fg/[0.07]"
+                />
+              )}
+              <span className="relative block font-latin text-[9px] opacity-60">
+                0{i + 1}
+              </span>
               <span className="relative font-bold">{s}</span>
             </button>
           ))}
         </div>
 
+        <div className={styles.compare}>
+          <button onClick={() => save(config)}>
+            {saved ? "ثبت دوباره" : "نگه‌داشتن طرح برای مقایسه"}
+          </button>
+          {saved && (
+            <button
+              onClick={() => {
+                save(config);
+                setConfig(saved);
+              }}
+            >
+              تعویض دو طرح
+            </button>
+          )}
+          {saved && <button onClick={() => save(null)}>بستن</button>}
+        </div>
+        {saved && (
+          <div className={styles.pair}>
+            {[saved, config].map((c, i) => (
+              <div key={i}>
+                {i ? "طرح فعلی" : "طرح قبلی"}
+                <GlassesSVG config={c} className="w-full" />
+                {toman(cost(c))}
+              </div>
+            ))}
+          </div>
+        )}
         <div className="flex-1 p-3 sm:p-5">
           <AnimatePresence mode="wait">
             <motion.div
@@ -231,7 +398,22 @@ export function Configurator({ initial }: { initial?: GlassesConfig | null }) {
               {step === 0 && (
                 <div className="space-y-6">
                   <div>
-                    <p className="mb-3 text-sm font-bold">فرم صورت شما <span className="font-normal text-mute">(اختیاری)</span></p>
+                    <div className={styles.presets}>
+                      {presets.map(([label, c]) => (
+                        <button
+                          key={label}
+                          onClick={() => setConfig(c)}
+                          aria-pressed={encode(config) === encode(c)}
+                        >
+                          <GlassesSVG config={c} className="w-full" />
+                          {label}
+                        </button>
+                      ))}
+                    </div>
+                    <p className="mb-3 text-sm font-bold">
+                      فرم صورت شما{" "}
+                      <span className="font-normal text-mute">(اختیاری)</span>
+                    </p>
                     <div className="flex flex-wrap gap-2">
                       {FACES.map((f) => (
                         <button
@@ -243,7 +425,13 @@ export function Configurator({ initial }: { initial?: GlassesConfig | null }) {
                         </button>
                       ))}
                     </div>
-                    {face && <p className="mt-3 text-xs text-iris">فرم‌های پیشنهادی برای صورت {FACES.find((f) => f.id === face)?.fa} با ✦ مشخص شده‌اند.</p>}
+                    {face && (
+                      <p className="mt-3 text-xs text-iris">
+                        فرم‌های پیشنهادی برای صورت{" "}
+                        {FACES.find((f) => f.id === face)?.fa} با ✦ مشخص
+                        شده‌اند.
+                      </p>
+                    )}
                   </div>
                   <div className="grid grid-cols-2 gap-3">
                     {SHAPES.map((s) => {
@@ -252,15 +440,22 @@ export function Configurator({ initial }: { initial?: GlassesConfig | null }) {
                       return (
                         <button
                           key={s}
+                          aria-pressed={active}
                           onClick={() => set({ shape: s })}
                           className={`relative rounded-2xl border p-4 text-right transition ${active ? "border-fg bg-fg/[0.06]" : "border-line hover:border-fg/20"}`}
                         >
-                          {rec && <span className="absolute left-3 top-3 text-iris">✦</span>}
+                          {rec && (
+                            <span className="absolute left-3 top-3 text-iris">
+                              ✦
+                            </span>
+                          )}
                           <div className={active ? "text-fg" : "text-mute"}>
                             <ShapeIcon shape={s} />
                           </div>
                           <p className="mt-3 font-bold">{SHAPE_META[s].fa}</p>
-                          <p className="text-xs text-mute">از {toman(SHAPE_PRICE[s])}</p>
+                          <p className="text-xs text-mute">
+                            از {toman(SHAPE_PRICE[s])}
+                          </p>
                         </button>
                       );
                     })}
@@ -288,7 +483,10 @@ export function Configurator({ initial }: { initial?: GlassesConfig | null }) {
                   {config.finish !== "tortoise" && (
                     <div>
                       <p className="mb-3 text-sm font-bold">
-                        رنگ فریم <span className="font-normal text-mute">— {colorName}</span>
+                        رنگ فریم{" "}
+                        <span className="font-normal text-mute">
+                          — {colorName}
+                        </span>
                       </p>
                       <Swatches
                         list={palette}
@@ -305,8 +503,17 @@ export function Configurator({ initial }: { initial?: GlassesConfig | null }) {
                   )}
                   {!metal && config.finish !== "tortoise" && (
                     <div>
-                      <p className="mb-3 text-sm font-bold">رنگ دسته‌ها <span className="font-normal text-mute">— دوتُن کن!</span></p>
-                      <Swatches list={FRAME_COLORS} value={config.templeColor} onChange={(hex) => set({ templeColor: hex })} />
+                      <p className="mb-3 text-sm font-bold">
+                        رنگ دسته‌ها{" "}
+                        <span className="font-normal text-mute">
+                          — دوتُن کن!
+                        </span>
+                      </p>
+                      <Swatches
+                        list={FRAME_COLORS}
+                        value={config.templeColor}
+                        onChange={(hex) => set({ templeColor: hex })}
+                      />
                     </div>
                   )}
                 </div>
@@ -331,15 +538,21 @@ export function Configurator({ initial }: { initial?: GlassesConfig | null }) {
                               title={LENSES[l].fa}
                               desc={LENSES[l].desc}
                               price={LENSES[l].price}
-                              dot={l === "gradient" ? "linear-gradient(#2d2a33,#2d2a3300)" : LENSES[l].color}
+                              dot={
+                                l === "gradient"
+                                  ? "linear-gradient(#2d2a33,#2d2a3300)"
+                                  : LENSES[l].color
+                              }
                             />
                           ))}
                       </div>
                     </div>
                   ))}
                   <p className="rounded-2xl border border-line p-4 text-xs leading-6 text-mute">
-                    <Eye className="mb-1 inline size-4 text-sky" /> نمره‌ی چشم را بعد از ثبت سفارش ارسال کنید یا در مطب{" "}
-                    <b className="text-fg">رایگان</b> معاینه شوید. همه‌ی عدسی‌ها UV400 هستند.
+                    <Eye className="mb-1 inline size-4 text-sky" /> نمره‌ی چشم
+                    را بعد از ثبت سفارش ارسال کنید یا در مطب{" "}
+                    <b className="text-fg">رایگان</b> معاینه شوید. همه‌ی عدسی‌ها
+                    UV400 هستند.
                   </p>
                 </div>
               )}
@@ -348,15 +561,30 @@ export function Configurator({ initial }: { initial?: GlassesConfig | null }) {
                 <div className="space-y-5">
                   <h2 className="text-xl font-black">{name}</h2>
                   <dl className="divide-y divide-line rounded-2xl border border-line text-sm">
-                    <SummaryRow k={`فرم ${SHAPE_META[config.shape].fa}`} v={SHAPE_PRICE[config.shape]} />
-                    <SummaryRow k={`${FINISHES[config.finish].fa} · ${colorName}`} v={FINISHES[config.finish].price} />
-                    <SummaryRow k={`عدسی ${LENSES[config.lens].fa}`} v={LENSES[config.lens].price} />
+                    <SummaryRow
+                      k={`فرم ${SHAPE_META[config.shape].fa}`}
+                      v={SHAPE_PRICE[config.shape]}
+                    />
+                    <SummaryRow
+                      k={`${FINISHES[config.finish].fa} · ${colorName}`}
+                      v={FINISHES[config.finish].price}
+                    />
+                    <SummaryRow
+                      k={`عدسی ${LENSES[config.lens].fa}`}
+                      v={LENSES[config.lens].price}
+                    />
                     <SummaryRow k="قاب سخت + دستمال میکروفایبر" v={0} />
                     <SummaryRow k="ارسال به سراسر ایران" v={0} />
                   </dl>
                   <ul className="space-y-2 text-sm text-mute">
-                    {["ساخت دست در ۷ تا ۱۰ روز کاری", "تنظیم رایگان فریم روی صورت", "۷ روز ضمانت بازگشت"].map((t) => (
-                      <li key={t} className="flex items-center gap-2"><Check className="size-4 text-mint" /> {t}</li>
+                    {[
+                      "ساخت دست در ۷ تا ۱۰ روز کاری",
+                      "تنظیم رایگان فریم روی صورت",
+                      "۷ روز ضمانت بازگشت",
+                    ].map((t) => (
+                      <li key={t} className="flex items-center gap-2">
+                        <Check className="size-4 text-mint" /> {t}
+                      </li>
                     ))}
                   </ul>
                 </div>
@@ -369,7 +597,12 @@ export function Configurator({ initial }: { initial?: GlassesConfig | null }) {
         <div className={`${styles.price} border-t border-line p-4`}>
           <div className="mb-3 flex items-center justify-between">
             <span className="text-sm text-mute">قیمت نهایی</span>
-            <motion.span key={price} initial={reducedMotion ? false : { y: -8, opacity: 0 }} animate={{ y: 0, opacity: 1 }} className="text-xl font-black">
+            <motion.span
+              key={price}
+              initial={reducedMotion ? false : { y: -8, opacity: 0 }}
+              animate={{ y: 0, opacity: 1 }}
+              className="text-xl font-black"
+            >
               {toman(price)}
             </motion.span>
           </div>
@@ -400,7 +633,9 @@ export function Configurator({ initial }: { initial?: GlassesConfig | null }) {
               </button>
             )}
           </div>
-          <p className="mt-3 text-center text-[11px] text-mute">مرحله‌ی {faNum(step + 1)} از {faNum(STEPS.length)}</p>
+          <p className="mt-3 text-center text-[11px] text-mute">
+            مرحله‌ی {faNum(step + 1)} از {faNum(STEPS.length)}
+          </p>
         </div>
       </aside>
     </div>
@@ -454,13 +689,22 @@ function OptionRow({
       onClick={onClick}
       className={`flex w-full items-center gap-3 rounded-2xl border p-3.5 text-right transition ${active ? "border-fg bg-fg/[0.06]" : "border-line hover:border-fg/20"}`}
     >
-      {dot && <span className="size-7 shrink-0 rounded-full border border-fg/20" style={{ background: dot }} />}
+      {dot && (
+        <span
+          className="size-7 shrink-0 rounded-full border border-fg/20"
+          style={{ background: dot }}
+        />
+      )}
       <span className="flex-1">
         <span className="block text-sm font-bold">{title}</span>
         <span className="block text-xs text-mute">{desc}</span>
       </span>
-      <span className="text-xs text-mute">{price ? `+${toman(price)}` : "پایه"}</span>
-      <span className={`grid size-5 place-items-center rounded-full border ${active ? "border-fg bg-fg text-canvas" : "border-line"}`}>
+      <span className="text-xs text-mute">
+        {price ? `+${toman(price)}` : "پایه"}
+      </span>
+      <span
+        className={`grid size-5 place-items-center rounded-full border ${active ? "border-fg bg-fg text-canvas" : "border-line"}`}
+      >
         {active && <Check className="size-3" />}
       </span>
     </button>
@@ -485,7 +729,9 @@ function Swatches({
           title={c.fa}
           aria-label={c.fa}
           className={`size-10 rounded-full border-2 transition hover:scale-110 ${value === c.hex ? "border-fg ring-4 ring-fg/10" : "border-transparent"}`}
-          style={{ background: `radial-gradient(circle at 35% 30%, #ffffff55, transparent 45%), ${c.hex}` }}
+          style={{
+            background: `radial-gradient(circle at 35% 30%, #ffffff55, transparent 45%), ${c.hex}`,
+          }}
         />
       ))}
     </div>

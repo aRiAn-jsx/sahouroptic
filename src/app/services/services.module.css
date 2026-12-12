@@ -23,3 +23,15 @@
 .test { margin-block-start: clamp(30px, 6vw, 84px); scroll-margin-top: 95px; }
 @media (max-width: 850px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 480px) { .grid { grid-template-columns: 1fr; } }
+.service:not(.hours){--pad:clamp(15px,2.45vw,32px);overflow:hidden;background:#fffefa;transition:box-shadow .3s}
+.photo{width:calc(100% + 2 * var(--pad));margin:calc(-1 * var(--pad)) calc(-1 * var(--pad)) -26px;aspect-ratio:2.05;background-size:cover;background-position:center;transition:transform .55s}
+.service .icon{position:relative;border-radius:50%;background:#213e31;color:#f5ffd8;border:3px solid #fffefa;box-shadow:none;width:56px}
+.serviceFooter{border-top:1px solid #dae1d7;padding-top:16px;font-weight:650}
+.serviceFooter a{background:#e5efdc;border:none;box-shadow:none}
+.serviceFooter a:after{position:absolute;inset:0;content:""}
+.service:hover .photo,.service:focus-within .photo{transform:scale(1.055)}
+.service:hover{box-shadow:0 16px 40px -20px #17392266}
+.service.hours{justify-content:center;background:repeating-radial-gradient(circle at 0 0,transparent 0 23px,#c3edb322 24px,transparent 25px),#193d31}
+.hours h3{font-size:1.75rem}
+.hours .visit{margin-top:24px;border-bottom:1px solid #cfedb0}
+@media(prefers-reduced-motion:reduce){.service .photo{transition:none}}

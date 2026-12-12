@@ -1,27 +1,28 @@
+import {catalog} from "@/lib/database";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowRight, ArrowUpLeft } from "lucide-react";
-import { getPost, POSTS } from "@/lib/posts";
+
 import { faNum, SITE } from "@/lib/format";
 import interior from "@/components/ui/interior.module.css";
 import { PostArt } from "../PostArt";
 import styles from "../journal.module.css";
 
-export function generateStaticParams() {
-  return POSTS.map((p) => ({ slug: p.slug }));
-}
+
 
 export async function generateMetadata({ params }: PageProps<"/blog/[slug]">): Promise<Metadata> {
   const { slug } = await params;
-  const post = getPost(slug);
+  const POSTS=catalog().posts;
+  const post = POSTS.find(item=>item.slug===slug);
   return post ? { title: post.title, description: post.excerpt } : {};
 }
 
 async function PostPageContent({ params }: Pick<PageProps<"/blog/[slug]">, "params">) {
   const { slug } = await params;
-  const post = getPost(slug);
+  const POSTS=catalog().posts;
+  const post = POSTS.find(item=>item.slug===slug);
   if (!post) notFound();
   const others = POSTS.filter((p) => p.slug !== slug).slice(0, 2);
 

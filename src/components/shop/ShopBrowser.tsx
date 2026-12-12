@@ -1,4 +1,6 @@
 "use client";
+import {useCatalog} from "@/lib/useCatalog";
+
 
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -7,7 +9,7 @@ import { Search, SlidersHorizontal, X } from "lucide-react";
 import {
   CATEGORIES,
   GENDER_FA,
-  PRODUCTS,
+
   SKIN_TYPES,
   type CategoryId,
   type Gender,
@@ -27,8 +29,7 @@ const SORTS = {
   rating: "بیشترین امتیاز",
 };
 
-const GLOBAL_MAX_PRICE =
-  Math.ceil(Math.max(...PRODUCTS.map((p) => p.price)) / 1_000_000) * 1_000_000;
+
 
 export function ShopBrowser({
   initialCat,
@@ -37,6 +38,9 @@ export function ShopBrowser({
   initialCat?: CategoryId;
   discountedOnly?: boolean;
 }) {
+  const PRODUCTS=useCatalog().products;
+  const GLOBAL_MAX_PRICE =
+  Math.ceil(Math.max(...PRODUCTS.map((p) => p.price)) / 1_000_000) * 1_000_000;
   const [cat, setCat] = useState<CategoryId | "all">(initialCat ?? "all");
   const [genders, setGenders] = useState<Gender[]>([]);
   const [shapes, setShapes] = useState<FrameShape[]>([]);
@@ -61,7 +65,7 @@ export function ShopBrowser({
 
   const facets = useMemo(
     () => getAvailableFacets(PRODUCTS, cat, discountedOnly),
-    [cat, discountedOnly],
+    [PRODUCTS, cat, discountedOnly],
   );
 
   function selectCategory(nextCat: CategoryId | "all") {
@@ -94,7 +98,7 @@ export function ShopBrowser({
     if (sort === "new") sorted.sort((a, b) => Number(!!b.isNew) - Number(!!a.isNew));
     if (sort === "popular") sorted.sort((a, b) => Number(!!b.bestSeller) - Number(!!a.bestSeller));
     return sorted;
-  }, [cat, discountedOnly, saleOnly, query, genders, shapes, brands, skins, maxPrice, inStock, sort]);
+  }, [PRODUCTS, cat, discountedOnly, saleOnly, query, genders, shapes, brands, skins, maxPrice, inStock, sort]);
 
   const toggle = <T,>(arr: T[], v: T, set: (a: T[]) => void) =>
     set(arr.includes(v) ? arr.filter((x) => x !== v) : [...arr, v]);

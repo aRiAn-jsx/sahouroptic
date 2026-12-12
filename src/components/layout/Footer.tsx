@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { ArrowUpLeft, Clock3, MapPin, MessageCircle, Phone, Send } from "lucide-react";
 import { Logo } from "./Logo";
-import { SITE } from "@/lib/format";
+import {catalog} from "@/lib/database";
+import {siteInfo} from "@/lib/catalog";
 import { CATEGORIES, type CategoryId } from "@/lib/products";
 
 function InstagramIcon({ className }: { className?: string }) {
@@ -35,6 +36,8 @@ const SERVICE_LINKS = [
   { href: "/about", label: "دربارهٔ ما و متخصص" },
 ];
 
+export function Footer() {
+  const SITE=siteInfo(catalog());
 const SOCIALS = [
   { label: "اینستاگرام", href: SITE.instagram, icon: InstagramIcon, external: true },
   { label: "واتس‌اپ", href: SITE.whatsapp, icon: MessageCircle, external: true },
@@ -42,7 +45,7 @@ const SOCIALS = [
   { label: "تماس تلفنی", href: SITE.phoneHref, icon: Phone, external: false },
 ];
 
-export function Footer() {
+
   return (
     <footer className="border-t border-[#2d382e]/14 bg-[#f2f0eb] text-[#1b1b19]">
       <div className="mx-auto grid max-w-[1360px] gap-10 px-5 py-14 sm:px-8 lg:grid-cols-12 lg:gap-8 lg:py-16">

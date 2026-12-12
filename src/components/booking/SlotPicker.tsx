@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect,useMemo, useState } from "react";
 import { Moon, Sun } from "lucide-react";
 import { BOOKING } from "@/lib/content";
 import { bookableDays, fmtTime, isPast, isTaken, useBookings } from "@/lib/bookings";
@@ -17,6 +17,8 @@ export function SlotPicker({
   onChange: (date: string, time: string | null) => void;
   exceptCode?: string;
 }) {
+  const [reserved,setReserved]=useState<string[]>([]);
+  useEffect(()=>{fetch("/api/requests").then(r=>r.json()).then(setReserved).catch(()=>{})},[]);
   const hydrated = useHydrated();
   // "today" only exists on the client
   const days = useMemo(() => (hydrated ? bookableDays() : []), [hydrated]);
@@ -29,7 +31,7 @@ export function SlotPicker({
       <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-2">
         {days.map((d) => {
           const free = [...BOOKING.slots.morning, ...BOOKING.slots.evening].filter(
-            (t) => !isTaken(bookings, d.iso, t, exceptCode) && !isPast(d.iso, t),
+            (t) => !reserved.includes(d.iso+" "+t) && !isTaken(bookings, d.iso, t, exceptCode) && !isPast(d.iso, t),
           ).length;
           const sel = active === d.iso;
           return (
@@ -71,7 +73,7 @@ export function SlotPicker({
         <div className="grid grid-cols-4 gap-2 sm:grid-cols-6">
           {active &&
             BOOKING.slots[shift].map((t) => {
-              const taken = isTaken(bookings, active, t, exceptCode) || isPast(active, t);
+              const taken = reserved.includes(active+" "+t)||isTaken(bookings, active, t, exceptCode) || isPast(active, t);
               const sel = date === active && time === t;
               return (
                 <button

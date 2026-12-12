@@ -1,19 +1,23 @@
 "use client";
+import {useCatalog} from "@/lib/useCatalog";
+
 
 import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
 import { motion, useReducedMotion } from "motion/react";
 import { ChevronLeft, ChevronRight, Maximize2, ShieldCheck, X } from "lucide-react";
-import { ALBUMS, GALLERY, type AlbumId, type GalleryItem } from "@/lib/content";
+import { ALBUMS,  type AlbumId, type GalleryItem } from "@/lib/content";
 import { faNum } from "@/lib/format";
-import { GlassesSVG } from "../GlassesSVG";
-import surface from "../ui/light-reflection.module.css";
+import Image from "next/image";
+
 import styles from "./gallery.module.css";
 
 const PAGE = 18;
 const FILTERS = [{ id: "all", fa: "همه" }, ...ALBUMS] as const;
-const COUNTS = Object.fromEntries(FILTERS.map(({ id }) => [id, id === "all" ? GALLERY.length : GALLERY.filter((item) => item.album === id).length]));
+
 
 export function GalleryBrowser({ initialAlbum }: { initialAlbum?: AlbumId }) {
+  const GALLERY=useCatalog().gallery;
+  const COUNTS = Object.fromEntries(FILTERS.map(({ id }) => [id, id === "all" ? GALLERY.length : GALLERY.filter((item) => item.album === id).length]));
   const [album, setAlbum] = useState<AlbumId | "all">(initialAlbum ?? "all");
   const [shown, setShown] = useState(PAGE);
   const [open, setOpen] = useState<number | null>(null);
@@ -57,7 +61,7 @@ export function GalleryBrowser({ initialAlbum }: { initialAlbum?: AlbumId }) {
       {album === "before-after" && (
         <p className={styles.consent}><ShieldCheck size={19} aria-hidden="true" /> انتشار تصاویر واقعی قبل و بعد با رضایت کتبی و بدون نمایش هویت انجام می‌شود.</p>
       )}
-      <div className={styles.grid}>
+      {!total && <p className="py-12 text-center">هنوز تصویری در این آلبوم منتشر نشده است.</p>}<div className={styles.grid}>
         {visible.map((item, index) => (
           <button key={item.id} type="button" className={styles.tile} data-ratio={item.ratio}
             style={{ "--tile-tone": item.tone, "--tile-delay": `${(index % 8) * 32}ms` } as CSSProperties}
@@ -65,10 +69,10 @@ export function GalleryBrowser({ initialAlbum }: { initialAlbum?: AlbumId }) {
             onClick={(event) => { opener.current = event.currentTarget; setOpen(index); }}>
             <span className={styles.tileImage} aria-hidden="true">
               <TileArt item={item} />
-              <span className={surface.reflection} />
+
             </span>
             <span className={styles.tileCaption}>
-              <span>{item.title}</span><Maximize2 size={16} aria-hidden="true" />
+              <span><small>{ALBUMS.find(a=>a.id===item.album)?.fa}</small>{item.title}</span><Maximize2 size={16} aria-hidden="true" />
             </span>
           </button>
         ))}
@@ -138,15 +142,5 @@ function GalleryLightbox({ item, index, total, onClose, onStep }: {
 }
 
 function TileArt({ item }: { item: GalleryItem }) {
-  if (!item.look) return null;
-
-  const frame = <GlassesSVG config={item.look} className={styles.frame} />;
-  if (item.album !== "before-after") return frame;
-
-  return (
-    <span className={styles.comparison}>
-      <span>قبل</span>
-      <span>{frame}<span>بعد</span></span>
-    </span>
-  );
+  return <Image src={item.photo} alt={item.alt} fill unoptimized draggable={false} className={styles.photo}/>;
 }

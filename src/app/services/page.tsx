@@ -1,12 +1,14 @@
+import {catalog} from "@/lib/database";
+import {siteInfo} from "@/lib/catalog";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowDown, ArrowUpLeft, Baby, CalendarDays, Contact, Glasses, MonitorSmartphone, ScanEye } from "lucide-react";
 import { InteriorHeading } from "@/components/ui/InteriorHeading";
 import { VisionTest } from "@/components/exam/VisionTest";
 import interior from "@/components/ui/interior.module.css";
-import glass from "@/components/ui/optical-glass.module.css";
-import { BOOKING, SERVICES, SPECIALIST } from "@/lib/content";
-import { SITE, faNum, toman } from "@/lib/format";
+
+import { BOOKING, SPECIALIST } from "@/lib/content";
+import { faNum, toman } from "@/lib/format";
 import styles from "./services.module.css";
 
 export const metadata: Metadata = {
@@ -17,6 +19,8 @@ export const metadata: Metadata = {
 const ICONS = { exam: ScanEye, kids: Baby, lens: Contact, frame: Glasses, screen: MonitorSmartphone };
 
 export default function ServicesPage() {
+  const data=catalog(), SITE=siteInfo(data), SERVICES=data.services;
+  const photos={exam:"services",kids:"kids",lens:"contact-lens",frame:"frame-guide",screen:"blue-light"};
   return (
     <div className={interior.page}>
       <div className={interior.shell}>
@@ -33,7 +37,8 @@ export default function ServicesPage() {
             {SERVICES.map((service) => {
               const Icon = ICONS[service.id];
               return (
-                <article key={service.id} className={`${styles.service} ${glass.glass}`}>
+                <article key={service.id} className={styles.service}>
+                  <div className={styles.photo} style={{backgroundImage:'url(/images/hero/'+photos[service.id]+'.webp)'}}/>
                   <span className={styles.icon}><Icon size={24} strokeWidth={1.6} aria-hidden="true" /></span>
                   <h3>{service.title}</h3>
                   <p>{service.desc}</p>

@@ -160,7 +160,7 @@ export const BANNERS: Banner[] = [
 /* ------------------------------------------------------------------ */
 
 export const ALBUMS = [
-  { id: "clinic", fa: "فضای مطب و گالری" },
+  { id: "clinic", fa: "کارگاه و عدسی" },
   { id: "frames", fa: "فریم‌ها" },
   { id: "sun", fa: "عینک آفتابی" },
   { id: "kids", fa: "کودکان" },
@@ -174,36 +174,24 @@ export interface GalleryItem {
   album: AlbumId;
   title: string;
   alt: string;
-  /** stand-in visual until real photos are uploaded */
+  photo: string;
   look?: GlassesConfig;
   tone: string;
   ratio: "square" | "tall" | "wide";
   consent?: boolean;
 }
 
-const SHAPES = ["round", "rectangle", "cateye", "aviator", "hexagon", "panto"] as const;
-const FINISHES = ["glossy", "matte", "metal", "tortoise", "crystal"] as const;
-const COLORS = ["#2a2f1f", "#859163", "#b8c290", "#7a4a1e", "#d4af6a", "#6e1b2c", "#1d2a4d", "#c9ccd2"];
-const LENS = ["clear", "smoke", "brown", "green", "gradient", "blue"] as const;
-const TONES = ["#eef0e6", "#e4e8d6", "#f3efe6", "#e9ecdf", "#dfe5cc", "#f1f2ea"];
-const RATIOS = ["square", "tall", "wide", "square", "tall"] as const;
-
-/** 72 deterministic placeholder items so pagination and filters can be exercised */
-export const GALLERY: GalleryItem[] = Array.from({ length: 72 }, (_, i) => {
-  const album = ALBUMS[i % ALBUMS.length].id;
-  const shape = SHAPES[(i * 7) % SHAPES.length];
-  const finish = FINISHES[(i * 3) % FINISHES.length];
-  const color = finish === "metal" ? ["#d4af6a", "#c9ccd2", "#d79a86"][i % 3] : COLORS[(i * 5) % COLORS.length];
-  const lens = album === "sun" ? (["smoke", "brown", "green", "gradient"] as const)[i % 4] : album === "kids" ? "clear" : LENS[i % LENS.length];
-  const albumFa = ALBUMS.find((a) => a.id === album)!.fa;
-  return {
-    id: `g${i + 1}`,
-    album,
-    title: `${albumFa} — تصویر ${i + 1}`,
-    alt: `نمونه تصویر ${i + 1} از آلبوم ${albumFa}`,
-    look: { shape, finish, frameColor: color, templeColor: color, lens },
-    tone: TONES[i % TONES.length],
-    ratio: RATIOS[i % RATIOS.length],
-    consent: album === "before-after" ? true : undefined,
-  };
-});
+const photos: [AlbumId,string,string][] = [
+ ["sun","فرم‌های جسورانه","studio/sunglasses-sculpted.jpg"],
+ ["frames","ظرافت تیتانیوم","studio/optical-titanium.jpg"],
+ ["kids","اولین عینک","hero/kids.webp"],
+ ["frames","استات لاک‌پشتی","studio/optical-tortoise.jpg"],
+ ["sun","خلبانی کلاسیک","studio/sunglasses-aviator.jpg"],
+ ["clinic","نگاهی به جزئیات ساخت","home-2/atelier-exploded.webp"],
+ ["frames","انتخاب فرم صورت","hero/frame-guide.webp"],
+ ["clinic","عدسی و لنز","hero/contact-lens.webp"],
+ ["sun","استایل روزمره","studio/lookbook-editorial.jpg"],
+];
+export const GALLERY: GalleryItem[] = photos.map(([album,title,file],i)=>({
+ id:'g'+i,album,title,alt:title,photo:'/images/'+file,tone:'#e9ede6',ratio:'wide'
+}));
