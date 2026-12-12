@@ -1,13 +1,13 @@
 .page {
-  --color-canvas: #faf9f6;
+  --color-canvas: var(--site-paper);
   --color-canvas-2: #f2f0eb;
   --color-panel: #fff;
   --color-panel-2: #e5e9e1;
   --color-preview: #efede5;
-  --color-fg: #1b1b19;
+  --color-fg: #182b25;
   --color-mute: #555a51;
   --color-line: #78816f39;
-  --color-iris: #345841;
+  --color-iris: var(--forest-ink);
   --color-sage: #365942;
   --color-olive: #6eb08c;
   --color-ember: #923b25;
@@ -18,10 +18,10 @@
   min-height: 78svh;
   background: var(--color-canvas);
   color: var(--color-fg);
-  padding-block: clamp(96px, 8.6vw, 129px) clamp(60px, 8vw, 120px);
+  padding-block: var(--site-start) clamp(46px,6vw,88px);
 }
 
-.shell { width: min(92%, 1360px); margin-inline: auto; }
+.shell { width: calc(100% - 2 * var(--site-edge)); margin-inline: auto; }
 
 .lightNav {
   --color-mute: #495246;
@@ -40,9 +40,9 @@
   overflow: hidden;
   isolation: isolate;
   border: 1px solid #64735d36;
-  border-radius: clamp(22px, 3vw, 44px);
+  border-radius: var(--surface-radius);
   background: var(--horizon);
-  box-shadow: 0 21px 52px -27px #2938264d;
+  box-shadow: none;
 }
 
 .heroCopy {
@@ -76,7 +76,7 @@
   transition: background-color 200ms var(--ease), transform 200ms var(--ease);
 }
 
-.primary { color: #faf9f6; background: #2f563e; }
+.primary { color: #faf9f6; background: var(--forest-ink); }
 .primary:hover { background: #3f7052; transform: translateY(-2px); }
 .secondary { color: #264834; border-color: #2f563e45; background: #faf9f6b8; }
 .secondary:hover { background: #e8f2eb; border-color: #2f563e; }
@@ -151,9 +151,9 @@
   overflow: hidden;
   margin-block-end: clamp(23px, 3.5vw, 48px);
   border: 1px solid #838b7d36;
-  border-radius: clamp(20px, 2.45vw, 34px);
-  background: #f0eee7;
-  box-shadow: 0 20px 34px -28px #33362b5c;
+  border-radius: var(--surface-radius);
+  background: radial-gradient(ellipse at 98% 0%, #f6f7ee, transparent 70%), #e0ede6;
+  box-shadow: none;
 }
 .headingCopy { z-index: 1; padding: clamp(23px, 4.5vw, 68px); }
 .headingCopy > * { animation: arrive 470ms var(--ease) both; }
@@ -177,8 +177,8 @@
   min-width: 0;
   border: 1px solid #75886f48;
   border-radius: clamp(17px, 2.1vw, 29px);
-  background: linear-gradient(148deg, #fff, #f6f7f2);
-  box-shadow: inset 0 1px 2px #fff, 0 18px 37px -29px #2e483968;
+  background: #fff;
+  box-shadow: 0 8px 26px -20px #173a3240;
 }
 .empty {
   position: relative;

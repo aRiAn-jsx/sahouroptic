@@ -1,8 +1,8 @@
 .wrap {
-  background: #f3f5ef;
+  background: var(--site-paper);
   color: #1a352c;
   min-height: 85svh;
-  padding: 110px 4vw 50px;
+  padding: var(--site-start) var(--site-edge) 50px;
   font-size: 14px;
 }
 .frame {

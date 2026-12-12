@@ -2,85 +2,20 @@
   --hdr-paper: #faf9f6;
   --hdr-ink: #1b1b19;
   --hdr-mute: #52574f;
-  --hdr-accent: #2f563e;
+  --hdr-accent: var(--forest-ink);
   --hdr-line: rgba(45, 56, 46, 0.12);
   --hdr-ease: cubic-bezier(0.16, 1, 0.3, 1);
   color: var(--hdr-ink);
 }
 
-/* =========================================================
-   1. LANDING HEADER VARIANT (fixed curved optical bridge)
-   ========================================================= */
-.landingSpacer {
-  height: 76px;
-  width: 100%;
-  background: #909c8b;
-  flex-shrink: 0;
-}
-
-.headerLanding {
-  position: fixed;
-  top: 0;
-  inset-inline: 0;
-  z-index: 58;
-  width: 100%;
-  background: var(--hdr-paper);
-  border-inline: 1.5px solid rgba(51, 50, 47, 0.12);
-  border-bottom: 1.5px solid rgba(51, 50, 47, 0.12);
-  border-bottom-left-radius: clamp(28px, 4.2vw, 52px);
-  border-bottom-right-radius: clamp(28px, 4.2vw, 52px);
-  box-shadow: 0 14px 36px rgba(27, 27, 25, 0.11), 0 4px 12px rgba(27, 27, 25, 0.06);
-  transition: box-shadow 220ms var(--hdr-ease), border-radius 220ms var(--hdr-ease);
-}
-
-.headerLanding[data-menu-open="true"] {
-  border-bottom-left-radius: 0;
-  border-bottom-right-radius: 0;
-  box-shadow: 0 1px 0 rgba(45, 56, 46, 0.1);
-}
-
-.headerLandingInner {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 20px;
-  min-height: 76px;
-  max-width: 1440px;
-  margin-inline: auto;
-  padding-inline: clamp(18px, 3.6vw, 56px);
-}
-
-.landingNotch {
-  position: absolute;
-  left: 50%;
-  top: calc(100% - 1.5px);
-  transform: translateX(-50%);
-  width: 156px;
-  height: 28px;
-  pointer-events: none;
-  filter: drop-shadow(0 10px 16px rgba(27, 27, 25, 0.12));
-  transition: opacity 180ms var(--hdr-ease);
-}
-
-.headerLanding[data-menu-open="true"] .landingNotch {
-  opacity: 0;
-}
-
-.landingNotch svg {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-
-/* =========================================================
-   2. FLOATING HEADER VARIANT (interior & editorial pages)
-   ========================================================= */
 .headerFloatingWrap {
   position: fixed;
   inset-inline: 0;
   top: 0;
   z-index: 58;
-  padding: 12px clamp(12px, 2.4vw, 24px) 0;
+  width: var(--site-width);
+  margin-inline: auto;
+  padding: var(--site-edge) var(--site-edge) 0;
   pointer-events: none;
 }
 
@@ -90,22 +25,22 @@
   align-items: center;
   justify-content: space-between;
   gap: 20px;
-  height: 66px;
+  height: 70px;
   max-width: 1360px;
   margin-inline: auto;
   padding-inline: clamp(14px, 2vw, 24px);
   border: 1px solid rgba(72, 86, 73, 0.16);
-  border-radius: 20px;
-  background: rgba(250, 249, 246, 0.88);
+  border-radius: var(--bar-radius);
+  background: #ffffffed;
   backdrop-filter: blur(22px) saturate(135%);
   -webkit-backdrop-filter: blur(22px) saturate(135%);
-  box-shadow: 0 12px 34px -12px rgba(27, 36, 29, 0.14);
+  box-shadow: 0 4px 14px #143f3108;
   transition: background-color 220ms var(--hdr-ease), box-shadow 220ms var(--hdr-ease), border-color 220ms var(--hdr-ease);
 }
 
 .headerFloatingWrap[data-scrolled="true"] .headerFloatingBar,
 .headerFloatingWrap[data-menu-open="true"] .headerFloatingBar {
-  background: rgba(250, 249, 246, 0.96);
+  background: #ffffffed;
   border-color: rgba(47, 86, 62, 0.22);
   box-shadow: 0 18px 42px -16px rgba(27, 36, 29, 0.2);
 }
@@ -145,7 +80,7 @@
 .navList {
   display: flex;
   align-items: center;
-  gap: clamp(12px, 1.45vw, 22px);
+  gap: clamp(2px, .34vw, 8px);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -156,8 +91,9 @@
   display: inline-flex;
   align-items: center;
   min-height: 42px;
-  padding-inline: 2px;
-  font-size: 0.86rem;
+  padding-inline: clamp(8px, .82vw, 13px);
+  border-radius: 12px;
+  font-size: .91rem;
   font-weight: 650;
   color: var(--hdr-mute);
   white-space: nowrap;
@@ -167,7 +103,8 @@
 
 .navLink:hover,
 .navLink[aria-current="page"] {
-  color: var(--hdr-ink);
+  color: var(--forest-ink);
+  background: #e8f1ec;
 }
 
 .navLink[aria-current="page"] {
@@ -176,8 +113,8 @@
 
 .navIndicator {
   position: absolute;
-  inset-inline: 0;
-  bottom: 7px;
+  inset-inline: 35%;
+  bottom: 4px;
   height: 2px;
   border-radius: 999px;
   background: var(--hdr-accent);
@@ -186,8 +123,8 @@
 .navLink::after {
   content: "";
   position: absolute;
-  inset-inline: 0;
-  bottom: 7px;
+  inset-inline: 35%;
+  bottom: 4px;
   height: 1.5px;
   border-radius: 999px;
   background: rgba(47, 86, 62, 0.35);
@@ -404,25 +341,7 @@
 }
 
 @media (max-width: 900px) {
-  .landingSpacer {
-    height: 64px;
-  }
-  .headerLandingInner {
-    min-height: 64px;
-    padding-inline: 16px;
-    gap: 10px;
-  }
-  .headerLanding {
-    border-bottom-left-radius: 26px;
-    border-bottom-right-radius: 26px;
-  }
-  .landingNotch {
-    width: 116px;
-    height: 22px;
-  }
-  .headerFloatingWrap {
-    padding: 8px 10px 0;
-  }
+
   .headerFloatingBar {
     height: 58px;
     padding-inline: 12px;
@@ -435,7 +354,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .headerLanding,
   .headerFloatingBar,
   .navLink,
   .navLink::after,

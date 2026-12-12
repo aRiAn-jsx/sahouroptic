@@ -5,11 +5,11 @@
   overflow: hidden;
   isolation: isolate;
   border: 1px solid #536a534a;
-  border-radius: clamp(22px, 3vw, 44px);
+  border-radius: var(--surface-radius);
   background:
     radial-gradient(ellipse at 93% -10%, #ecf1e2c9 0%, transparent 58%),
     linear-gradient(160deg, #a5b29f, #909c8b 52%, #8a9988);
-  box-shadow: 0 25px 55px -32px #283d2d68;
+  box-shadow: none;
 }
 
 .hero::after {

@@ -47,11 +47,11 @@ const SOCIALS = [
 
 
   return (
-    <footer className="border-t border-[#2d382e]/14 bg-[#f2f0eb] text-[#1b1b19]">
+    <footer className="site-footer">
       <div className="mx-auto grid max-w-[1360px] gap-10 px-5 py-14 sm:px-8 lg:grid-cols-12 lg:gap-8 lg:py-16">
         <div className="space-y-5 lg:col-span-4">
           <Logo />
-          <p className="max-w-sm text-sm leading-7 text-[#53584f]">
+          <p className="max-w-sm text-sm leading-7 text-[#c6d9d2]">
             مرکز تخصصی بینایی‌سنجی و فروشگاه عینک ساهور در مشهد. معاینهٔ دقیق زیر نظر {SITE.optometrist}، انتخاب
             فریم متناسب با فرم صورت و نصب تخصصی عدسی.
           </p>
@@ -63,7 +63,7 @@ const SOCIALS = [
                 target={external ? "_blank" : undefined}
                 rel={external ? "noopener noreferrer" : undefined}
                 aria-label={label}
-                className="grid size-10 place-items-center rounded-full border border-[#2d382e]/14 bg-[#faf9f6] text-[#3a463d] transition hover:border-[#2f563e] hover:bg-[#2f563e] hover:text-[#faf9f6]"
+                className="grid size-10 place-items-center rounded-full border border-[#2d382e]/14 bg-[#faf9f6] text-[#173c31] transition hover:border-[#2f563e] hover:bg-[#2f563e] hover:text-[#faf9f6]"
               >
                 <Icon className="size-4" strokeWidth={1.8} aria-hidden="true" />
               </a>
@@ -72,17 +72,17 @@ const SOCIALS = [
         </div>
 
         <div className="lg:col-span-2">
-          <h3 className="mb-4 text-sm font-extrabold text-[#1b1b19]">فروشگاه</h3>
-          <ul className="space-y-2.5 text-sm text-[#53584f]">
+          <h3 className="mb-4 text-sm font-extrabold text-white">فروشگاه</h3>
+          <ul className="space-y-2.5 text-sm text-[#c6d9d2]">
             {STORE_LINKS.map((id) => (
               <li key={id}>
-                <Link href={`/shop?cat=${id}`} className="transition hover:text-[#2f563e]">
+                <Link href={`/shop?cat=${id}`} className="transition hover:text-[#d4f7ac]">
                   {CATEGORIES[id].fa}
                 </Link>
               </li>
             ))}
             <li>
-              <Link href="/configurator" className="font-bold text-[#2f563e] transition hover:underline">
+              <Link href="/configurator" className="font-bold text-[#173c31] transition hover:underline">
                 طراحی عینک سه‌بعدی
               </Link>
             </li>
@@ -90,11 +90,11 @@ const SOCIALS = [
         </div>
 
         <div className="lg:col-span-2">
-          <h3 className="mb-4 text-sm font-extrabold text-[#1b1b19]">خدمات و دسترسی</h3>
-          <ul className="space-y-2.5 text-sm text-[#53584f]">
+          <h3 className="mb-4 text-sm font-extrabold text-white">خدمات و دسترسی</h3>
+          <ul className="space-y-2.5 text-sm text-[#c6d9d2]">
             {SERVICE_LINKS.map((item) => (
               <li key={item.href}>
-                <Link href={item.href} className="transition hover:text-[#2f563e]">
+                <Link href={item.href} className="transition hover:text-[#d4f7ac]">
                   {item.label}
                 </Link>
               </li>
@@ -103,43 +103,43 @@ const SOCIALS = [
         </div>
 
         <div className="space-y-4 lg:col-span-4">
-          <h3 className="text-sm font-extrabold text-[#1b1b19]">مراجعهٔ حضوری و تماس</h3>
-          <div className="space-y-3 rounded-2xl border border-[#2d382e]/10 bg-[#faf9f6] p-4 text-sm text-[#4a5047]">
+          <h3 className="text-sm font-extrabold text-white">مراجعهٔ حضوری و تماس</h3>
+          <div className="space-y-3 rounded-2xl border border-white/15 bg-white/5 p-4 text-sm text-[#e7f2eb]">
             <a
               href={SITE.neshan}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-start gap-2.5 transition hover:text-[#2f563e]"
+              className="flex items-start gap-2.5 transition hover:text-[#d4f7ac]"
             >
-              <MapPin className="mt-0.5 size-4 shrink-0 text-[#2f563e]" aria-hidden="true" />
-              <span className="leading-6 font-semibold text-[#1b1b19]">{SITE.address}</span>
+              <MapPin className="mt-0.5 size-4 shrink-0 text-[#d4f7ac]" aria-hidden="true" />
+              <span className="leading-6 font-semibold text-white">{SITE.address}</span>
             </a>
             <div className="flex items-center gap-2.5">
-              <Phone className="size-4 shrink-0 text-[#2f563e]" aria-hidden="true" />
+              <Phone className="size-4 shrink-0 text-[#d4f7ac]" aria-hidden="true" />
               <div className="flex flex-wrap items-center gap-x-3 gap-y-1 font-semibold tabular-nums">
-                <a href={SITE.phoneHref} dir="ltr" className="transition hover:text-[#2f563e]">
+                <a href={SITE.phoneHref} dir="ltr" className="transition hover:text-[#d4f7ac]">
                   {SITE.phone}
                 </a>
-                <span className="text-[#2d382e]/25" aria-hidden="true">
+                <span className="text-white/40" aria-hidden="true">
                   ·
                 </span>
-                <a href={SITE.mobileHref} dir="ltr" className="transition hover:text-[#2f563e]">
+                <a href={SITE.mobileHref} dir="ltr" className="transition hover:text-[#d4f7ac]">
                   {SITE.mobile}
                 </a>
               </div>
             </div>
-            <p className="flex items-start gap-2.5 text-xs leading-6 text-[#5d6359]">
-              <Clock3 className="mt-1 size-4 shrink-0 text-[#2f563e]" aria-hidden="true" />
+            <p className="flex items-start gap-2.5 text-xs leading-6 text-[#bed4ca]">
+              <Clock3 className="mt-1 size-4 shrink-0 text-[#d4f7ac]" aria-hidden="true" />
               <span>
                 {SITE.hours} ({SITE.closed} تعطیل)
               </span>
             </p>
-            <div className="flex flex-wrap items-center gap-2 border-t border-[#2d382e]/10 pt-3">
+            <div className="flex flex-wrap items-center gap-2 border-t border-white/15 pt-3">
               <a
                 href={SITE.neshan}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 rounded-full border border-[#2f563e]/25 bg-white px-3 py-1.5 text-xs font-bold text-[#2f563e] transition hover:border-[#2f563e] hover:bg-[#e8f2eb]"
+                className="inline-flex items-center gap-1 rounded-full border border-[#2f563e]/25 bg-white px-3 py-1.5 text-xs font-bold text-[#173c31] transition hover:border-[#2f563e] hover:bg-[#e8f2eb]"
               >
                 مسیریابی نشان
                 <ArrowUpLeft className="size-3.5" aria-hidden="true" />
@@ -148,14 +148,14 @@ const SOCIALS = [
                 href={SITE.balad}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 rounded-full border border-[#2f563e]/25 bg-white px-3 py-1.5 text-xs font-bold text-[#2f563e] transition hover:border-[#2f563e] hover:bg-[#e8f2eb]"
+                className="inline-flex items-center gap-1 rounded-full border border-[#2f563e]/25 bg-white px-3 py-1.5 text-xs font-bold text-[#173c31] transition hover:border-[#2f563e] hover:bg-[#e8f2eb]"
               >
                 مسیریابی بلد
                 <ArrowUpLeft className="size-3.5" aria-hidden="true" />
               </a>
               <Link
                 href="/contact"
-                className="inline-flex items-center gap-1 px-2 py-1.5 text-xs font-bold text-[#4a5047] transition hover:text-[#2f563e]"
+                className="inline-flex items-center gap-1 px-2 py-1.5 text-xs font-bold text-[#e7f2eb] transition hover:text-[#d4f7ac]"
               >
                 نقشه و تماس
               </Link>
@@ -164,17 +164,17 @@ const SOCIALS = [
         </div>
       </div>
 
-      <div className="border-t border-[#2d382e]/10">
-        <div className="mx-auto flex max-w-[1360px] flex-wrap items-center justify-between gap-4 px-5 py-5 text-xs text-[#5d6359] sm:px-8">
+      <div className="border-t border-white/15">
+        <div className="mx-auto flex max-w-[1360px] flex-wrap items-center justify-between gap-4 px-5 py-5 text-xs text-[#bed4ca] sm:px-8">
           <p>© ۱۴۰۵ {SITE.name} مشهد — تمامی حقوق محفوظ است.</p>
           <div className="flex items-center gap-5">
-            <Link href="/booking" className="font-semibold transition hover:text-[#2f563e]">
+            <Link href="/booking" className="font-semibold transition hover:text-[#d4f7ac]">
               رزرو نوبت
             </Link>
-            <Link href="/wishlist" className="font-semibold transition hover:text-[#2f563e]">
+            <Link href="/wishlist" className="font-semibold transition hover:text-[#d4f7ac]">
               علاقه‌مندی‌ها
             </Link>
-            <Link href="/contact" className="font-semibold transition hover:text-[#2f563e]">
+            <Link href="/contact" className="font-semibold transition hover:text-[#d4f7ac]">
               تماس با ما
             </Link>
           </div>

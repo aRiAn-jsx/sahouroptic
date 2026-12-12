@@ -20,7 +20,7 @@ const CHANNELS = {
   const [open, setOpen] = useState(false);
   if (!CONTACT_BUTTON.enabled) return null;
   return (
-    <div className="fixed bottom-5 left-5 z-[55] flex flex-col items-start gap-2">
+    <div className="fixed bottom-5 left-[max(12px,calc((100vw-var(--site-width))/2-18px))] z-[55] flex flex-col items-start gap-2">
       <AnimatePresence>
         {open &&
           CONTACT_BUTTON.channels.map((id, i) => {
@@ -50,7 +50,7 @@ const CHANNELS = {
         onClick={() => setOpen((o) => !o)}
         aria-label={open ? "بستن" : "ارتباط با ما"}
         aria-expanded={open}
-        className="relative grid size-13 cursor-pointer place-items-center rounded-full bg-[#2f563e] text-[#faf9f6] shadow-xl shadow-[#2f563e]/28 transition hover:scale-105 hover:bg-[#3f7052]"
+        className="relative grid size-13 cursor-pointer place-items-center rounded-full bg-[#143e36] text-[#e2f5c5] ring-4 ring-white/80 shadow-xl shadow-[#2f563e]/28 transition hover:scale-105 hover:bg-[#3f7052]"
       >
         {open ? <X className="relative size-5" /> : <Headset className="relative size-5" />}
       </button>
