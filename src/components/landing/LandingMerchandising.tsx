@@ -2,17 +2,11 @@ import {useCatalog} from "@/lib/useCatalog";
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { ArrowUpLeft, ChevronLeft, ChevronRight, Glasses, Grid2X2, MoonStar, MoreHorizontal, Sun } from "lucide-react";
+import { ArrowUpLeft, ChevronLeft, ChevronRight, Grid2X2 } from "lucide-react";
 import { ProductCard } from "@/components/shop/ProductCard";
-import { CATEGORIES,  isAvailableOffer, type AvailableOffer } from "@/lib/products";
+import { isAvailableOffer, type AvailableOffer } from "@/lib/products";
 import type { ShowroomProduct } from "./productsData";
 import styles from "./merchandising.module.css";
-
-const categories = [
-  { id: "optical", icon: Glasses },
-  { id: "sunglasses", icon: Sun },
-  { id: "night", icon: MoonStar },
-] as const;
 
 export function LandingMerchandising({ products, onAdd }: {
   products: ShowroomProduct[];
@@ -73,34 +67,9 @@ export function LandingMerchandising({ products, onAdd }: {
     track.scrollBy({ left: next ? -step : step });
   }
 
+  if (!offerCount) return null;
   return (
     <div className={styles.merchandising}>
-      <section className={styles.categories} aria-labelledby="category-title">
-        <div className={styles.categoriesHead}>
-          <h2 id="category-title">دسته‌بندی محصولات</h2>
-          <p>انتخاب سریع بر اساس نیاز روزمره</p>
-        </div>
-        <ul className={styles.categoryList}>
-          {categories.map(({ id, icon: Icon }) => (
-            <li key={id}>
-              <Link href={`/shop?cat=${id}`} className={styles.categoryCircleItem} data-category={id}>
-                <span className={styles.categoryCircle} aria-hidden="true">
-                  <Icon size={24} strokeWidth={1.65} />
-                </span>
-                <span className={styles.categoryTitle}>{CATEGORIES[id].fa}</span>
-              </Link>
-            </li>
-          ))}
-          <li>
-            <Link href="/shop" className={styles.categoryCircleItem} data-category="more" aria-label="مشاهده دسته‌بندی‌های بیشتر">
-              <span className={`${styles.categoryCircle} ${styles.categoryCircleMore}`} aria-hidden="true">
-                <MoreHorizontal size={24} strokeWidth={1.9} />
-              </span>
-              <span className={styles.categoryTitle}>بیشتر</span>
-            </Link>
-          </li>
-        </ul>
-      </section>
       {offers.length > 0 && (
         <section className={styles.offers} aria-labelledby="offers-title" dir="rtl">
           <h2 id="offers-title" className="sr-only">تخفیف‌های ویژه</h2>

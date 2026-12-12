@@ -942,7 +942,7 @@
 
 .productGrid {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: clamp(10px, 1.3vw, 18px);
   padding: 0;
   margin: 0;
@@ -1046,12 +1046,8 @@
 /* =========================================================
    RESPONSIVE BREAKPOINTS
    ========================================================= */
-@media (max-width: 1320px) {
-  .productGrid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-}
-
 @media (max-width: 1080px) {
-  .productGrid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
   .lookbook { grid-template-columns: minmax(0, 1fr); }
   .trustList { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }

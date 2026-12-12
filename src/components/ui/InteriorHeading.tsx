@@ -16,7 +16,7 @@ export function InteriorHeading({ title, description, photo, children }: {
         {children && <div className={styles.heroLinks}>{children}</div>}
       </div>
       <div className={styles.headingArt}>
-        <Image src={photo} alt="" fill sizes="(max-width: 680px) 92vw, (max-width: 1480px) 58vw, 825px" fetchPriority="high" />
+        <Image src={photo} alt="" fill sizes="(max-width: 680px) 100vw, 62vw" fetchPriority="high" />
       </div>
     </header>
   );

@@ -221,7 +221,7 @@
   position: relative;
   display: inline-block;
   max-width: 100%;
-  color: #24543b;
+  color: var(--title-accent, #24543b);
 }
 :global(html[data-typeface="kalameh"]) :is(.headingCopy h1, .heroTitle) span::after {
   content: "";
@@ -248,4 +248,13 @@
   border-radius: 50%;
   box-shadow: inset .08em -.08em #b3ceae;
   transform: rotate(-20deg);
+}
+
+/* Match the page's actual inner width, including on systems with a scrollbar. */
+.page:has(> .shell > :is(.pageHeading, .wideHero)) { container-type: inline-size; }
+.shell > :is(.pageHeading, .wideHero) {
+  margin-inline: calc(50% - 50cqi);
+  border-inline: 0;
+  border-radius: 0;
+  box-shadow: none;
 }

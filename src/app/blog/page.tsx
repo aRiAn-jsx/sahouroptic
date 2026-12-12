@@ -18,7 +18,7 @@ export default function BlogPage() {
   return (
     <div className={interior.page}>
       <div className={interior.shell}>
-        <section className={styles.hero} aria-labelledby="journal-title">
+        <section className={`${styles.hero} ${interior.wideHero}`} aria-labelledby="journal-title">
           <div className={styles.heroCopy}>
             <h1 id="journal-title">مجلهٔ <span>ساهور</span></h1>
             <p>دانستنی‌های بینایی، راهنمای خرید و استایل</p>

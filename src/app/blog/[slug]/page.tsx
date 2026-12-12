@@ -29,7 +29,7 @@ async function PostPageContent({ params }: Pick<PageProps<"/blog/[slug]">, "para
   return (
     <div className={interior.page}>
       <article className={interior.shell}>
-        <header className={styles.postHero}>
+        <header className={`${styles.postHero} ${interior.wideHero}`}>
           <div className={styles.postHeroCopy}>
             <Link href="/blog" className={interior.breadcrumb}><ArrowRight size={16} aria-hidden="true" /> بازگشت به مجله</Link>
             <p className={styles.meta}>{post.category} · {post.date} · {faNum(post.read)} دقیقه مطالعه</p>

@@ -16,7 +16,7 @@ export function ProductShowcase({ products, active, onPreview, onAdd }: {
   const getProduct=(slug:string)=>catalog.find(p=>p.slug===slug);
   return (
     <ul className={styles.productGrid}>
-      {products.map((item, index) => {
+      {products.slice(0, 8).map((item, index) => {
         const catalogProduct = getProduct(item.slug);
         if (!catalogProduct) return null;
         return (

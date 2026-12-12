@@ -7,88 +7,6 @@
   background: var(--paper);
 }
 
-.merchandising h2 {
-  margin: 0;
-  font-size: clamp(1.38rem, 2.8vw, 2.55rem);
-  font-weight: 850;
-  line-height: 1.3;
-  letter-spacing: -0.02em;
-}
-
-.categories {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 20px 32px;
-}
-
-.categoriesHead p {
-  margin: 6px 0 0;
-  color: var(--slate);
-  font-size: 0.9rem;
-}
-
-.categoryList {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  gap: clamp(16px, 3vw, 34px);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.categoryCircleItem {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 9px;
-  text-decoration: none;
-  color: var(--ink);
-}
-
-.categoryCircle {
-  display: grid;
-  width: 68px;
-  height: 68px;
-  place-items: center;
-  border-radius: 50%;
-  border: 1px solid rgba(27, 27, 25, 0.12);
-  background: linear-gradient(180deg, #ffffff 0%, #f1efe8 100%);
-  color: #1b1b19;
-  box-shadow: 0 8px 20px rgba(27, 27, 25, 0.06), inset 0 1px 0 #ffffff;
-  transition: transform 200ms var(--ease), background 200ms var(--ease), color 200ms var(--ease), border-color 200ms var(--ease), box-shadow 200ms var(--ease);
-}
-
-.categoryCircleMore {
-  border-style: dashed;
-  border-color: rgba(61, 99, 71, 0.36);
-  background: rgba(110, 176, 140, 0.12);
-  color: #294e3b;
-}
-
-.categoryCircleItem:hover .categoryCircle {
-  transform: translateY(-3px);
-  background: #2f563e;
-  border-color: #2f563e;
-  color: #faf9f6;
-  box-shadow: 0 12px 24px rgba(47, 86, 62, 0.24);
-}
-
-.categoryCircleItem[data-category="more"]:hover .categoryCircle {
-  background: #3f7052;
-  border-color: #3f7052;
-  border-style: solid;
-  color: #faf9f6;
-}
-
-.categoryTitle {
-  font-size: 0.84rem;
-  font-weight: 750;
-  white-space: nowrap;
-}
-
 .offers {
   --offer-columns: 1;
   --offer-gap: clamp(9px, 1vw, 16px);
@@ -246,22 +164,6 @@
 }
 .merchandising :is(a, button):focus-visible { outline-offset: 2px; }
 
-@media (max-width: 680px) {
-  .categories {
-    flex-direction: column;
-    align-items: flex-start;
-  }
-  .categoryList {
-    width: 100%;
-    justify-content: space-between;
-    gap: 10px;
-  }
-  .categoryCircle {
-    width: 58px;
-    height: 58px;
-  }
-}
-
 @media (min-width: 600px) {
   .offers { --offer-columns: 2; }
 }
@@ -290,5 +192,5 @@
 
 @media (prefers-reduced-motion: reduce) {
   .offerGrid { scroll-behavior: auto; }
-  .categoryCircle, .more, .moreIcon svg, .offerArrows button { transition: none; }
+  .more, .moreIcon svg, .offerArrows button { transition: none; }
 }
