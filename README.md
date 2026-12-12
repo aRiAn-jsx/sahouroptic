@@ -50,3 +50,5 @@ Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/bui
 ## فونت کلمه ۴
 
 وزن‌های WOFF2 نسخه استاندارد را با نام‌های اصلی مانند `KalamehWeb-Regular.woff2` در `public/fonts/kalameh/` قرار دهید. فایل‌ها و `FontLicense.txt` در مخزن عمومی قرار نمی‌گیرند. برای انتشار، کد شش‌رقمی مجوز پروژه را در فایل مجوز کنار فونت‌ها درج کنید. در استقرار standalone پوشه public باید کنار server.js باشد. بعد از تغییر فایل‌ها، سرور را مجدداً اجرا کنید. در نبود فایل‌ها، سایت از فونت‌های پشتیبان استفاده می‌کند.
+
+[راهنمای نصب روی Windows Server، IIS و Cloudflare](deploy/WINDOWS.fa.md)
