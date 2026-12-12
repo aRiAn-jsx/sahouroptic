@@ -5,6 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpLeft, ChevronDown, Minus, Plus, Star } from "lucide-react";
 import { faNum, toman } from "@/lib/format";
+import { HeroParticles } from "./HeroParticles";
 import { HeroSocialRail } from "./HeroSocialRail";
 import { modelNumber, type ShowroomProduct } from "./productsData";
 import styles from "./landing.module.css";
@@ -89,13 +90,7 @@ export function MotionHero({
       onKeyDown={handleKeyDown}
     >
       <HeroSocialRail />
-      <p className={styles.signature} dir="rtl">
-        دنیا از <span>نگاه تو</span>
-        <svg viewBox="0 0 240 32" fill="none" aria-hidden="true">
-          <path d="M3 19 Q60 1 124 16 T236 12 Q187 35 123 20 T3 19Z" fill="currentColor" />
-          <path d="M47 10 Q51 10 54 1 Q54 9 63 10 Q54 12 53 20 Q52 12 47 10Z" fill="currentColor" />
-        </svg>
-      </p>
+      <HeroParticles />
       <span className={styles.heroPattern} aria-hidden="true">
         <span key={`pat-${slide.tick}`} className={slide.tick > 0 ? styles.patternReact : undefined}>
           <Image

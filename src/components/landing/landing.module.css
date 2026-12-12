@@ -28,6 +28,7 @@
    ========================================================= */
 .hero {
   --slide-accent: #6eb08c;
+  --visual-offset: clamp(20px, calc(26svh - 148px), 106px);
   --slide-dir: 1;
   position: relative;
   isolation: isolate;
@@ -163,6 +164,20 @@
   animation: pattern-rise 1250ms cubic-bezier(0.19, 1, 0.22, 1) 140ms both;
 }
 
+.particles {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* Keep the mark, light and eyewear aligned as the frame tilts. */
+.displayMask, .heroAura, .frameMotion {
+  translate: 0 var(--visual-offset);
+}
+
 /* Row 1: Visual Stage */
 .visual {
   position: relative;
@@ -171,7 +186,7 @@
   display: grid;
   place-items: center;
   min-width: 0;
-  min-height: clamp(320px, 50svh, 540px);
+  min-height: clamp(414px, 50svh, 540px);
   padding: clamp(24px, 4svh, 48px) clamp(76px, 8vw, 130px) clamp(12px, 2svh, 24px);
   isolation: isolate;
   touch-action: pan-y pinch-zoom;
@@ -1043,6 +1058,7 @@
   .landing { --gutter: 16px; }
 
   .hero {
+    --visual-offset: clamp(12px, 3svh, 30px);
     min-height: auto;
     grid-template-rows: auto auto auto;
     padding: 0 var(--gutter) 20px;
@@ -1179,32 +1195,5 @@
   }
 }
 
-/* The Persian signature occupies the quiet space above the carousel controls. */
-.signature {
-  position: absolute;
-  z-index: 4;
-  bottom: clamp(100px, 14svh, 150px);
-  left: calc((100% - clamp(400px, 38vw, 540px)) / 2 + 3vw);
-  transform: translateX(-50%) rotate(-3deg);
-  color: #172f25;
-  pointer-events: none;
-  white-space: nowrap;
-  font-size: clamp(2.2rem, 3.8vw, 4.5rem);
-  line-height: 1.4;
-  font-weight: 400;
-  margin: 0;
-}
-.signature span { color: #fffdf2; font-weight: 900; }
-.signature svg { position: absolute; width: 96%; top: 94%; left: -3%; color: #fff2bd; }
 .heroCopy h2 { font-size: clamp(1.22rem, 1.9vw, 1.82rem); }
 .heroPrice, .heroOldPrice, .heroRating { font-variant-numeric: tabular-nums; }
-@media (max-width: 900px) {
-  .signature {
-    grid-area: 1 / 1 / 2 / 2;
-    left: 50%;
-    bottom: 1px;
-    font-size: clamp(1.6rem, 5vw, 2rem);
-  }
-  .visual { padding-bottom: 48px; }
-  .socialRail { margin-top: 6px; }
-}
