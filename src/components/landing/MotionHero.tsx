@@ -3,7 +3,7 @@
 import { useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowUpLeft, ChevronDown, ChevronLeft, ChevronRight, Glasses, Minus, Plus, Star } from "lucide-react";
+import { ArrowUpLeft, ChevronDown, Minus, Plus, Star } from "lucide-react";
 import { faNum, toman } from "@/lib/format";
 import { HeroParticles } from "./HeroParticles";
 import { HeroSocialRail } from "./HeroSocialRail";
@@ -91,16 +91,6 @@ export function MotionHero({
     >
       <HeroSocialRail />
       <HeroParticles />
-      <div className={styles.heroTop}>
-        <div className={styles.edition} dir="ltr" aria-label={`مدل ${faNum(active + 1)} از ${faNum(products.length)}`}>
-          <b>{String(active + 1).padStart(2, "0")}</b>
-          <span><i style={{ width: `${100 * (active + 1) / products.length}%` }} /></span>
-          {String(products.length).padStart(2, "0")}
-        </div>
-        <Link href="/configurator" dir="rtl">
-          <Glasses size={20} aria-hidden="true" /> طراحی عینک <ArrowUpLeft size={15} aria-hidden="true" />
-        </Link>
-      </div>
       <span className={styles.heroPattern} aria-hidden="true">
         <span key={`pat-${slide.tick}`} className={slide.tick > 0 ? styles.patternReact : undefined}>
           <Image
@@ -199,7 +189,6 @@ export function MotionHero({
 
       <div className={styles.heroFooterRow}>
         <div className={styles.heroDotsWrap}>
-          <button type="button" className={styles.slideArrow} aria-label="مدل قبلی" onClick={()=>step(-1)}><ChevronLeft size={19}/></button>
           <div className={styles.heroSlideDots} role="group" aria-label="انتخاب سریع اسلاید" dir="ltr">
             {products.map((item, index) => (
               <button
@@ -215,7 +204,6 @@ export function MotionHero({
               </button>
             ))}
           </div>
-          <button type="button" className={styles.slideArrow} aria-label="مدل بعدی" onClick={()=>step(1)}><ChevronRight size={19}/></button>
         </div>
 
         <div className={styles.heroInfo}>

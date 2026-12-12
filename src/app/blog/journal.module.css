@@ -1,4 +1,4 @@
-.hero, .postHero { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: clamp(12px, 2.4vw, 35px); align-items: center; padding: clamp(13px, 2.7vw, 36px); border: 1px solid #87998259; border-radius: var(--surface-radius); background: #eaf1eb; box-shadow: none; }
+.hero, .postHero { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: clamp(12px, 2.4vw, 35px); align-items: center; padding: clamp(13px, 2.7vw, 36px); border: 1px solid #87998259; border-radius: clamp(23px, 3.2vw, 42px); background: #f0eee7; box-shadow: 0 20px 34px -28px #33362b5c; }
 .heroCopy { padding: clamp(10px, 3.7vw, 50px); animation: journal-in 590ms var(--ease) both; }
 .heroCopy h1 { font-size: clamp(2.4rem, 7.3vw, 7rem); font-weight: 900; line-height: 1.05; letter-spacing: -.055em; }
 .heroCopy h1 span { color: #355a46; }

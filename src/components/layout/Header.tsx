@@ -17,6 +17,7 @@ export const NAV = HEADER_NAV;
 export function Header() {
   const reducedMotion = useReducedMotion();
   const pathname = usePathname();
+  const isLanding = pathname === "/";
   const [scrolled, setScrolled] = useState(false);
   const [menuAt, setMenuAt] = useState<string | null>(null);
   const menuOpen = menuAt === pathname;
@@ -158,13 +159,36 @@ export function Header() {
 
   return (
     <div className={styles.headerRoot}>
-      <header
-        className={styles.headerFloatingWrap}
-        data-scrolled={scrolled || undefined}
-        data-menu-open={menuOpen || undefined}
-      >
-        <div className={styles.headerFloatingBar}>{barContent}</div>
-      </header>
+      {isLanding ? (
+        <>
+          <div className={styles.landingSpacer} aria-hidden="true" />
+          <header
+            className={styles.headerLanding}
+            data-scrolled={scrolled || undefined}
+            data-menu-open={menuOpen || undefined}
+          >
+            <div className={styles.headerLandingInner}>{barContent}</div>
+            <span className={styles.landingNotch} aria-hidden="true">
+              <svg viewBox="0 0 168 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M0 0C36 0 54 6 73 24C79 30 89 30 95 24C114 6 132 0 168 0H0Z" fill="#faf9f6" />
+                <path
+                  d="M0 0.75C36 0.75 54 6.75 73 24.5C79 30.5 89 30.5 95 24.5C114 6.75 132 0.75 168 0.75"
+                  stroke="rgba(51, 50, 47, 0.13)"
+                  strokeWidth="1.5"
+                />
+              </svg>
+            </span>
+          </header>
+        </>
+      ) : (
+        <header
+          className={styles.headerFloatingWrap}
+          data-scrolled={scrolled || undefined}
+          data-menu-open={menuOpen || undefined}
+        >
+          <div className={styles.headerFloatingBar}>{barContent}</div>
+        </header>
+      )}
 
       <AnimatePresence>
         {menuOpen && (

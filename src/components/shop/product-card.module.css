@@ -1,5 +1,5 @@
 .card {
-  --card-radius: clamp(17px, 1.5vw, 23px);
+  --card-radius: clamp(18px, 1.5vw, 24px);
   --panel-inset: 8px;
   position: relative;
   isolation: isolate;
@@ -19,7 +19,8 @@
     radial-gradient(ellipse at 50% 24%, #eceee9 0%, #d4d8d1 56%, #b2b7af 100%);
   box-shadow: var(
     --product-card-shadow,
-    0 6px 16px -12px #163a2940
+    0 14px 28px -18px rgba(17, 22, 18, 0.28),
+    0 2px 8px -4px rgba(17, 22, 18, 0.1)
   );
   scroll-snap-align: start;
   transition:
@@ -196,9 +197,18 @@
   padding: 12px 13px 11px;
   border: 1px solid rgba(255, 255, 255, 0.36);
   border-radius: calc(var(--card-radius) - var(--panel-inset));
-  background: #112e29db;
-  backdrop-filter: blur(16px);
-  color: white;
+  background: linear-gradient(
+    172deg,
+    rgba(132, 136, 130, 0.34) 0%,
+    rgba(66, 71, 67, 0.5) 56%,
+    rgba(38, 42, 39, 0.62) 100%
+  );
+  backdrop-filter: blur(22px) saturate(145%);
+  -webkit-backdrop-filter: blur(22px) saturate(145%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.42),
+    0 10px 22px -12px rgba(0, 0, 0, 0.24);
+  color: #ffffff;
   text-align: right;
 }
 
@@ -240,8 +250,8 @@
   justify-content: center;
   padding: 6px 12px;
   border-radius: 999px;
-  background: #e1f8c3;
-  color: #19382d;
+  background: #ffffff;
+  color: #1c201d;
   font-size: 0.72rem;
   font-weight: 800;
   line-height: 1;

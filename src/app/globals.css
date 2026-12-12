@@ -29,6 +29,7 @@
 }
 
 :root {
+  --content-width: 1200px;
   --sahour-primary: "Kalameh";
   --sahour-text: var(--sahour-primary), var(--font-vazir);
   --sahour-heading: var(--sahour-primary), var(--font-estedad), var(--font-vazir);

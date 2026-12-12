@@ -2,17 +2,16 @@ import {useCatalog} from "@/lib/useCatalog";
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { ArrowUpLeft, ChevronLeft, ChevronRight, Grid2X2 } from "lucide-react";
+import { ArrowUpLeft, ChevronLeft, ChevronRight, Glasses, Grid2X2, MoonStar, MoreHorizontal, Sun } from "lucide-react";
 import { ProductCard } from "@/components/shop/ProductCard";
 import { CATEGORIES,  isAvailableOffer, type AvailableOffer } from "@/lib/products";
 import type { ShowroomProduct } from "./productsData";
 import styles from "./merchandising.module.css";
 
 const categories = [
-  { id: "optical", photo: "studio/optical-titanium.jpg" },
-  { id: "sunglasses", photo: "studio/sunglasses-sculpted.jpg" },
-  { id: "night", photo: "hero/blue-light.webp" },
-  { id: "kids", photo: "hero/kids.webp" },
+  { id: "optical", icon: Glasses },
+  { id: "sunglasses", icon: Sun },
+  { id: "night", icon: MoonStar },
 ] as const;
 
 export function LandingMerchandising({ products, onAdd }: {
@@ -79,18 +78,27 @@ export function LandingMerchandising({ products, onAdd }: {
       <section className={styles.categories} aria-labelledby="category-title">
         <div className={styles.categoriesHead}>
           <h2 id="category-title">دسته‌بندی محصولات</h2>
-          <Link href="/shop">همهٔ محصولات <ArrowUpLeft size={17} aria-hidden="true" /></Link>
+          <p>انتخاب سریع بر اساس نیاز روزمره</p>
         </div>
         <ul className={styles.categoryList}>
-          {categories.map(({ id, photo }) => (
+          {categories.map(({ id, icon: Icon }) => (
             <li key={id}>
-              <Link href={`/shop?cat=${id}`} className={styles.collection}>
-                <Image src={`/images/${photo}`} alt="" fill sizes="(max-width:680px) 46vw, 310px" />
-                <span>{CATEGORIES[id].fa}</span>
-                <ArrowUpLeft size={17} aria-hidden="true" />
+              <Link href={`/shop?cat=${id}`} className={styles.categoryCircleItem} data-category={id}>
+                <span className={styles.categoryCircle} aria-hidden="true">
+                  <Icon size={24} strokeWidth={1.65} />
+                </span>
+                <span className={styles.categoryTitle}>{CATEGORIES[id].fa}</span>
               </Link>
             </li>
           ))}
+          <li>
+            <Link href="/shop" className={styles.categoryCircleItem} data-category="more" aria-label="مشاهده دسته‌بندی‌های بیشتر">
+              <span className={`${styles.categoryCircle} ${styles.categoryCircleMore}`} aria-hidden="true">
+                <MoreHorizontal size={24} strokeWidth={1.9} />
+              </span>
+              <span className={styles.categoryTitle}>بیشتر</span>
+            </Link>
+          </li>
         </ul>
       </section>
       {offers.length > 0 && (
