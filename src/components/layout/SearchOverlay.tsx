@@ -1,11 +1,13 @@
 "use client";
+import {useCatalog} from "@/lib/useCatalog";
+
 
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { ArrowUpLeft, Search, X } from "lucide-react";
-import { CATEGORIES, PRODUCTS, type CategoryId } from "@/lib/products";
+import { CATEGORIES,  type CategoryId } from "@/lib/products";
 import { getProductCardPhoto } from "@/lib/productCard";
 import { normalizeSearch } from "@/lib/shopFilters";
 import { toman } from "@/lib/format";
@@ -14,6 +16,8 @@ import { ProductThumb } from "../shop/ProductThumb";
 const QUICK_CATEGORIES: CategoryId[] = ["optical", "sunglasses", "night", "blue-control", "kids", "accessories"];
 
 export function SearchOverlay({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const PRODUCTS=useCatalog().products;
+
   const [q, setQ] = useState("");
   const input = useRef<HTMLInputElement>(null);
 
@@ -38,7 +42,7 @@ export function SearchOverlay({ open, onClose }: { open: boolean; onClose: () =>
         normalizeSearch(`${p.name} ${p.brand} ${CATEGORIES[p.category].fa} ${p.material}`).includes(term),
       ),
     ).slice(0, 8);
-  }, [q]);
+  }, [q, PRODUCTS]);
 
   return (
     <AnimatePresence>

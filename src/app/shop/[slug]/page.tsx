@@ -1,24 +1,25 @@
+import {catalog} from "@/lib/database";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { ProductDetail } from "@/components/shop/ProductDetail";
 import { ProductCard } from "@/components/shop/ProductCard";
 import interior from "@/components/ui/interior.module.css";
-import { getProduct, PRODUCTS } from "@/lib/products";
 
-export function generateStaticParams() {
-  return PRODUCTS.map((p) => ({ slug: p.slug }));
-}
+
+
 
 export async function generateMetadata({ params }: PageProps<"/shop/[slug]">): Promise<Metadata> {
   const { slug } = await params;
-  const p = getProduct(slug);
+  const PRODUCTS=catalog().products;
+  const p = PRODUCTS.find(item=>item.slug===slug);
   return p ? { title: p.name, description: p.description } : {};
 }
 
 async function ProductPageContent({ params }: Pick<PageProps<"/shop/[slug]">, "params">) {
   const { slug } = await params;
-  const product = getProduct(slug);
+  const PRODUCTS=catalog().products;
+  const product = PRODUCTS.find(item=>item.slug===slug);
   if (!product) notFound();
   const related = PRODUCTS.filter((p) => p.category === product.category && p.slug !== product.slug).slice(0, 4);
 

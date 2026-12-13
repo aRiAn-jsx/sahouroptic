@@ -23,7 +23,7 @@ export default function ShopPage({ searchParams }: PageProps<"/shop">) {
   return (
     <div className={styles.page}>
       <div className={styles.shell}>
-        <section className={shop.hero} aria-labelledby="shop-title">
+        <section className={`${shop.hero} ${styles.wideHero}`} aria-labelledby="shop-title">
           <div className={`${styles.heroCopy} ${shop.heroCopy}`}>
             <p className={styles.context}>فروشگاه عینک ساهور</p>
             <h1 id="shop-title" className={styles.heroTitle}>فریم مناسب <span>نگاه شما</span></h1>
@@ -34,7 +34,7 @@ export default function ShopPage({ searchParams }: PageProps<"/shop">) {
             </div>
           </div>
           <div className={`${styles.heroArt} ${shop.heroArt}`}>
-            <Image src="/images/editorial/shop-banner.webp" alt="دو فریم طبی روی سنگ در نور استودیو" fill sizes="(max-width: 720px) 92vw, 880px" preload />
+            <Image src="/images/editorial/shop-banner.webp" alt="دو فریم طبی روی سنگ در نور استودیو" fill sizes="(max-width: 720px) 100vw, 66vw" preload />
           </div>
         </section>
         <Suspense fallback={<div className={styles.placeholder} role="status" aria-label="در حال بارگذاری فروشگاه" />}>

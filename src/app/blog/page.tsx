@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowDown, ArrowUpLeft } from "lucide-react";
 import interior from "@/components/ui/interior.module.css";
-import { POSTS } from "@/lib/posts";
+import {catalog} from "@/lib/database";
+
 import { faNum } from "@/lib/format";
 import { PostArt } from "./PostArt";
 import styles from "./journal.module.css";
@@ -13,11 +14,11 @@ export const metadata: Metadata = {
 };
 
 export default function BlogPage() {
-  const [first, ...rest] = POSTS;
+  const [first, ...rest] = catalog().posts;
   return (
     <div className={interior.page}>
       <div className={interior.shell}>
-        <section className={styles.hero} aria-labelledby="journal-title">
+        <section className={`${styles.hero} ${interior.wideHero}`} aria-labelledby="journal-title">
           <div className={styles.heroCopy}>
             <h1 id="journal-title">مجلهٔ <span>ساهور</span></h1>
             <p>دانستنی‌های بینایی، راهنمای خرید و استایل</p>

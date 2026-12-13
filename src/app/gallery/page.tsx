@@ -30,7 +30,7 @@ export default function GalleryPage({ searchParams }: PageProps<"/gallery">) {
         <section id="gallery-albums" className={styles.albums} aria-labelledby="albums-heading">
           <div className={styles.albumsHeading}>
             <h2 id="albums-heading">آلبوم‌ها</h2>
-            <p><Images size={17} aria-hidden="true" /> تصاویر آلبوم‌ها نمونه‌های نمایشی‌اند.</p>
+            <p><Images size={17} aria-hidden="true" /> برای بزرگ‌نمایی، عکس را انتخاب کنید.</p>
           </div>
           <Suspense fallback={<div className={interior.placeholder} role="status" aria-label="در حال بارگذاری گالری" />}>
             <GalleryFromParams searchParams={searchParams} />

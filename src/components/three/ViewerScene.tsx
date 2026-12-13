@@ -12,7 +12,10 @@ import type { GlassesConfig } from "@/lib/options";
 
 export type ViewAngle = "front" | "side" | "top" | "free";
 
-class SceneBoundary extends Component<{ children: ReactNode; fallback: ReactNode }, { failed: boolean }> {
+class SceneBoundary extends Component<
+  { children: ReactNode; fallback: ReactNode },
+  { failed: boolean }
+> {
   state = { failed: false };
 
   static getDerivedStateFromError() {
@@ -48,12 +51,14 @@ function Model({
     const g = ref.current;
     if (!g) return;
     if (angle === "free") {
-      if (spin) g.rotation.y += dt * 0.35;
+      if (spin) g.rotation.y += dt * 0.24;
       g.rotation.x = THREE.MathUtils.damp(g.rotation.x, 0.08, 3, dt);
     } else {
       const [x, y, z] = ANGLES[angle];
       // keep the spin offset bounded so the damp takes the short way round
-      g.rotation.y = THREE.MathUtils.euclideanModulo(g.rotation.y + Math.PI, Math.PI * 2) - Math.PI;
+      g.rotation.y =
+        THREE.MathUtils.euclideanModulo(g.rotation.y + Math.PI, Math.PI * 2) -
+        Math.PI;
       g.rotation.x = THREE.MathUtils.damp(g.rotation.x, x, 5, dt);
       g.rotation.y = THREE.MathUtils.damp(g.rotation.y, y, 5, dt);
       g.rotation.z = THREE.MathUtils.damp(g.rotation.z, z, 5, dt);
@@ -76,16 +81,23 @@ export default function ViewerScene({
   angle = "free",
   spin = true,
   shadow = true,
+  zoom = false,
+  light = 0,
 }: {
   config: GlassesConfig;
   fold?: number;
   angle?: ViewAngle;
   spin?: boolean;
   shadow?: boolean;
+  zoom?: boolean;
+  light?: number;
 }) {
   const reducedMotion = useReducedMotion();
   const fallback = (
-    <div className="grid size-full place-content-center justify-items-center gap-3 px-5 text-center" role="status">
+    <div
+      className="grid size-full place-content-center justify-items-center gap-3 px-5 text-center"
+      role="status"
+    >
       <GlassesSVG config={config} className="w-full max-w-80" />
       <p className="text-sm font-bold text-iris">پیش‌نمایش دوبعدی</p>
     </div>
@@ -94,14 +106,23 @@ export default function ViewerScene({
     <SceneBoundary fallback={fallback}>
       <Canvas
         fallback={fallback}
-        dpr={[1, 1.75]}
-        camera={{ position: [0, 0.25, 5], fov: 32 }}
-        gl={{ alpha: true, antialias: true, toneMapping: THREE.ACESFilmicToneMapping, preserveDrawingBuffer: true }}
+        dpr={[1, 1.5]}
+        camera={{ position: [0, 0.25, 5], fov: zoom ? 26 : 32 }}
+        gl={{
+          alpha: true,
+          antialias: true,
+          toneMapping: THREE.ACESFilmicToneMapping,
+          preserveDrawingBuffer: true,
+        }}
         onCreated={({ gl }) => {
           gl.transmissionResolutionScale = 0.5;
         }}
       >
-        <Studio warm={config.finish === "metal"} />
+        <Studio
+          key={light + config.finish}
+          light={light}
+          warm={config.finish === "metal"}
+        />
         <PresentationControls
           cursor
           snap
@@ -111,12 +132,26 @@ export default function ViewerScene({
           polar={[-0.5, 0.7]}
           azimuth={[-Infinity, Infinity]}
         >
-          <Float enabled={!reducedMotion} speed={1.4} rotationIntensity={0.12} floatIntensity={0.25}>
+          <Float
+            enabled={!reducedMotion}
+            speed={1.4}
+            rotationIntensity={0.12}
+            floatIntensity={0.25}
+          >
             <Model config={config} fold={fold} angle={angle} spin={spin} />
           </Float>
         </PresentationControls>
         {shadow && (
-          <ContactShadows position={[0, -1, 0]} opacity={0.55} scale={7} blur={2.4} far={2.5} color="#000" />
+          <ContactShadows
+            resolution={128}
+            frames={reducedMotion ? 2 : Infinity}
+            position={[0, -1, 0]}
+            opacity={0.46}
+            scale={7}
+            blur={2.9}
+            far={2.5}
+            color="#000"
+          />
         )}
       </Canvas>
     </SceneBoundary>

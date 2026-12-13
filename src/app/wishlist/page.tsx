@@ -1,14 +1,18 @@
 "use client";
+import {useCatalog} from "@/lib/useCatalog";
+
 
 import Link from "next/link";
 import { ArrowUpLeft } from "lucide-react";
-import { PRODUCTS } from "@/lib/products";
+
 import { useHydrated, useShop } from "@/lib/store";
 import { ProductCard } from "@/components/shop/ProductCard";
 import { InteriorHeading } from "@/components/ui/InteriorHeading";
 import interior from "@/components/ui/interior.module.css";
 
 export default function WishlistPage() {
+  const PRODUCTS=useCatalog().products;
+
   const hydrated = useHydrated();
   const wishlist = useShop((state) => state.wishlist);
   const list = hydrated ? PRODUCTS.filter((product) => wishlist.includes(product.slug)) : [];

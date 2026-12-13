@@ -1,7 +1,9 @@
+import styles from "./footer.module.css";
 import Link from "next/link";
 import { ArrowUpLeft, Clock3, MapPin, MessageCircle, Phone, Send } from "lucide-react";
 import { Logo } from "./Logo";
-import { SITE } from "@/lib/format";
+import {catalog} from "@/lib/database";
+import {siteInfo} from "@/lib/catalog";
 import { CATEGORIES, type CategoryId } from "@/lib/products";
 
 function InstagramIcon({ className }: { className?: string }) {
@@ -35,6 +37,8 @@ const SERVICE_LINKS = [
   { href: "/about", label: "دربارهٔ ما و متخصص" },
 ];
 
+export function Footer() {
+  const SITE=siteInfo(catalog());
 const SOCIALS = [
   { label: "اینستاگرام", href: SITE.instagram, icon: InstagramIcon, external: true },
   { label: "واتس‌اپ", href: SITE.whatsapp, icon: MessageCircle, external: true },
@@ -42,10 +46,10 @@ const SOCIALS = [
   { label: "تماس تلفنی", href: SITE.phoneHref, icon: Phone, external: false },
 ];
 
-export function Footer() {
+
   return (
-    <footer className="border-t border-[#2d382e]/14 bg-[#f2f0eb] text-[#1b1b19]">
-      <div className="mx-auto grid max-w-[1360px] gap-10 px-5 py-14 sm:px-8 lg:grid-cols-12 lg:gap-8 lg:py-16">
+    <footer className={styles.footer}>
+      <div className="mx-auto grid max-w-[1360px] gap-8 px-5 py-8 sm:px-9 sm:grid-cols-2 lg:grid-cols-12 lg:gap-6 lg:py-12">
         <div className="space-y-5 lg:col-span-4">
           <Logo />
           <p className="max-w-sm text-sm leading-7 text-[#53584f]">
@@ -69,7 +73,7 @@ export function Footer() {
         </div>
 
         <div className="lg:col-span-2">
-          <h3 className="mb-4 text-sm font-extrabold text-[#1b1b19]">فروشگاه</h3>
+          <h3 className="mb-4 text-base font-extrabold text-[#193e31]">فروشگاه</h3>
           <ul className="space-y-2.5 text-sm text-[#53584f]">
             {STORE_LINKS.map((id) => (
               <li key={id}>
@@ -87,7 +91,7 @@ export function Footer() {
         </div>
 
         <div className="lg:col-span-2">
-          <h3 className="mb-4 text-sm font-extrabold text-[#1b1b19]">خدمات و دسترسی</h3>
+          <h3 className="mb-4 text-base font-extrabold text-[#193e31]">خدمات و دسترسی</h3>
           <ul className="space-y-2.5 text-sm text-[#53584f]">
             {SERVICE_LINKS.map((item) => (
               <li key={item.href}>
@@ -100,7 +104,7 @@ export function Footer() {
         </div>
 
         <div className="space-y-4 lg:col-span-4">
-          <h3 className="text-sm font-extrabold text-[#1b1b19]">مراجعهٔ حضوری و تماس</h3>
+          <h3 className="text-base font-extrabold text-[#193e31]">مراجعهٔ حضوری و تماس</h3>
           <div className="space-y-3 rounded-2xl border border-[#2d382e]/10 bg-[#faf9f6] p-4 text-sm text-[#4a5047]">
             <a
               href={SITE.neshan}
@@ -161,17 +165,17 @@ export function Footer() {
         </div>
       </div>
 
-      <div className="border-t border-[#2d382e]/10">
-        <div className="mx-auto flex max-w-[1360px] flex-wrap items-center justify-between gap-4 px-5 py-5 text-xs text-[#5d6359] sm:px-8">
+      <div className={styles.bottom}>
+        <div className="mx-auto flex max-w-[1360px] flex-wrap items-center justify-between gap-4 px-5 py-5 text-xs sm:px-9">
           <p>© ۱۴۰۵ {SITE.name} مشهد — تمامی حقوق محفوظ است.</p>
           <div className="flex items-center gap-5">
-            <Link href="/booking" className="font-semibold transition hover:text-[#2f563e]">
+            <Link href="/booking" className="font-semibold hover:underline">
               رزرو نوبت
             </Link>
-            <Link href="/wishlist" className="font-semibold transition hover:text-[#2f563e]">
+            <Link href="/wishlist" className="font-semibold hover:underline">
               علاقه‌مندی‌ها
             </Link>
-            <Link href="/contact" className="font-semibold transition hover:text-[#2f563e]">
+            <Link href="/contact" className="font-semibold hover:underline">
               تماس با ما
             </Link>
           </div>

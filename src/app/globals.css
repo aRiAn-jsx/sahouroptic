@@ -1,8 +1,8 @@
 @import "tailwindcss";
 
 @theme inline {
-  --font-sans: var(--font-vazir), ui-sans-serif, system-ui, -apple-system, sans-serif;
-  --font-display: var(--font-estedad), var(--font-vazir), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--sahour-text), ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-display: var(--sahour-heading), ui-sans-serif, system-ui, sans-serif;
   --color-olive: #2f563e;
   --color-sage: #5c8e70;
   --color-canvas: #faf9f6;
@@ -29,6 +29,13 @@
 }
 
 :root {
+  --content-width: 1200px;
+  --hero-edge: clamp(10px, 2.5vw, 56px);
+  --hero-radius: clamp(20px, 2.4vw, 38px);
+  --hero-limit: 1680px;
+  --sahour-primary: "Kalameh";
+  --sahour-text: var(--sahour-primary), var(--font-vazir);
+  --sahour-heading: var(--sahour-primary), var(--font-estedad), var(--font-vazir);
   color-scheme: light;
   --brand-black: #1b1b19;
   --brand-granite: #2f563e;
@@ -39,7 +46,7 @@
 html {
   background: var(--color-canvas);
   color: var(--color-fg);
-  font-family: var(--font-vazir), ui-sans-serif, system-ui, sans-serif;
+  font-family: var(--sahour-text), ui-sans-serif, system-ui, sans-serif;
   scroll-behavior: smooth;
 }
 
@@ -47,14 +54,14 @@ body {
   isolation: isolate;
   background: var(--color-canvas);
   color: var(--color-fg);
-  font-family: var(--font-vazir), ui-sans-serif, system-ui, sans-serif;
+  font-family: var(--sahour-text), ui-sans-serif, system-ui, sans-serif;
   font-feature-settings: "ss01", "ss02";
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
 
-h1, h2, h3, h4 {
-  font-family: var(--font-estedad), var(--font-vazir), ui-sans-serif, system-ui, sans-serif;
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--sahour-heading), ui-sans-serif, system-ui, sans-serif;
 }
 
 ::selection {
@@ -146,4 +153,20 @@ input, select, textarea, button {
     border-color: var(--color-iris);
     box-shadow: 0 0 0 3px rgba(110, 176, 140, 0.22);
   }
+}
+
+/* Use the actual Kalameh weights and preserve Persian joining. */
+html[data-typeface="kalameh"] body {
+  font-synthesis-weight: none;
+  font-feature-settings: normal;
+}
+html[data-typeface="kalameh"] :is(h1,h2,h3,h4,h5,h6):lang(fa) {
+  letter-spacing: normal;
+  word-spacing: .045em;
+  text-wrap: balance;
+  line-height: 1.48;
+}
+html[data-typeface="kalameh"] :is(input[inputmode="tel"],input[type="number"],input[type="password"],time,output) {
+  font-family: var(--sahour-text), system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
 }

@@ -1,6 +1,6 @@
 import { faNum } from "@/lib/format";
 import { LENSES } from "@/lib/options";
-import { CATEGORIES, GENDER_FA, getProduct } from "@/lib/products";
+import { CATEGORIES, GENDER_FA, PRODUCTS } from "@/lib/products";
 
 const selection: ReadonlyArray<{
   slug: string;
@@ -76,9 +76,9 @@ const selection: ReadonlyArray<{
 
 export type ShowroomProduct = ReturnType<typeof getShowroomProducts>[number];
 
-export function getShowroomProducts() {
+export function getShowroomProducts(products=PRODUCTS) {
   return selection.map((entry) => {
-    const product = getProduct(entry.slug);
+    const product = products.find(p=>p.slug===entry.slug);
     if (!product) throw new Error(`Missing landing product: ${entry.slug}`);
     const discountPct =
       product.oldPrice && product.oldPrice > product.price

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { Minus, Plus, Trash2, Upload } from "lucide-react";
+import { Minus, Plus, Trash2 } from "lucide-react";
 import { cartTotal, useHydrated, useShop } from "@/lib/store";
 import { faNum, toman } from "@/lib/format";
 import { InteriorHeading } from "@/components/ui/InteriorHeading";
@@ -15,29 +15,34 @@ export function CartPage() {
   const { cart, setQty, remove, clear } = useShop();
   const [placed, setPlaced] = useState<string | null>(null);
   const [form, setForm] = useState({ name: "", phone: "", city: "مشهد", address: "", postal: "" });
-  const [rx, setRx] = useState<string | null>(null);
+  const [busy,setBusy]=useState(false);
   const [error, setError] = useState("");
   const total = cartTotal(cart);
   const empty = hydrated && cart.length === 0 && !placed;
   const set = (key: keyof typeof form) => (event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
     setForm((fields) => ({ ...fields, [key]: event.target.value }));
 
-  function submit(event: React.FormEvent) {
+  async function submit(event: React.FormEvent) {
     event.preventDefault();
     const phone = form.phone.trim().replace(/[۰-۹]/g, (char) => String("۰۱۲۳۴۵۶۷۸۹".indexOf(char)));
     if (!form.name.trim() || !form.address.trim()) return setError("نام و آدرس را کامل کنید.");
     if (!/^09\d{9}$/.test(phone)) return setError("شماره موبایل معتبر نیست.");
     setError("");
-    // The current checkout only simulates order submission in the browser.
-    const code = `MO-${Math.floor(100000 + Math.random() * 900000)}`;
-    clear();
-    setPlaced(code);
+    if(busy)return;
+    setBusy(true);
+    try{
+      const response=await fetch("/api/requests",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({...form,phone,kind:"orders",cart})});
+      const data=await response.json();
+      if(!response.ok)return setError(data.error);
+      clear();
+      setPlaced(data.id);
+    }catch{setError("اتصال برقرار نشد. دوباره تلاش کنید.");}finally{setBusy(false);}
   }
 
   return (
     <div className={interior.page}>
       <div className={interior.shell}>
-        <InteriorHeading title={placed ? "درخواست آزمایشی ثبت شد" : "سبد خرید"}
+        <InteriorHeading title={placed ? "درخواست ثبت شد" : "سبد خرید"}
           description={empty ? "سبد خرید شما خالی است." : undefined} photo="/images/hero/cart.webp">
           {placed && <Link href="/shop" className={interior.primary}>ادامهٔ خرید</Link>}
           {empty && (
@@ -49,8 +54,8 @@ export function CartPage() {
         </InteriorHeading>
         {placed ? (
           <div className={`${interior.panel} ${styles.confirmation}`} role="status">
-            <p>کد پیگیری آزمایشی <strong dir="ltr">{placed}</strong></p>
-            <p>در این نسخه اطلاعات و نسخهٔ انتخاب‌شده به فروشگاه ارسال نمی‌شود.</p>
+            <p>کد پیگیری <strong dir="ltr">{placed}</strong></p>
+            <p>درخواست به ساهور رسید. برای هماهنگی ارسال و پرداخت با شما تماس می‌گیریم.</p>
           </div>
         ) : !hydrated ? (
           <p className="sr-only" role="status">در حال بارگذاری سبد خرید</p>
@@ -88,19 +93,14 @@ export function CartPage() {
                 <label>کد پستی<input value={form.postal} onChange={set("postal")} dir="ltr" autoComplete="postal-code" inputMode="numeric" className="field text-right" /></label>
               </div>
               <label>آدرس کامل<textarea value={form.address} onChange={set("address")} rows={3} autoComplete="street-address" className="field resize-none" /></label>
-              <label className={styles.upload}>
-                <Upload size={19} aria-hidden="true" />
-                <span>{rx ?? "انتخاب فایل نسخه (اختیاری)"}</span>
-                <input type="file" accept="image/*,.pdf" className="sr-only" onChange={(event) => setRx(event.target.files?.[0]?.name ?? null)} />
-              </label>
               <dl className={styles.totals}>
                 <div><dt>جمع کالاها</dt><dd>{toman(total)}</dd></div>
                 <div><dt>ارسال</dt><dd>پس از هماهنگی</dd></div>
                 <div><dt>جمع سفارش</dt><dd>{toman(total)}</dd></div>
               </dl>
               {error && <p className="text-sm text-ember" role="alert">{error}</p>}
-              <button type="submit" className={interior.primary}>ثبت درخواست آزمایشی</button>
-              <p className={styles.demo}>در این نسخه اطلاعات فقط در مرورگر پردازش می‌شود. پرداخت و ارسال سفارش آزمایشی‌اند.</p>
+              <button disabled={busy} type="submit" className={interior.primary}>ثبت درخواست</button>
+              <p className={styles.demo}>با ثبت درخواست، اطلاعات تماس و نشانی برای فروشگاه ارسال می‌شود. هماهنگی نسخه و پرداخت تلفنی است.</p>
             </form>
           </div>
         ) : null}

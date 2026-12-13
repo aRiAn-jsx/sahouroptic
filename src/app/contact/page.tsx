@@ -6,7 +6,8 @@ import { StoreMap } from "@/components/ui/StoreMap";
 import interior from "@/components/ui/interior.module.css";
 import glass from "@/components/ui/optical-glass.module.css";
 import { InteriorHeading } from "@/components/ui/InteriorHeading";
-import { SITE } from "@/lib/format";
+import {catalog} from "@/lib/database";
+import {siteInfo} from "@/lib/catalog";
 import styles from "./contact.module.css";
 
 export const metadata: Metadata = {
@@ -14,6 +15,8 @@ export const metadata: Metadata = {
   description: "آدرس، نقشه، تلفن و ساعت کاری عینک ساهور مشهد. مشاوره در واتس‌اپ و بله.",
 };
 
+export default function ContactPage() {
+  const SITE=siteInfo(catalog());
 const CONTACT_FAQ = [
   { q: "ساعت کاری گالری چیست؟", a: `${SITE.hours}. ${SITE.closed} تعطیل هستیم.` },
   { q: "برای معاینه باید نوبت بگیرم؟", a: "بله، توصیه می‌کنیم آنلاین نوبت بگیرید یا پیش از مراجعه تماس بگیرید." },
@@ -28,7 +31,7 @@ const CHANNELS = [
   { label: "پیام‌رسان بله", value: "گفت‌وگو با ساهور", href: SITE.bale, icon: Send, phone: false },
 ];
 
-export default function ContactPage() {
+
   return (
     <div className={interior.page}>
       <div className={interior.shell}>

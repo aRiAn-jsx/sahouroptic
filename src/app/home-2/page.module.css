@@ -1,3 +1,10 @@
+.hero {
+  max-width: min(var(--hero-limit), calc(100% - 2 * var(--hero-edge)));
+  margin-inline: auto;
+  border-radius: var(--hero-radius);
+  overflow: clip;
+}
+
 @media (min-width: 1024px) and (min-aspect-ratio: 5/4) {
   .hero :global(.ea-portrait) {
     /* Keep the blazer clear of the introduction as the portrait follows the pointer. */

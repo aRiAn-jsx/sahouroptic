@@ -39,3 +39,11 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+/.sahour/
+/public/fonts/azar/
+/public/fonts/kalameh/
+
+*.sqlite
+*.sqlite-*
+*.pfx
+*.key

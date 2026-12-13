@@ -384,3 +384,9 @@
     transition: none;
   }
 }
+:global(html[data-typeface="kalameh"]) .title {
+  font-size: clamp(.94rem, 1.25vw, 1.16rem);
+  line-height: 1.7;
+  margin-bottom: 5px;
+}
+.priceAmount, .oldPrice { font-variant-numeric: tabular-nums; }

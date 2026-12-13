@@ -12,6 +12,7 @@
   --line: #33322f24;
   --ease: cubic-bezier(0.2, 0.72, 0.25, 1);
   --gutter: clamp(20px, 4.8vw, 88px);
+  --content-inset: max(var(--gutter), (100% - var(--content-width)) / 2);
   background: var(--paper);
   color: var(--ink);
 }
@@ -28,6 +29,7 @@
    ========================================================= */
 .hero {
   --slide-accent: #6eb08c;
+  --visual-offset: clamp(20px, calc(26svh - 148px), 106px);
   --slide-dir: 1;
   position: relative;
   isolation: isolate;
@@ -163,6 +165,20 @@
   animation: pattern-rise 1250ms cubic-bezier(0.19, 1, 0.22, 1) 140ms both;
 }
 
+.particles {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* Keep the mark, light and eyewear aligned as the frame tilts. */
+.displayMask, .heroAura, .frameMotion {
+  translate: 0 var(--visual-offset);
+}
+
 /* Row 1: Visual Stage */
 .visual {
   position: relative;
@@ -171,7 +187,7 @@
   display: grid;
   place-items: center;
   min-width: 0;
-  min-height: clamp(320px, 50svh, 540px);
+  min-height: clamp(414px, 50svh, 540px);
   padding: clamp(24px, 4svh, 48px) clamp(76px, 8vw, 130px) clamp(12px, 2svh, 24px);
   isolation: isolate;
   touch-action: pan-y pinch-zoom;
@@ -380,7 +396,7 @@
   border-radius: 999px;
   background: var(--forest);
   color: #faf9f6;
-  font: 600 0.68rem "IBM Plex Mono", monospace;
+  font: 600 0.68rem var(--sahour-primary), "IBM Plex Mono", monospace;
   white-space: nowrap;
   opacity: 0;
   pointer-events: none;
@@ -482,7 +498,7 @@
   border-radius: 6px;
   background: rgba(47, 86, 62, 0.08);
   color: #36453b;
-  font: 700 0.68rem "IBM Plex Mono", monospace;
+  font: 700 0.68rem var(--sahour-primary), "IBM Plex Mono", monospace;
   letter-spacing: 0.03em;
 }
 
@@ -541,7 +557,7 @@
 }
 
 .specs bdi {
-  font: 500 0.74rem "IBM Plex Mono", monospace;
+  font: 500 0.74rem var(--sahour-primary), "IBM Plex Mono", monospace;
 }
 
 .heroHighlight {
@@ -586,6 +602,8 @@
 }
 
 .heroActions {
+  position: relative;
+  width: 100%;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -670,10 +688,6 @@
   cursor: default;
 }
 
-.quickDetails {
-  position: relative;
-}
-
 .quickDetails summary {
   position: relative;
   display: inline-flex;
@@ -727,9 +741,10 @@
 .quickDetails > div {
   position: absolute;
   z-index: 8;
-  right: 0;
+  inset-inline: 0;
+  margin-inline: auto;
   bottom: calc(100% + 10px);
-  width: min(270px, 76vw);
+  width: min(270px, 100%);
   padding: 14px 16px;
   border: 1px solid rgba(45, 56, 46, 0.14);
   border-radius: 16px;
@@ -762,6 +777,7 @@
    EDITORIAL LOOKBOOK + RETAIL TRUST PILLARS
    ========================================================= */
 .lookbook {
+  padding-inline: var(--content-inset);
   display: grid;
   grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
   scroll-margin-top: 80px;
@@ -893,7 +909,7 @@
    QUICK SHOP GRID
    ========================================================= */
 .quickShop {
-  padding: clamp(50px, 6.5vw, 96px) var(--gutter);
+  padding: clamp(50px, 6.5vw, 96px) var(--content-inset);
   background: var(--paper);
 }
 
@@ -925,7 +941,7 @@
 
 .productGrid {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: clamp(10px, 1.3vw, 18px);
   padding: 0;
   margin: 0;
@@ -938,7 +954,7 @@
 }
 
 .mapSection {
-  padding: clamp(44px, 6vw, 84px) var(--gutter);
+  padding: clamp(44px, 6vw, 84px) var(--content-inset);
   background: var(--paper);
   border-top: 1px solid var(--line);
 }
@@ -1029,12 +1045,8 @@
 /* =========================================================
    RESPONSIVE BREAKPOINTS
    ========================================================= */
-@media (max-width: 1320px) {
-  .productGrid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-}
-
 @media (max-width: 1080px) {
-  .productGrid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
   .lookbook { grid-template-columns: minmax(0, 1fr); }
   .trustList { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
@@ -1043,6 +1055,7 @@
   .landing { --gutter: 16px; }
 
   .hero {
+    --visual-offset: clamp(12px, 3svh, 30px);
     min-height: auto;
     grid-template-rows: auto auto auto;
     padding: 0 var(--gutter) 20px;
@@ -1140,9 +1153,14 @@
   .heroActions {
     width: 100%;
   }
-  .buy {
-    flex: 1;
-  }
+  .heroActions { gap: 6px; }
+  .quickDetails summary { padding-inline: 2px; }
+  .buy { flex: 1; padding-inline: 8px; white-space: nowrap; }
+}
+@media (max-width: 375px) {
+  .heroActions { display: grid; grid-template-columns: auto 1fr; }
+  .buy { grid-row: 2; grid-column: 1 / -1; }
+  .quickDetails { justify-self: end; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1173,3 +1191,6 @@
     transform: none;
   }
 }
+
+.heroCopy h2 { font-size: clamp(1.22rem, 1.9vw, 1.82rem); }
+.heroPrice, .heroOldPrice, .heroRating { font-variant-numeric: tabular-nums; }

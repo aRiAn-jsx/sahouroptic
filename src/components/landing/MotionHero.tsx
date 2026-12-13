@@ -5,6 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpLeft, ChevronDown, Minus, Plus, Star } from "lucide-react";
 import { faNum, toman } from "@/lib/format";
+import { HeroParticles } from "./HeroParticles";
 import { HeroSocialRail } from "./HeroSocialRail";
 import { modelNumber, type ShowroomProduct } from "./productsData";
 import styles from "./landing.module.css";
@@ -89,6 +90,7 @@ export function MotionHero({
       onKeyDown={handleKeyDown}
     >
       <HeroSocialRail />
+      <HeroParticles />
       <span className={styles.heroPattern} aria-hidden="true">
         <span key={`pat-${slide.tick}`} className={slide.tick > 0 ? styles.patternReact : undefined}>
           <Image

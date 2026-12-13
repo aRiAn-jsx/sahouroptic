@@ -21,7 +21,7 @@
 .header nav a:hover { background: #b4d4c15c; }
 .bag { display: grid; place-items:center; width:44px; height:44px; cursor:pointer; }
 .stage { flex: 1; min-height: clamp(380px,61svh,800px); position: relative; isolation: isolate; }
-.wordmark { position: absolute; top: 43%; left: 50%; transform: translate(-50%,-50%); width:max-content; margin:0; color:#e3dfd5; text-shadow: 1px 2px 1px #ffffffe6,-1px -2px 2px #aaab9d; font: 800 clamp(56px,10.6vw,188px)/1 Arial,sans-serif; letter-spacing:-.075em; text-transform: uppercase; white-space:nowrap; }
+.wordmark { position: absolute; top: 43%; left: 50%; transform: translate(-50%,-50%); width:max-content; margin:0; color:#e3dfd5; text-shadow: 1px 2px 1px #ffffffe6,-1px -2px 2px #aaab9d; font: 800 clamp(56px,10.6vw,188px)/1 var(--sahour-primary),Arial,sans-serif; letter-spacing:-.075em; text-transform: uppercase; white-space:nowrap; }
 .photo { position:absolute; left:50%; top:53%; transform:translate(-50%,-50%); width: min(60vw,990px); aspect-ratio:631 / 305; animation: reveal .4s ease-out; }
 .photo img { object-fit:contain; filter:drop-shadow(0 6px 4px #39372b19); }
 .photo::after { content:""; position:absolute; bottom:4%; left:24%; width:52%; height:7px; border-radius:50%; background:#443e302e; filter:blur(8px); }
@@ -33,7 +33,7 @@
 .model { text-align:left; margin-left:clamp(12px,2vw,38px); }
 .model p { color:#50594f; font-size:.82rem; }
 .model p span { color:#6eb08c; margin:0 4px; }
-.model h2 { font:500 clamp(30px,3.1vw,57px)/1.2 Georgia,serif; letter-spacing:-.055em; margin:3px 0; }
+.model h2 { font:500 clamp(30px,3.1vw,57px)/1.2 var(--sahour-primary),Georgia,serif; letter-spacing:-.055em; margin:3px 0; }
 .model a { display:inline-flex; align-items:center; gap:7px; min-height:44px; font-size:.85rem; }
 .purchase { direction:ltr; display:flex; align-items:center; gap:16px; }
 .purchase strong { font-size:.98rem; }
@@ -89,7 +89,7 @@
   color: #525c52;
   font-size: .76rem;
 }
-.measure bdi { font: 500 .8rem monospace; }
+.measure bdi { font: 500 .8rem var(--sahour-primary),monospace; }
 .measure::after { content:""; width:36px; height:6px; border-bottom:1px solid #8d988a; background:repeating-linear-gradient(to right,#8d988a 0 1px,transparent 1px 7px); }
 .rail button:hover { background-color:#6eb08c20; }
 .purchase button:not(:disabled):hover {
