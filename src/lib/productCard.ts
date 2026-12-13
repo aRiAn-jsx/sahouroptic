@@ -14,66 +14,50 @@ export interface ProductBadge {
 }
 
 /**
- * Cohesive Warm Travertine & Sage Atelier editorial photography mapped across all 30 catalog products.
- * Every image is a verified local high-resolution photograph sharing one unified lighting & material palette.
+ * Cohesive Warm Travertine & Sage Atelier editorial photography mapped across all 8 catalog products.
+ * Every image sits creatively on natural porous travertine limestone with matching studio lighting.
  */
-const STUDIO_OPTICAL_TITANIUM = { src: "/images/studio/optical-titanium.jpg", fit: "cover" as const, objectPosition: "center 42%" };
-const STUDIO_OPTICAL_TORTOISE = { src: "/images/studio/optical-tortoise.jpg", fit: "cover" as const, objectPosition: "center 42%" };
-const STUDIO_SUN_AVIATOR = { src: "/images/studio/sunglasses-aviator.jpg", fit: "cover" as const, objectPosition: "center 42%" };
-const STUDIO_SUN_SCULPTED = { src: "/images/studio/sunglasses-sculpted.jpg", fit: "cover" as const, objectPosition: "center 40%" };
-const STUDIO_CARE_SKINCARE = { src: "/images/studio/care-skincare.jpg", fit: "cover" as const, objectPosition: "center 44%" };
-const STUDIO_SHOP_PANTO = { src: "/images/editorial/shop-banner.webp", fit: "cover" as const, objectPosition: "62% 52%" };
-const STUDIO_BLUE_LIGHT = { src: "/images/hero/blue-light.webp", fit: "cover" as const, objectPosition: "center 52%" };
-const STUDIO_KIDS = { src: "/images/hero/kids.webp", fit: "cover" as const, objectPosition: "center 52%" };
-const STUDIO_FRAME_PAIR = { src: "/images/hero/frame-guide.webp", fit: "cover" as const, objectPosition: "center 46%" };
-const STUDIO_GALLERY_SUN = { src: "/images/hero/gallery.webp", fit: "cover" as const, objectPosition: "68% 58%" };
-const STUDIO_OLIVE_ACETATE = { src: "/images/hero/wishlist.webp", fit: "cover" as const, objectPosition: "42% 42%" };
-const STUDIO_LEATHER_CASE = { src: "/images/hero/cart.webp", fit: "cover" as const, objectPosition: "44% 50%" };
-
 const PRODUCT_PHOTOS: Record<string, { src: string; fit: "cover" | "contain" | "studio"; objectPosition?: string }> = {
-  // Optical (9)
-  "lindberg-air-titanium-morten": STUDIO_OPTICAL_TITANIUM,
-  "rayban-clubmaster-rx5154": STUDIO_SHOP_PANTO,
-  "oliver-peoples-omalley-ov5183": STUDIO_OPTICAL_TORTOISE,
-  "moscot-lemtosh-optical": STUDIO_OLIVE_ACETATE,
-  "tom-ford-tf5401-optical": STUDIO_FRAME_PAIR,
-  "persol-po3007v-meflecto": STUDIO_OPTICAL_TORTOISE,
-  "silhouette-tma-5515": STUDIO_OPTICAL_TITANIUM,
-  "cartier-ct0092o-rimless": STUDIO_OPTICAL_TITANIUM,
-  "celine-triomphe-cl50104i": STUDIO_OLIVE_ACETATE,
-
-  // Sunglasses (9)
-  "rayban-aviator-rb3025": STUDIO_SUN_AVIATOR,
-  "rayban-wayfarer-rb2140": STUDIO_SUN_SCULPTED,
-  "oakley-holbrook-oo9102": STUDIO_GALLERY_SUN,
-  "persol-po0649-havana": STUDIO_SUN_AVIATOR,
-  "prada-symbole-spr17w": STUDIO_SUN_SCULPTED,
-  "maui-jim-one-way-polarized": STUDIO_GALLERY_SUN,
-  "carrera-grand-prix-2": STUDIO_SUN_AVIATOR,
-  "saint-laurent-sl276-mica": STUDIO_SUN_SCULPTED,
-  "gucci-gg0010s-square": STUDIO_GALLERY_SUN,
-
-  // Night (2)
-  "zeiss-drivesafe-night-rect": STUDIO_BLUE_LIGHT,
-  "hoya-enroute-night-panto": STUDIO_SHOP_PANTO,
-
-  // Blue-Control (3)
-  "gunnar-intercept-blue": STUDIO_BLUE_LIGHT,
-  "izipizi-screen-d-tortoise": STUDIO_OPTICAL_TORTOISE,
-  "dior-pacific-r1i-blue": STUDIO_FRAME_PAIR,
-
-  // Kids (3)
-  "nanovista-crew-kids": STUDIO_KIDS,
-  "rayban-junior-ry1536": STUDIO_KIDS,
-  "izipizi-kids-sun-navy": STUDIO_KIDS,
-
-  // Skincare (2)
-  "laroche-posay-anthelios-uvmune400": STUDIO_CARE_SKINCARE,
-  "isdin-fusion-water-magic-spf50": STUDIO_CARE_SKINCARE,
-
-  // Accessories (2)
-  "zeiss-lens-cleaning-kit": STUDIO_CARE_SKINCARE,
-  "rayban-leather-hard-case": STUDIO_LEATHER_CASE,
+  "zeiss-titanium-panto": {
+    src: "/images/products/zeiss-titanium-panto/stone.webp",
+    fit: "cover",
+    objectPosition: "center 42%",
+  },
+  "esprit-metal-rect": {
+    src: "/images/products/esprit-metal-rect/stone.webp",
+    fit: "cover",
+    objectPosition: "center 42%",
+  },
+  "eldorado-gold-cateye": {
+    src: "/images/products/eldorado-gold-cateye/stone.webp",
+    fit: "cover",
+    objectPosition: "center 42%",
+  },
+  "smartini-amber-cateye": {
+    src: "/images/products/smartini-amber-cateye/stone.webp",
+    fit: "cover",
+    objectPosition: "center 40%",
+  },
+  "rossi-gold-navigator": {
+    src: "/images/products/rossi-gold-navigator/stone.webp",
+    fit: "cover",
+    objectPosition: "center 40%",
+  },
+  "aj-plum-aviator": {
+    src: "/images/products/aj-plum-aviator/stone.webp",
+    fit: "cover",
+    objectPosition: "center 44%",
+  },
+  "rossi-obsidian-blue": {
+    src: "/images/products/rossi-obsidian-blue/stone.webp",
+    fit: "cover",
+    objectPosition: "center 44%",
+  },
+  "smartini-bronze-geometric": {
+    src: "/images/products/smartini-bronze-geometric/stone.webp",
+    fit: "cover",
+    objectPosition: "center 44%",
+  },
 };
 
 export function getProductDiscount(price: number, oldPrice?: number): number {

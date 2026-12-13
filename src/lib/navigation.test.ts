@@ -32,7 +32,7 @@ test("HEADER_NAV + MOBILE_UTILITY_NAV cover every active site route without /hom
 test("isRouteActive distinguishes root, nested, and dynamic routes accurately", () => {
   assert.equal(isRouteActive("/", "/", true), true);
   assert.equal(isRouteActive("/shop", "/", true), false);
-  assert.equal(isRouteActive("/shop/lindberg-air-titanium-morten", "/shop"), true);
+  assert.equal(isRouteActive("/shop/zeiss-titanium-panto", "/shop"), true);
   assert.equal(isRouteActive("/blog/choosing-frame-shape", "/blog"), true);
   assert.equal(isRouteActive("/booking/manage", "/booking", true), false);
   assert.equal(isRouteActive("/booking/manage", "/booking/manage", true), true);

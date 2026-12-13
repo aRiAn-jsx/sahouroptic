@@ -90,7 +90,10 @@ export function ProductCard({
         </div>
       )}
 
-      <div className={styles.glassPanel}>
+      <div className={styles.fadeBlur} aria-hidden="true" />
+      <div className={styles.fadeScrim} aria-hidden="true" />
+
+      <div className={styles.infoOverlay}>
         <h3 className={styles.title}>
           <Link href={href}>{product.name}</Link>
         </h3>

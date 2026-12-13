@@ -3,7 +3,8 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   /* config options here */
   output: "standalone",
-  allowedDevOrigins: ["192.168.100.8"],
+  devIndicators: false,
+  allowedDevOrigins: ["192.168.100.8", "*.run.app", "localhost"],
   turbopack: {
     rules: {
       // Keep CSS Modules on Next's native pipeline so their class exports

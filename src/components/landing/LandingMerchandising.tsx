@@ -1,29 +1,58 @@
-import {useCatalog} from "@/lib/useCatalog";
+"use client";
+
+import { useCatalog } from "@/lib/useCatalog";
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { ArrowUpLeft, ChevronLeft, ChevronRight, Grid2X2 } from "lucide-react";
+import { ArrowLeft, ArrowUpLeft, ChevronLeft, ChevronRight, Grid2X2, Percent } from "lucide-react";
 import { ProductCard } from "@/components/shop/ProductCard";
+import { getProductCardPhoto } from "@/lib/productCard";
 import { isAvailableOffer, type AvailableOffer } from "@/lib/products";
+import { faNum } from "@/lib/format";
+import {
+  computeOfferDiscountPercent,
+  formatCountdownParts,
+  type CountdownParts,
+} from "@/lib/mobileExperience";
 import type { ShowroomProduct } from "./productsData";
 import styles from "./merchandising.module.css";
 
-export function LandingMerchandising({ products, onAdd }: {
+function secondsUntilLocalMidnight(): number {
+  const now = new Date();
+  const end = new Date(now);
+  end.setHours(23, 59, 59, 999);
+  return Math.max(0, Math.floor((end.getTime() - now.getTime()) / 1000));
+}
+
+export function LandingMerchandising({
+  products,
+  onAdd,
+}: {
   products: ShowroomProduct[];
   onAdd: (product: AvailableOffer) => void;
 }) {
-  const PRODUCTS=useCatalog().products;
+  const PRODUCTS = useCatalog().products;
 
   const showroomBySlug = new Map(products.map((product) => [product.slug, product]));
   const offers = PRODUCTS.filter(isAvailableOffer)
     .sort((a, b) => Number(showroomBySlug.has(b.slug)) - Number(showroomBySlug.has(a.slug)))
-    .slice(0, 5);
+    .slice(0, 6);
   const offerTrack = useRef<HTMLDivElement>(null);
   const [canGoBack, setCanGoBack] = useState(false);
   const [canGoForward, setCanGoForward] = useState(offers.length > 1);
   const [firstOffer, setFirstOffer] = useState(0);
+  const [countdown, setCountdown] = useState<CountdownParts>(() =>
+    formatCountdownParts(11 * 3600 + 42 * 60 + 18),
+  );
   const offerCount = offers.length;
   const orderedOffers = [...offers.slice(firstOffer), ...offers.slice(0, firstOffer)];
+
+  useEffect(() => {
+    const syncClock = () => setCountdown(formatCountdownParts(secondsUntilLocalMidnight()));
+    syncClock();
+    const timer = window.setInterval(syncClock, 1000);
+    return () => window.clearInterval(timer);
+  }, []);
 
   useEffect(() => {
     const track = offerTrack.current;
@@ -68,57 +97,145 @@ export function LandingMerchandising({ products, onAdd }: {
   }
 
   if (!offerCount) return null;
+
   return (
     <div className={styles.merchandising}>
-      {offers.length > 0 && (
-        <section className={styles.offers} aria-labelledby="offers-title" dir="rtl">
-          <h2 id="offers-title" className="sr-only">تخفیف‌های ویژه</h2>
-          <div className={styles.offerPromo}>
-            <Image
-              className={styles.offerBanner}
-              src="/images/landing/special-offers.webp"
-              alt=""
-              width={960}
-              height={480}
-              sizes="(max-width: 599px) 42vw, (max-width: 759px) 29vw, (max-width: 979px) 22vw, (max-width: 1179px) 18vw, 16vw"
-            />
-            <Link href="/shop?sale=1" className={styles.more}>
-              <span>محصولات بیشتر</span>
-              <span className={styles.moreIcon} aria-hidden="true">
-                <Grid2X2 className={styles.moreIconGrid} size={16} strokeWidth={1.85} />
-                <ArrowUpLeft className={styles.moreIconArrow} size={18} strokeWidth={2.2} />
-              </span>
-            </Link>
-          </div>
-          <div className={styles.offerLane}>
-            <div ref={offerTrack} id="offer-cards" className={styles.offerGrid}>
-              {orderedOffers.map((offer) => (
-                <ProductCard key={offer.slug} product={offer} showWishlist={false} onAdd={() => onAdd(offer)} />
-              ))}
-            </div>
-            <div className={styles.offerArrows} role="group" aria-label="جابه‌جایی بین کارت‌های تخفیف">
-              <button
-                type="button"
-                aria-label="محصول قبلی"
-                aria-controls="offer-cards"
-                disabled={!canGoBack}
-                onClick={() => slideOffers("previous")}
-              >
-                <ChevronRight size={20} aria-hidden="true" />
-              </button>
-              <button
-                type="button"
-                aria-label="محصول بعدی"
-                aria-controls="offer-cards"
-                disabled={!canGoForward}
-                onClick={() => slideOffers("next")}
-              >
-                <ChevronLeft size={20} aria-hidden="true" />
-              </button>
+      {/* Mobile 3-Up Compact Special Offers Band (< 768px) */}
+      <section
+        className={styles.mobileOffersBand}
+        aria-labelledby="mobile-offers-title"
+        dir="rtl"
+      >
+        <div className={styles.mobileOffersHeader}>
+          <div className={styles.mobileOffersTitleGroup}>
+            <span className={styles.mobileOffersIcon} aria-hidden="true">
+              <Percent size={14} strokeWidth={2.5} />
+            </span>
+            <h2 id="mobile-offers-title" className={styles.mobileOffersHeading}>
+              تخفیف‌های ویژه
+            </h2>
+            <div className={styles.mobileCountdown} aria-label="زمان باقی‌مانده پیشنهاد امروز" dir="ltr">
+              <span>{countdown.hours}</span>
+              <i aria-hidden="true">:</i>
+              <span>{countdown.minutes}</span>
+              <i aria-hidden="true">:</i>
+              <span>{countdown.seconds}</span>
             </div>
           </div>
-        </section>
-      )}
+
+          <Link href="/shop?sale=1" className={styles.mobileOffersAll}>
+            <span>همه</span>
+            <ChevronLeft size={15} strokeWidth={2.4} aria-hidden="true" />
+          </Link>
+        </div>
+
+        <div className={styles.mobileOffersRail} role="list" aria-label="محصولات دارای تخفیف ویژه">
+          {offers.map((offer, index) => {
+            const photo = getProductCardPhoto(offer.slug);
+            const discountPct = computeOfferDiscountPercent(offer.price, offer.oldPrice);
+            return (
+              <Link
+                key={offer.slug}
+                href={`/shop/${offer.slug}`}
+                role="listitem"
+                className={`${styles.mobileOfferCard} ${index === 0 ? styles.mobileOfferCardFirst : ""}`}
+              >
+                <div className={styles.mobileOfferMedia}>
+                  {photo && (
+                    <Image
+                      src={photo.src}
+                      alt={offer.name}
+                      fill
+                      sizes="130px"
+                      className={styles.mobileOfferImg}
+                    />
+                  )}
+                </div>
+
+                <h3 className={styles.mobileOfferName}>{offer.name}</h3>
+
+                <div className={styles.mobileOfferPricing}>
+                  <div className={styles.mobileOfferDiscountRow}>
+                    {discountPct !== null && (
+                      <span className={styles.mobileOfferPct}>{faNum(discountPct)}٪</span>
+                    )}
+                    <del className={styles.mobileOfferOldPrice}>
+                      {offer.oldPrice.toLocaleString("fa-IR")}
+                    </del>
+                  </div>
+                  <div className={styles.mobileOfferPriceRow}>
+                    <strong className={styles.mobileOfferPrice}>
+                      {offer.price.toLocaleString("fa-IR")}
+                    </strong>
+                    <span className={styles.mobileOfferCurrency}>تومان</span>
+                  </div>
+                </div>
+              </Link>
+            );
+          })}
+
+          <Link href="/shop?sale=1" className={`${styles.mobileOfferCard} ${styles.mobileOfferMoreCard}`}>
+            <span className={styles.mobileOfferMoreCircle} aria-hidden="true">
+              <ArrowLeft size={18} strokeWidth={2.2} />
+            </span>
+            <span className={styles.mobileOfferMoreText}>مشاهده همه</span>
+          </Link>
+        </div>
+      </section>
+
+      {/* Desktop / Tablet Special Offers Showcase (>= 768px) */}
+      <section className={styles.offers} aria-labelledby="offers-title" dir="rtl">
+        <div className={styles.offerPromo}>
+          <span className={styles.desktopOffersIcon} aria-hidden="true">
+            <Percent size={22} strokeWidth={2.4} />
+          </span>
+          <h2 id="offers-title" className={styles.desktopOffersHeading}>
+            تخفیف‌های ویژه
+          </h2>
+          <p className={styles.desktopOffersSub}>پیشنهادهای منتخب امروز ساهور</p>
+          <div className={styles.desktopCountdown} aria-label="زمان باقی‌مانده پیشنهاد امروز" dir="ltr">
+            <span>{countdown.hours}</span>
+            <i aria-hidden="true">:</i>
+            <span>{countdown.minutes}</span>
+            <i aria-hidden="true">:</i>
+            <span>{countdown.seconds}</span>
+          </div>
+          <Link href="/shop?sale=1" className={styles.more}>
+            <span>محصولات بیشتر</span>
+            <span className={styles.moreIcon} aria-hidden="true">
+              <Grid2X2 className={styles.moreIconGrid} size={16} strokeWidth={1.85} />
+              <ArrowUpLeft className={styles.moreIconArrow} size={18} strokeWidth={2.2} />
+            </span>
+          </Link>
+        </div>
+        <div className={styles.offerLane}>
+          <div ref={offerTrack} id="offer-cards" className={styles.offerGrid}>
+            {orderedOffers.map((offer) => (
+              <ProductCard key={offer.slug} product={offer} showWishlist={false} onAdd={() => onAdd(offer)} />
+            ))}
+          </div>
+          <div className={styles.offerArrows} role="group" aria-label="جابه‌جایی بین کارت‌های تخفیف">
+            <button
+              type="button"
+              aria-label="محصول قبلی"
+              aria-controls="offer-cards"
+              disabled={!canGoBack}
+              onClick={() => slideOffers("previous")}
+            >
+              <ChevronRight size={20} aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              aria-label="محصول بعدی"
+              aria-controls="offer-cards"
+              disabled={!canGoForward}
+              onClick={() => slideOffers("next")}
+            >
+              <ChevronLeft size={20} aria-hidden="true" />
+            </button>
+          </div>
+        </div>
+      </section>
     </div>
   );
 }

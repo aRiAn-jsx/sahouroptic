@@ -58,10 +58,8 @@
   pointer-events: none;
   background: linear-gradient(
     to bottom,
-    rgba(255, 255, 255, 0.08) 0%,
-    transparent 40%,
-    rgba(24, 28, 25, 0.14) 70%,
-    rgba(16, 19, 17, 0.32) 100%
+    rgba(20, 26, 22, 0.14) 0%,
+    transparent 20%
   );
 }
 
@@ -190,24 +188,53 @@
   fill: currentColor;
 }
 
-.glassPanel {
+.fadeBlur {
+  position: absolute;
+  inset: auto 0 0 0;
+  z-index: 1;
+  height: 46%;
+  pointer-events: none;
+  backdrop-filter: blur(14px) saturate(125%);
+  -webkit-backdrop-filter: blur(14px) saturate(125%);
+  mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    rgba(0, 0, 0, 0.12) 24%,
+    rgba(0, 0, 0, 0.58) 54%,
+    #000000 84%
+  );
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    rgba(0, 0, 0, 0.12) 24%,
+    rgba(0, 0, 0, 0.58) 54%,
+    #000000 84%
+  );
+}
+
+.fadeScrim {
+  position: absolute;
+  inset: auto 0 0 0;
+  z-index: 1;
+  height: 52%;
+  pointer-events: none;
+  background: linear-gradient(
+    to bottom,
+    rgba(19, 25, 21, 0) 0%,
+    rgba(19, 25, 21, 0.08) 22%,
+    rgba(18, 24, 20, 0.42) 48%,
+    rgba(16, 22, 18, 0.78) 74%,
+    rgba(14, 19, 16, 0.94) 92%,
+    rgba(14, 19, 16, 0.98) 100%
+  );
+}
+
+.infoOverlay {
   position: relative;
   z-index: 2;
-  margin: auto var(--panel-inset) var(--panel-inset);
-  padding: 12px 13px 11px;
-  border: 1px solid rgba(255, 255, 255, 0.36);
-  border-radius: calc(var(--card-radius) - var(--panel-inset));
-  background: linear-gradient(
-    172deg,
-    rgba(132, 136, 130, 0.34) 0%,
-    rgba(66, 71, 67, 0.5) 56%,
-    rgba(38, 42, 39, 0.62) 100%
-  );
-  backdrop-filter: blur(22px) saturate(145%);
-  -webkit-backdrop-filter: blur(22px) saturate(145%);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.42),
-    0 10px 22px -12px rgba(0, 0, 0, 0.24);
+  width: 100%;
+  margin-top: auto;
+  padding: 26px 15px 15px;
   color: #ffffff;
   text-align: right;
 }
@@ -215,10 +242,10 @@
 .title {
   margin: 0 0 10px;
   color: #ffffff;
-  font-size: 0.86rem;
+  font-size: 0.87rem;
   font-weight: 800;
-  line-height: 1.4;
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+  line-height: 1.42;
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.34);
   display: -webkit-box;
   -webkit-line-clamp: 1;
   -webkit-box-orient: vertical;
@@ -343,9 +370,16 @@
     height: 30px;
   }
 
-  .glassPanel {
-    margin: auto 6px 6px;
-    padding: 10px 10px 9px;
+  .fadeBlur {
+    height: 52%;
+  }
+
+  .fadeScrim {
+    height: 58%;
+  }
+
+  .infoOverlay {
+    padding: 20px 11px 11px;
   }
 
   .title {

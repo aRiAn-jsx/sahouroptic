@@ -256,7 +256,14 @@ export function ShopBrowser({
       )}
 
       <div className={styles.categories} role="group" aria-label="دسته‌بندی محصولات">
-        {(["all", ...Object.keys(CATEGORIES)] as (CategoryId | "all")[]).map((id) => (
+        {(
+          [
+            "all",
+            ...(Object.keys(CATEGORIES) as CategoryId[]).filter(
+              (id) => id === cat || PRODUCTS.some((p) => p.category === id),
+            ),
+          ] as (CategoryId | "all")[]
+        ).map((id) => (
           <button type="button" key={id} aria-pressed={cat === id} onClick={() => selectCategory(id)}>
             {cat === id && (
               <motion.span

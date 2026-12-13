@@ -3,39 +3,18 @@ import assert from "node:assert/strict";
 import { PRODUCTS, type CategoryId } from "./products";
 import { filterShopProducts, getAvailableFacets } from "./shopFilters";
 
-test("skin type filter NEVER shows on 'all' or eyewear categories, and ONLY shows on 'skincare'", () => {
-  const nonSkincareCategories: (CategoryId | "all")[] = [
-    "all",
-    "optical",
-    "sunglasses",
-    "night",
-    "blue-control",
-    "kids",
-    "accessories",
-  ];
+test("skin type filter NEVER shows on 'all' or eyewear categories", () => {
+  const categories: (CategoryId | "all")[] = ["all", "optical", "sunglasses"];
 
-  for (const cat of nonSkincareCategories) {
+  for (const cat of categories) {
     const facets = getAvailableFacets(PRODUCTS, cat);
     assert.equal(facets.showSkinTypes, false, `showSkinTypes should be false for ${cat}`);
     assert.deepEqual(facets.skinTypes, [], `skinTypes should be empty for ${cat}`);
   }
-
-  const skincareFacets = getAvailableFacets(PRODUCTS, "skincare");
-  assert.equal(skincareFacets.showSkinTypes, true);
-  assert.ok(skincareFacets.skinTypes.length > 0);
 });
 
 test("every offered brand, gender, and frame shape facet matches at least one real product", () => {
-  const categories: (CategoryId | "all")[] = [
-    "all",
-    "optical",
-    "sunglasses",
-    "night",
-    "blue-control",
-    "kids",
-    "skincare",
-    "accessories",
-  ];
+  const categories: (CategoryId | "all")[] = ["all", "optical", "sunglasses"];
 
   for (const cat of categories) {
     const facets = getAvailableFacets(PRODUCTS, cat);
@@ -90,8 +69,33 @@ test("every offered brand, gender, and frame shape facet matches at least one re
   }
 });
 
-test("single-gender categories like kids and accessories hide redundant gender filter", () => {
-  assert.equal(getAvailableFacets(PRODUCTS, "kids").showGenders, false);
-  assert.equal(getAvailableFacets(PRODUCTS, "accessories").showGenders, false);
+test("optical and sunglasses categories split the 8 new eyewear models accurately", () => {
+  const optical = filterShopProducts(PRODUCTS, {
+    cat: "optical",
+    discountedOnly: false,
+    saleOnly: false,
+    query: "",
+    genders: [],
+    shapes: [],
+    brands: [],
+    skins: [],
+    maxPrice: 20_000_000,
+    inStock: false,
+  });
+  const sunglasses = filterShopProducts(PRODUCTS, {
+    cat: "sunglasses",
+    discountedOnly: false,
+    saleOnly: false,
+    query: "",
+    genders: [],
+    shapes: [],
+    brands: [],
+    skins: [],
+    maxPrice: 20_000_000,
+    inStock: false,
+  });
+  assert.equal(optical.length, 3);
+  assert.equal(sunglasses.length, 5);
   assert.equal(getAvailableFacets(PRODUCTS, "optical").showGenders, true);
+  assert.equal(getAvailableFacets(PRODUCTS, "sunglasses").showGenders, true);
 });

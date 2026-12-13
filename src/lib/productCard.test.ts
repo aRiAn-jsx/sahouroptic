@@ -1,5 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { existsSync } from "node:fs";
+import { join } from "node:path";
 import {
   formatPriceParts,
   getProductBadge,
@@ -41,29 +43,39 @@ test("getProductBadge prioritizes out-of-stock, then discount, new, bestSeller, 
     { label: "پرفروش", tone: "green" },
   );
   assert.deepEqual(
-    getProductBadge({ inStock: true, price: 1000, category: "kids" }),
-    { label: "عینک کودک", tone: "green" },
+    getProductBadge({ inStock: true, price: 1000, category: "optical" }),
+    { label: "عینک طبی", tone: "green" },
   );
 });
 
-test("getProductCardPhoto resolves a cohesive studio cover photo for all 30 catalog products", () => {
+test("each of the 8 products has 1 photorealistic stone cover plus 3 original gallery photos on disk", () => {
   for (const product of PRODUCTS) {
     const photo = getProductCardPhoto(product.slug);
     assert.ok(photo, `Missing unified studio photo for ${product.slug}`);
     assert.equal(photo.fit, "cover");
-    assert.ok(photo.src.startsWith("/images/"), `Photo for ${product.slug} must use local /images/ asset`);
+    assert.ok(photo.src.startsWith("/images/products/") && photo.src.endsWith("/stone.webp"), `Photo for ${product.slug} must use /images/products/*/stone.webp asset`);
+    assert.ok(existsSync(join(process.cwd(), "public", photo.src)), `Cover asset missing on disk: ${photo.src}`);
+
+    assert.equal(product.photos?.length, 4, `${product.slug} must have 1 stone photo + 3 original gallery photos`);
+    assert.equal(product.photos?.[0], photo.src, `First gallery photo for ${product.slug} must be its stone cover`);
+    for (const orig of product.photos?.slice(1) ?? []) {
+      assert.ok(orig.startsWith("/assets/aistudio/"), `Original gallery photo must point to /assets/aistudio/: ${orig}`);
+      assert.ok(existsSync(join(process.cwd(), "public", orig)), `Original gallery asset missing on disk: ${orig}`);
+    }
   }
   assert.equal(getProductCardPhoto("nonexistent-slug"), undefined);
 });
 
-test("catalog contains exactly 30 unique products and 10 linked showroom items", () => {
-  assert.equal(PRODUCTS.length, 30);
+test("catalog contains exactly 8 unique products and 8 linked showroom items with crisp PNG cutouts", () => {
+  assert.equal(PRODUCTS.length, 8);
   const slugs = new Set(PRODUCTS.map((p) => p.slug));
-  assert.equal(slugs.size, 30);
+  assert.equal(slugs.size, 8);
 
   const showroom = getShowroomProducts();
-  assert.equal(showroom.length, 10);
+  assert.equal(showroom.length, 8);
   for (const item of showroom) {
     assert.ok(slugs.has(item.slug), `Showroom slug ${item.slug} must exist in PRODUCTS`);
+    assert.ok(item.image.endsWith("/cutout.png"), `Showroom cutout must be crisp PNG: ${item.image}`);
+    assert.ok(existsSync(join(process.cwd(), "public", item.image)), `Showroom cutout missing on disk: ${item.image}`);
   }
 });

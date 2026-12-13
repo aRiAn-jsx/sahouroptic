@@ -2,6 +2,7 @@ import styles from "./footer.module.css";
 import Link from "next/link";
 import { ArrowUpLeft, Clock3, MapPin, MessageCircle, Phone, Send } from "lucide-react";
 import { Logo } from "./Logo";
+import { BaladLogo, NeshanLogo } from "@/components/ui/MapBrandIcons";
 import {catalog} from "@/lib/database";
 import {siteInfo} from "@/lib/catalog";
 import { CATEGORIES, type CategoryId } from "@/lib/products";
@@ -140,8 +141,9 @@ const SOCIALS = [
                 href={SITE.neshan}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 rounded-full border border-[#2f563e]/25 bg-white px-3 py-1.5 text-xs font-bold text-[#2f563e] transition hover:border-[#2f563e] hover:bg-[#e8f2eb]"
+                className="inline-flex items-center gap-1.5 rounded-full border border-[#2f563e]/25 bg-white px-3 py-1.5 text-xs font-bold text-[#2f563e] transition hover:border-[#2f563e] hover:bg-[#e8f2eb]"
               >
+                <NeshanLogo className="size-4" />
                 مسیریابی نشان
                 <ArrowUpLeft className="size-3.5" aria-hidden="true" />
               </a>
@@ -149,8 +151,9 @@ const SOCIALS = [
                 href={SITE.balad}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 rounded-full border border-[#2f563e]/25 bg-white px-3 py-1.5 text-xs font-bold text-[#2f563e] transition hover:border-[#2f563e] hover:bg-[#e8f2eb]"
+                className="inline-flex items-center gap-1.5 rounded-full border border-[#2f563e]/25 bg-white px-3 py-1.5 text-xs font-bold text-[#2f563e] transition hover:border-[#2f563e] hover:bg-[#e8f2eb]"
               >
+                <BaladLogo className="size-4" />
                 مسیریابی بلد
                 <ArrowUpLeft className="size-3.5" aria-hidden="true" />
               </a>

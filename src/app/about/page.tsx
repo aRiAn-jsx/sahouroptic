@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpLeft, Clock3, Eye, Glasses, MapPin, SlidersHorizontal, Stethoscope } from "lucide-react";
 import { Reveal } from "@/components/ui/Reveal";
+import { BaladLogo, NeshanLogo } from "@/components/ui/MapBrandIcons";
 import interior from "@/components/ui/interior.module.css";
 import { SPECIALIST } from "@/lib/content";
 import { catalog } from "@/lib/database";
@@ -165,9 +166,16 @@ export default function AboutPage() {
               </a>
             </p>
           </div>
-          <a href={SITE.neshan} className={interior.secondary}>
-            مسیریابی <ArrowUpLeft size={16} aria-hidden="true" />
-          </a>
+          <div className="flex flex-wrap items-center gap-2">
+            <a href={SITE.neshan} target="_blank" rel="noopener noreferrer" className={interior.secondary}>
+              <NeshanLogo className="size-4.5" />
+              مسیریابی نشان <ArrowUpLeft size={16} aria-hidden="true" />
+            </a>
+            <a href={SITE.balad} target="_blank" rel="noopener noreferrer" className={interior.secondary}>
+              <BaladLogo className="size-4.5" />
+              مسیریابی بلد <ArrowUpLeft size={16} aria-hidden="true" />
+            </a>
+          </div>
         </Reveal>
       </div>
     </div>

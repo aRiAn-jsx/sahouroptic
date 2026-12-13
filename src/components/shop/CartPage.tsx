@@ -7,7 +7,9 @@ import { cartTotal, useHydrated, useShop } from "@/lib/store";
 import { faNum, toman } from "@/lib/format";
 import { InteriorHeading } from "@/components/ui/InteriorHeading";
 import interior from "@/components/ui/interior.module.css";
+import { getDefaultPaymentMethod, isPaymentMethodSelectable, type PaymentMethodId } from "@/lib/paymentMethods";
 import { CartItemThumb } from "./CartDrawer";
+import { CheckoutPaymentMethods } from "./PaymentMethodsPanel";
 import styles from "./checkout.module.css";
 
 export function CartPage() {
@@ -15,12 +17,16 @@ export function CartPage() {
   const { cart, setQty, remove, clear } = useShop();
   const [placed, setPlaced] = useState<string | null>(null);
   const [form, setForm] = useState({ name: "", phone: "", city: "مشهد", address: "", postal: "" });
+  const [paymentMethod, setPaymentMethod] = useState<PaymentMethodId>(() => getDefaultPaymentMethod());
   const [busy,setBusy]=useState(false);
   const [error, setError] = useState("");
   const total = cartTotal(cart);
   const empty = hydrated && cart.length === 0 && !placed;
   const set = (key: keyof typeof form) => (event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
     setForm((fields) => ({ ...fields, [key]: event.target.value }));
+  const selectPayment = (id: PaymentMethodId) => {
+    if (isPaymentMethodSelectable(id)) setPaymentMethod(id);
+  };
 
   async function submit(event: React.FormEvent) {
     event.preventDefault();
@@ -93,6 +99,7 @@ export function CartPage() {
                 <label>کد پستی<input value={form.postal} onChange={set("postal")} dir="ltr" autoComplete="postal-code" inputMode="numeric" className="field text-right" /></label>
               </div>
               <label>آدرس کامل<textarea value={form.address} onChange={set("address")} rows={3} autoComplete="street-address" className="field resize-none" /></label>
+              <CheckoutPaymentMethods total={total} selected={paymentMethod} onSelect={selectPayment} />
               <dl className={styles.totals}>
                 <div><dt>جمع کالاها</dt><dd>{toman(total)}</dd></div>
                 <div><dt>ارسال</dt><dd>پس از هماهنگی</dd></div>
@@ -100,7 +107,7 @@ export function CartPage() {
               </dl>
               {error && <p className="text-sm text-ember" role="alert">{error}</p>}
               <button disabled={busy} type="submit" className={interior.primary}>ثبت درخواست</button>
-              <p className={styles.demo}>با ثبت درخواست، اطلاعات تماس و نشانی برای فروشگاه ارسال می‌شود. هماهنگی نسخه و پرداخت تلفنی است.</p>
+              <p className={styles.demo}>با ثبت درخواست، اطلاعات تماس و نشانی برای فروشگاه ارسال می‌شود. هماهنگی نسخه و پرداخت تلفنی است و پرداخت اقساطی اسنپ‌پی و ترب‌پی به‌زودی فعال خواهد شد.</p>
             </form>
           </div>
         ) : null}

@@ -20,7 +20,7 @@ const CHANNELS = {
   const [open, setOpen] = useState(false);
   if (!CONTACT_BUTTON.enabled) return null;
   return (
-    <div className="fixed bottom-5 left-5 z-[55] flex flex-col items-start gap-2">
+    <div className="fixed bottom-5 left-5 z-[55] hidden min-[900px]:flex flex-col items-start gap-2">
       <AnimatePresence>
         {open &&
           CONTACT_BUTTON.channels.map((id, i) => {

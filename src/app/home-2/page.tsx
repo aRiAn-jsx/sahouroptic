@@ -10,11 +10,7 @@ import styles from "./page.module.css";
 export const metadata: Metadata = { title: "خانه دو" };
 
 export default function HomeTwo() {
-  const products = getShowroomProducts().map((product) =>
-    product.slug === "lindberg-air-titanium-morten"
-      ? { ...product, image: "/images/frames/round.webp", shape: "گرد" }
-      : product,
-  );
+  const products = getShowroomProducts();
 
   return (
     <>
