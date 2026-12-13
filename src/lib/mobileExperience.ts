@@ -37,15 +37,63 @@ export function computeOfferDiscountPercent(price: number, oldPrice?: number): n
   return pct > 0 ? pct : null;
 }
 
+export const TWELVE_HOURS_SECONDS = 12 * 3600;
+export const TWELVE_HOURS_MS = TWELVE_HOURS_SECONDS * 1000;
+
 export interface CountdownParts {
   hours: string;
   minutes: string;
   seconds: string;
 }
 
+export interface TwelveHourCycleState {
+  remainingSeconds: number;
+  nextEndMs: number;
+}
+
 /**
- * Computes time remaining until the end of the current UTC/local day for the
- * mobile special-offers countdown strip, returning zero-padded Persian digits.
+ * Pure repeating 12-hour countdown engine.
+ * - Starts at 12:00:00 (43,200s) when no valid deadline is stored.
+ * - Counts down every second toward 0.
+ * - Whenever the deadline hits or passes 0, rolls forward to a fresh 12-hour cycle.
+ */
+export function computeTwelveHourCycleCountdown(
+  nowMs: number,
+  anchorEndMs?: number | null,
+): TwelveHourCycleState {
+  const hasValidAnchor =
+    typeof anchorEndMs === "number" &&
+    Number.isFinite(anchorEndMs) &&
+    anchorEndMs > 0 &&
+    anchorEndMs <= nowMs + TWELVE_HOURS_MS;
+
+  if (!hasValidAnchor) {
+    return {
+      remainingSeconds: TWELVE_HOURS_SECONDS,
+      nextEndMs: nowMs + TWELVE_HOURS_MS,
+    };
+  }
+
+  if (anchorEndMs <= nowMs) {
+    const elapsedPastEnd = nowMs - anchorEndMs;
+    const cyclesPassed = Math.floor(elapsedPastEnd / TWELVE_HOURS_MS) + 1;
+    const nextEndMs = anchorEndMs + cyclesPassed * TWELVE_HOURS_MS;
+    const remainingSeconds = Math.max(
+      1,
+      Math.min(TWELVE_HOURS_SECONDS, Math.ceil((nextEndMs - nowMs) / 1000)),
+    );
+    return { remainingSeconds, nextEndMs };
+  }
+
+  const remainingSeconds = Math.max(
+    1,
+    Math.min(TWELVE_HOURS_SECONDS, Math.ceil((anchorEndMs - nowMs) / 1000)),
+  );
+  return { remainingSeconds, nextEndMs: anchorEndMs };
+}
+
+/**
+ * Formats remaining seconds into zero-padded Persian digits (HH:MM:SS).
  */
 export function formatCountdownParts(remainingSeconds: number): CountdownParts {
   const safe = Math.max(0, Math.floor(remainingSeconds));

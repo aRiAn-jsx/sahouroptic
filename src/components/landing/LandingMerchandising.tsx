@@ -10,18 +10,33 @@ import { getProductCardPhoto } from "@/lib/productCard";
 import { isAvailableOffer, type AvailableOffer } from "@/lib/products";
 import { faNum } from "@/lib/format";
 import {
+  TWELVE_HOURS_SECONDS,
   computeOfferDiscountPercent,
+  computeTwelveHourCycleCountdown,
   formatCountdownParts,
-  type CountdownParts,
 } from "@/lib/mobileExperience";
 import type { ShowroomProduct } from "./productsData";
 import styles from "./merchandising.module.css";
 
-function secondsUntilLocalMidnight(): number {
-  const now = new Date();
-  const end = new Date(now);
-  end.setHours(23, 59, 59, 999);
-  return Math.max(0, Math.floor((end.getTime() - now.getTime()) / 1000));
+const OFFER_TIMER_STORAGE_KEY = "sahour_offer_timer_end_v1";
+
+function readStoredDeadline(): number | null {
+  try {
+    const raw = window.localStorage.getItem(OFFER_TIMER_STORAGE_KEY);
+    if (!raw) return null;
+    const parsed = Number(raw);
+    return Number.isFinite(parsed) && parsed > 0 ? parsed : null;
+  } catch {
+    return null;
+  }
+}
+
+function persistDeadline(endMs: number): void {
+  try {
+    window.localStorage.setItem(OFFER_TIMER_STORAGE_KEY, String(endMs));
+  } catch {
+    // Ignore storage quota or private-mode restrictions.
+  }
 }
 
 export function LandingMerchandising({
@@ -38,19 +53,32 @@ export function LandingMerchandising({
     .sort((a, b) => Number(showroomBySlug.has(b.slug)) - Number(showroomBySlug.has(a.slug)))
     .slice(0, 6);
   const offerTrack = useRef<HTMLDivElement>(null);
+  const deadlineRef = useRef<number | null>(null);
   const [canGoBack, setCanGoBack] = useState(false);
   const [canGoForward, setCanGoForward] = useState(offers.length > 1);
   const [firstOffer, setFirstOffer] = useState(0);
-  const [countdown, setCountdown] = useState<CountdownParts>(() =>
-    formatCountdownParts(11 * 3600 + 42 * 60 + 18),
-  );
+  const [remainingSeconds, setRemainingSeconds] = useState<number>(TWELVE_HOURS_SECONDS);
+  const countdown = formatCountdownParts(remainingSeconds);
   const offerCount = offers.length;
   const orderedOffers = [...offers.slice(firstOffer), ...offers.slice(0, firstOffer)];
 
   useEffect(() => {
-    const syncClock = () => setCountdown(formatCountdownParts(secondsUntilLocalMidnight()));
+    const syncClock = () => {
+      const now = Date.now();
+      const stored = deadlineRef.current ?? readStoredDeadline();
+      const { remainingSeconds: nextRemaining, nextEndMs } = computeTwelveHourCycleCountdown(
+        now,
+        stored,
+      );
+      if (deadlineRef.current !== nextEndMs) {
+        deadlineRef.current = nextEndMs;
+        persistDeadline(nextEndMs);
+      }
+      setRemainingSeconds((prev) => (prev === nextRemaining ? prev : nextRemaining));
+    };
+
     syncClock();
-    const timer = window.setInterval(syncClock, 1000);
+    const timer = window.setInterval(syncClock, 250);
     return () => window.clearInterval(timer);
   }, []);
 
