@@ -11,74 +11,68 @@ const selection: ReadonlyArray<{
   highlight: string;
 }> = [
   {
-    slug: "lindberg-air-titanium-morten",
-    image: "/assets/aistudio/Square-Glasses-Nav-Card-jpg-Photoroom_d7154218.png",
-    cardImage: "/assets/aistudio/Elegant_silver-gunmetal_round_eyeglasses-1_96096adb.png",
-    heroCover: true,
-    shape: "گرد",
-    highlight: "سیم تیتانیوم پزشکی بدون پیچ · فوق‌سبک و ضدحساسیت برای استفادهٔ تمام‌روز",
-  },
-  {
-    slug: "rayban-aviator-rb3025",
-    image: "/images/frames/aviator.webp",
-    shape: "خلبانی",
-    highlight: "عدسی شیشه‌ای ضدخش UV400 · مدل کلاسیک خلبانی در سایز استاندارد ۵۸",
-  },
-  {
-    slug: "persol-po0649-havana",
-    image: "/images/landing/brown.webp",
-    shape: "مستطیلی",
-    highlight: "استات دست‌ساز ایتالیایی با سیستم Meflecto · کنتراست بالا برای رانندگی",
-  },
-  {
-    slug: "cartier-ct0092o-rimless",
-    image: "/images/landing/gold.webp",
-    shape: "شش‌ضلعی",
-    highlight: "روکش طلا با حکاکی C de Cartier · ظرافت لوکس و تعادل کامل",
-  },
-  {
-    slug: "prada-symbole-spr17w",
-    image: "/images/landing/black-sun.webp",
-    shape: "هندسی",
-    highlight: "استات مشکی صیقلی با نشان مثلثی پرادا · طراحی مدرن و چشمگیر",
-  },
-  {
-    slug: "tom-ford-tf5401-optical",
-    image: "/images/frames/square.webp",
-    shape: "هندسی",
-    highlight: "استات ایتالیایی با نشان طلایی T · ایستایی دقیق برای استایل رسمی",
-  },
-  {
-    slug: "saint-laurent-sl276-mica",
-    image: "/images/landing/navy.webp",
-    shape: "گربه‌ای",
-    highlight: "گربه‌ای مدرن ساخت ایتالیا · محافظت کامل UV با خطوط تیز و شیک",
-  },
-  {
-    slug: "oakley-holbrook-oo9102",
-    image: "/images/landing/rectangle.webp",
-    shape: "مستطیلی",
-    highlight: "بدنهٔ سبک O-Matter با عدسی پلاریزهٔ Prizm · وضوح بالا در آفتاب",
-  },
-  {
-    slug: "oliver-peoples-omalley-ov5183",
-    image: "/images/landing/ivory.webp",
+    slug: "zeiss-titanium-panto",
+    image: "/images/products/zeiss-titanium-panto/cutout.png",
+    cardImage: "/images/products/zeiss-titanium-panto/stone.webp",
     shape: "پنتو",
-    highlight: "استات دست‌ساز ژاپنی با فرم اصیل P3 · سبک، کلاسیک و ماندگار",
+    highlight: "تیتانیوم خالص آلمانی فوق‌سبک · اتصال دوشاخه و پد بینی طلایی ضدحساسیت",
   },
   {
-    slug: "moscot-lemtosh-optical",
-    image: "/images/home-2/atelier-assembled.webp",
-    shape: "گرد",
-    highlight: "استات ایتالیایی ضخیم با پرچ‌های الماسی · نماد اصیل عینک‌های کلاسیک",
+    slug: "rossi-obsidian-blue",
+    image: "/images/products/rossi-obsidian-blue/cutout.png",
+    cardImage: "/images/products/rossi-obsidian-blue/stone.webp",
+    shape: "مستطیلی تخت",
+    highlight: "استات مشکی براق دست‌تراش با قفل طلایی · عدسی CR39 آبی گرادیانت UV400",
+  },
+  {
+    slug: "smartini-amber-cateye",
+    image: "/images/products/smartini-amber-cateye/cutout.png",
+    cardImage: "/images/products/smartini-amber-cateye/stone.webp",
+    shape: "گربه‌ای",
+    highlight: "استات نیمه‌شفاف کهربایی با دستهٔ طلایی نگین‌دار · عدسی قهوه‌ای گرادیانت",
+  },
+  {
+    slug: "rossi-gold-navigator",
+    image: "/images/products/rossi-gold-navigator/cutout.png",
+    cardImage: "/images/products/rossi-gold-navigator/stone.webp",
+    shape: "مستطیلی",
+    highlight: "قاب فلزی طلایی با دسته‌های شیاردار · عدسی شامپاینی گرادیانت UV400",
+  },
+  {
+    slug: "esprit-metal-rect",
+    image: "/images/products/esprit-metal-rect/cutout.png",
+    cardImage: "/images/products/esprit-metal-rect/stone.webp",
+    shape: "مستطیلی",
+    highlight: "استیل ضدزنگ سبک مشکی مات · طراحی مینیمال و بادوام برای استفادهٔ روزمره",
+  },
+  {
+    slug: "aj-plum-aviator",
+    image: "/images/products/aj-plum-aviator/cutout.png",
+    cardImage: "/images/products/aj-plum-aviator/stone.webp",
+    shape: "خلبانی",
+    highlight: "استات دورنگ آلبالویی-کهربایی با پل دوتایی · عدسی یاسی گرادیانت UV400",
+  },
+  {
+    slug: "eldorado-gold-cateye",
+    image: "/images/products/eldorado-gold-cateye/cutout.png",
+    cardImage: "/images/products/eldorado-gold-cateye/stone.webp",
+    shape: "گربه‌ای",
+    highlight: "فریم فلزی مشکی-طلایی با مهرهٔ کروی روی لولا · ظریف و سازگار با عدسی طبی",
+  },
+  {
+    slug: "smartini-bronze-geometric",
+    image: "/images/products/smartini-bronze-geometric/cutout.png",
+    cardImage: "/images/products/smartini-bronze-geometric/stone.webp",
+    shape: "هندسی",
+    highlight: "قاب فلزی اورسایز برنزی آنتیک · عدسی قهوه‌ای گرادیانت روشن UV400",
   },
 ];
 
 export type ShowroomProduct = ReturnType<typeof getShowroomProducts>[number];
 
-export function getShowroomProducts(products=PRODUCTS) {
+export function getShowroomProducts(products = PRODUCTS) {
   return selection.map((entry) => {
-    const product = products.find(p=>p.slug===entry.slug);
+    const product = products.find((p) => p.slug === entry.slug);
     if (!product) throw new Error(`Missing landing product: ${entry.slug}`);
     const discountPct =
       product.oldPrice && product.oldPrice > product.price

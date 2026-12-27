@@ -9,6 +9,7 @@ import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { CartDrawer } from "@/components/shop/CartDrawer";
 import { FloatingContact } from "@/components/layout/FloatingContact";
+import { MobileDock } from "@/components/layout/MobileDock";
 
 const vazir = localFont({
   src: "./fonts/Vazirmatn.woff2",
@@ -77,6 +78,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <Footer />
         <CartDrawer />
         <FloatingContact />
+        <MobileDock />
         </CatalogProvider>
       </body>
     </html>

@@ -11,6 +11,7 @@ import {useCatalog} from "@/lib/useCatalog";
 
 import { getProductCardPhoto } from "@/lib/productCard";
 import { GlassesSVG } from "../GlassesSVG";
+import { DrawerInstallmentNotice } from "./PaymentMethodsPanel";
 import { ProductThumb } from "./ProductThumb";
 import type { CartItem } from "@/lib/store";
 
@@ -193,6 +194,7 @@ export function CartDrawer() {
                     {toman(cartTotal(cart))}
                   </strong>
                 </div>
+                <DrawerInstallmentNotice total={cartTotal(cart)} />
                 <Link
                   href="/cart"
                   onClick={() => setCartOpen(false)}

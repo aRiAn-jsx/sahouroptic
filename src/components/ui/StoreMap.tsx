@@ -1,8 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { ArrowUpLeft, Check, Clock3, Copy, MapPin, Navigation, Phone } from "lucide-react";
+import { ArrowUpLeft, Check, Clock3, Copy, MapPin, Phone } from "lucide-react";
 import { SITE } from "@/lib/format";
+import { BaladLogo, NeshanLogo } from "./MapBrandIcons";
 
 export function StoreMap({
   title = "مراجعه حضوری به گالری ساهور",
@@ -41,7 +42,7 @@ export function StoreMap({
             rel="noopener noreferrer"
             className="inline-flex min-h-11 items-center gap-2 rounded-full border border-[#2f563e]/25 bg-white px-4 py-2 text-sm font-bold text-[#2f563e] transition hover:border-[#2f563e] hover:bg-[#e8f2eb]"
           >
-            <Navigation className="size-4" aria-hidden="true" />
+            <NeshanLogo className="size-4.5" />
             مسیریابی مستقیم در نشان
             <ArrowUpLeft className="size-4" aria-hidden="true" />
           </a>
@@ -129,8 +130,9 @@ export function StoreMap({
                 href={SITE.neshan}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full border border-[#2f563e]/28 bg-[#faf9f6] px-4 py-2.5 text-sm font-bold text-[#2f563e] transition hover:border-[#2f563e] hover:bg-[#e8f2eb]"
+                className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-[#2f563e]/28 bg-[#faf9f6] px-4 py-2.5 text-sm font-bold text-[#2f563e] transition hover:border-[#2f563e] hover:bg-[#e8f2eb]"
               >
+                <NeshanLogo className="size-4.5" />
                 نشان
                 <ArrowUpLeft className="size-4" aria-hidden="true" />
               </a>
@@ -138,8 +140,9 @@ export function StoreMap({
                 href={SITE.balad}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full border border-[#2f563e]/28 bg-[#faf9f6] px-4 py-2.5 text-sm font-bold text-[#2f563e] transition hover:border-[#2f563e] hover:bg-[#e8f2eb]"
+                className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-[#2f563e]/28 bg-[#faf9f6] px-4 py-2.5 text-sm font-bold text-[#2f563e] transition hover:border-[#2f563e] hover:bg-[#e8f2eb]"
               >
+                <BaladLogo className="size-4.5" />
                 بلد
                 <ArrowUpLeft className="size-4" aria-hidden="true" />
               </a>

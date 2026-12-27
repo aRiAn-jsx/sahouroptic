@@ -1,19 +1,22 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import dynamic from "next/dynamic";
 import { useState } from "react";
 import { useReducedMotion } from "motion/react";
-import { Check, FoldVertical, Heart, Paintbrush, Ruler, ShieldCheck, ShoppingBag, Truck } from "lucide-react";
+import { Box, Check, FoldVertical, Heart, Images, Paintbrush, Ruler, ShieldCheck, ShoppingBag, Truck } from "lucide-react";
 import type { Product } from "@/lib/products";
 import { CATEGORIES, GENDER_FA, SKIN_TYPES } from "@/lib/products";
 import { LENSES, type LensId } from "@/lib/options";
 import { SHAPE_META } from "@/lib/shapes";
 import { faNum, toman } from "@/lib/format";
 import { useHydrated, useShop } from "@/lib/store";
+import { getProductCardPhoto } from "@/lib/productCard";
 import interior from "@/components/ui/interior.module.css";
 import optics from "@/components/ui/optical-stage.module.css";
 import surface from "@/components/ui/light-reflection.module.css";
+import { ProductInstallmentPreview } from "./PaymentMethodsPanel";
 import { ProductThumb } from "./ProductThumb";
 import type { ViewAngle } from "../three/ViewerScene";
 
@@ -27,9 +30,15 @@ const ViewerScene = dynamic(() => import("../three/ViewerScene"), {
 });
 
 const OPTICAL_UPGRADES: LensId[] = ["clear", "blue"];
+const PHOTO_LABELS = ["نمای روی سنگ", "نمای روبرو", "نمای سه‌رخ", "معرفی مدل"];
 
 export function ProductDetail({ product }: { product: Product }) {
   const reducedMotion = useReducedMotion();
+  const fallbackCover = getProductCardPhoto(product.slug)?.src;
+  const galleryPhotos = product.photos?.length ? product.photos : fallbackCover ? [fallbackCover] : [];
+
+  const [viewMode, setViewMode] = useState<"photos" | "3d">(galleryPhotos.length > 0 ? "photos" : "3d");
+  const [photoIndex, setPhotoIndex] = useState(0);
   const [angle, setAngle] = useState<ViewAngle>("free");
   const [fold, setFold] = useState(false);
   const [lens, setLens] = useState<LensId>(product.look?.lens ?? "clear");
@@ -54,20 +63,76 @@ export function ProductDetail({ product }: { product: Product }) {
       })}`
     : "/configurator";
 
+  const activePhoto = galleryPhotos[photoIndex] ?? galleryPhotos[0];
+  const isStoneHero = photoIndex === 0;
+
   return (
     <div className="grid items-start gap-5 lg:grid-cols-[1.2fr_1fr] lg:gap-8">
-      {/* viewer */}
+      {/* gallery + optional 3D viewer */}
       <div className="min-w-0 lg:sticky lg:top-24">
-        <div className={`${optics.stage} h-[min(50svh,410px)] min-h-64 lg:h-[min(68svh,650px)]`}>
+        <div className={`${optics.stage} h-[min(56svh,480px)] min-h-72 lg:h-[min(68svh,640px)]`}>
           <span className={`${surface.reflection} ${surface.entrance}`} aria-hidden="true" />
-          {config ? (
+
+          {viewMode === "photos" && activePhoto ? (
+            <div className={`relative h-full w-full overflow-hidden ${isStoneHero ? "" : "bg-white"}`}>
+              <Image
+                key={activePhoto}
+                src={activePhoto}
+                alt={`${product.name} — ${PHOTO_LABELS[photoIndex] ?? `نمای ${faNum(photoIndex + 1)}`}`}
+                fill
+                priority
+                loading="eager"
+                sizes="(max-width: 1024px) 100vw, 55vw"
+                className={
+                  isStoneHero
+                    ? "object-cover object-center transition-opacity duration-300"
+                    : "object-contain p-2 sm:p-5 transition-opacity duration-300"
+                }
+              />
+            </div>
+          ) : config ? (
             <ViewerScene config={config} angle={angle} spin={!reducedMotion && angle === "free"} fold={fold ? 1 : 0} />
           ) : (
             <div className="grid h-full place-items-center">
               <ProductThumb product={product} className="w-3/4 max-w-96" />
             </div>
           )}
-          {config && (
+
+          {/* Switch between Studio Photos & 360° 3D Viewer */}
+          {galleryPhotos.length > 0 && config && (
+            <div className="absolute right-3 top-3 z-10 flex items-center gap-1 rounded-full border border-white/60 bg-white/80 p-1 shadow-sm backdrop-blur-md">
+              <button
+                type="button"
+                onClick={() => setViewMode("photos")}
+                aria-pressed={viewMode === "photos"}
+                className={`flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold transition ${
+                  viewMode === "photos" ? "bg-[#2f563e] text-white" : "text-[#2c312d] hover:bg-black/5"
+                }`}
+              >
+                <Images className="size-3.5" aria-hidden="true" />
+                تصاویر ({faNum(galleryPhotos.length)})
+              </button>
+              <button
+                type="button"
+                onClick={() => setViewMode("3d")}
+                aria-pressed={viewMode === "3d"}
+                className={`flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold transition ${
+                  viewMode === "3d" ? "bg-[#2f563e] text-white" : "text-[#2c312d] hover:bg-black/5"
+                }`}
+              >
+                <Box className="size-3.5" aria-hidden="true" />
+                نمای ۳۶۰°
+              </button>
+            </div>
+          )}
+
+          {viewMode === "photos" && galleryPhotos.length > 0 && (
+            <span className="pointer-events-none absolute bottom-3 right-3 z-10 rounded-full border border-white/50 bg-black/50 px-3 py-1 text-xs font-semibold text-white backdrop-blur-md">
+              {PHOTO_LABELS[photoIndex] ?? `نمای ${faNum(photoIndex + 1)}`}
+            </span>
+          )}
+
+          {viewMode === "3d" && config && (
             <>
               <div className={`${optics.controls} absolute bottom-4 left-1/2 -translate-x-1/2`}>
                 {(
@@ -80,6 +145,7 @@ export function ProductDetail({ product }: { product: Product }) {
                 ).map(([a, l]) => (
                   <button
                     key={a}
+                    type="button"
                     onClick={() => setAngle(a)}
                     aria-pressed={angle === a}
                     className={`rounded-full px-3.5 py-1.5 text-xs transition ${angle === a ? "bg-fg font-bold text-canvas" : "text-mute hover:text-fg"}`}
@@ -89,16 +155,64 @@ export function ProductDetail({ product }: { product: Product }) {
                 ))}
               </div>
               <button
+                type="button"
                 onClick={() => setFold((f) => !f)}
                 className={`${optics.control} absolute left-3 top-3 flex items-center gap-2 px-3 text-xs`}
                 aria-pressed={fold}
               >
                 <FoldVertical className="size-4" /> {fold ? "باز کردن دسته‌ها" : "تا کردن دسته‌ها"}
               </button>
-              <span className={`${optics.hint} pointer-events-none absolute right-4 top-5 hidden text-xs font-bold sm:block`}>برای چرخاندن بکشید</span>
+              <span className={`${optics.hint} pointer-events-none absolute left-4 bottom-16 hidden text-xs font-bold sm:block`}>
+                برای چرخاندن بکشید
+              </span>
             </>
           )}
         </div>
+
+        {/* 4-Image Gallery Thumbnail Switcher: 1 Stone Side Shot + 3 Original Product Shots */}
+        {galleryPhotos.length > 1 && (
+          <div className="mt-3 grid grid-cols-4 gap-2 sm:gap-3" role="group" aria-label="زاویه‌های تصویر محصول">
+            {galleryPhotos.map((src, idx) => {
+              const active = viewMode === "photos" && photoIndex === idx;
+              const label = PHOTO_LABELS[idx] ?? `نمای ${faNum(idx + 1)}`;
+              const isCover = idx === 0;
+              return (
+                <button
+                  key={src}
+                  type="button"
+                  onClick={() => {
+                    setViewMode("photos");
+                    setPhotoIndex(idx);
+                  }}
+                  aria-label={`${label} — ${product.name}`}
+                  aria-pressed={active}
+                  className={`group relative aspect-square overflow-hidden rounded-2xl border-2 transition ${
+                    isCover ? "bg-[#b4b29c]" : "bg-white"
+                  } ${
+                    active
+                      ? "border-[#2f563e] ring-2 ring-[#2f563e]/20"
+                      : "border-black/5 opacity-85 hover:opacity-100 hover:border-black/20"
+                  }`}
+                >
+                  <Image
+                    src={src}
+                    alt=""
+                    fill
+                    sizes="(max-width: 1024px) 24vw, 150px"
+                    className={
+                      isCover
+                        ? "object-cover object-center transition duration-300 group-hover:scale-105"
+                        : "object-contain p-1 transition duration-300 group-hover:scale-105"
+                    }
+                  />
+                  <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/60 to-transparent px-1.5 py-1 text-[10px] sm:text-[11px] font-bold text-white">
+                    {label}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        )}
       </div>
 
       {/* info */}
@@ -132,6 +246,7 @@ export function ProductDetail({ product }: { product: Product }) {
               {OPTICAL_UPGRADES.map((l) => (
                 <button
                   key={l}
+                  type="button"
                   onClick={() => setLens(l)}
                   aria-pressed={lens === l}
                   className={`rounded-2xl border p-4 text-right transition ${lens === l ? "border-fg bg-fg/[0.06]" : "border-line hover:border-fg/20"}`}
@@ -146,6 +261,7 @@ export function ProductDetail({ product }: { product: Product }) {
 
         <div className="mt-8 flex gap-3">
           <button
+            type="button"
             disabled={!product.inStock}
             onClick={() =>
               add({
@@ -163,6 +279,7 @@ export function ProductDetail({ product }: { product: Product }) {
             {product.inStock ? "افزودن به سبد خرید" : "ناموجود"}
           </button>
           <button
+            type="button"
             onClick={() => toggleWish(product.slug)}
             aria-label="علاقه‌مندی"
             aria-pressed={hydrated && wished}
@@ -180,6 +297,8 @@ export function ProductDetail({ product }: { product: Product }) {
             <Paintbrush className="size-4" /> شخصی‌سازی رنگ و عدسی در طراح سه‌بعدی
           </Link>
         )}
+
+        <ProductInstallmentPreview price={price} />
 
         {product.look && (
           <div className="mt-10 rounded-3xl border border-line p-6">

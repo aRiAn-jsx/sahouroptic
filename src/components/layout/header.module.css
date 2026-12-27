@@ -403,34 +403,12 @@
   background: rgba(47, 86, 62, 0.06);
 }
 
-@media (max-width: 900px) {
-  .landingSpacer {
-    height: 64px;
-  }
-  .headerLandingInner {
-    min-height: 64px;
-    padding-inline: 16px;
-    gap: 10px;
-  }
-  .headerLanding {
-    border-bottom-left-radius: 26px;
-    border-bottom-right-radius: 26px;
-  }
-  .landingNotch {
-    width: 116px;
-    height: 22px;
-  }
-  .headerFloatingWrap {
-    padding: 8px 10px 0;
-  }
-  .headerFloatingBar {
-    height: 58px;
-    padding-inline: 12px;
-    border-radius: 16px;
-    gap: 10px;
-  }
-  .brandMark {
-    width: 78px;
+@media (max-width: 899px) {
+  .landingSpacer,
+  .headerLanding,
+  .headerFloatingWrap,
+  .mobileDrawer {
+    display: none;
   }
 }
 
